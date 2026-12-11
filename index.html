@@ -997,7 +997,7 @@
     if (!S.catsEdit) {
       h += '<section class="sec"><div class="card">' + (cats.length ? cats.map(catRow).join('') : '<p class="quiet">Még nincs kategória.</p>') + '</div></section>';
       h += '<button class="add-line" data-act="catnew">' + I.plus + 'Új kategória</button>';
-      return h;
+      return h + sheetLine();
     }
     var real = S.data.categories;
     h += '<p class="sub">Koppints a névre az átnevezéshez. Törölni csak olyan kategóriát lehet, amelyben nincs nyitott szál.</p>';
@@ -1009,7 +1009,14 @@
         '<button class="icon-btn del" data-act="catdel" data-name="' + esc(n) + '" aria-label="' + esc(n) + ' törlése"' + (openN ? ' disabled' : '') + '>' + I.minus + '</button></div>';
     }).join('') + '</div></section>';
     h += '<button class="add-line" data-act="catnew">' + I.plus + 'Új kategória</button>';
-    return h;
+    return h + sheetLine();
+  }
+
+  /** Melyik Google-táblázatban vannak az adatok (a szkript küldi). */
+  function sheetLine() {
+    var sh = S.data.sheet;
+    if (!sh || !/^https:\/\/docs\.google\.com\//.test(sh.url || '')) return '';
+    return '<p class="sub" style="margin-top:24px">Az adatok helye: <a href="' + esc(sh.url) + '" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">' + esc(sh.name || 'Google-táblázat') + '</a></p>';
   }
 
   /* Heti átnézés */
