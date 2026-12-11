@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fonal">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F5F3EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151413" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="apple-touch-icon" href="ikon.png">
+<link rel="icon" type="image/png" href="ikon.png">
+<title>Fonal</title>
+<style>
+  /* Színek: világos alapértelmezés, sötét a telefon beállítása szerint. */
+  :root {
+    color-scheme: light dark;
+    --ground: #F5F3EE; --surface: #FFFFFF; --soft: #FAF9F6; --field: #FFFFFF; --field-line: #CFCAC0;
+    --ink: #1D1C1A; --ink2: #3A3834; --muted: #5F5B54; --muted2: #6B675F;
+    --line: #E4E0D8; --divider: #EEEBE5; --col: #EAE7E0; --seg: #E9E6DF; --seg-on: #FFFFFF;
+    --accent: #1F4E5F; --accent-fill: #1F4E5F; --on-accent: #FFFFFF; --accent-soft: #EEF4F5; --accent-sub: #D3E3E8;
+    --warn: #84460C; --warn-soft: #FBF1E4; --error: #B42318; --error-soft: #FDF1EF;
+    --overlay: rgba(29, 28, 26, 0.5); --shadow: 0 1px 2px rgba(29, 28, 26, 0.06);
+    --s1-bg: #ECEAE5; --s1-fg: #55524C; --s1-dot: #9A958C;
+    --s2-bg: #DCE7F6; --s2-fg: #1F4E8C; --s2-dot: #2F6FC4;
+    --s3-bg: #FAE6CE; --s3-fg: #84460C; --s3-dot: #D9822B;
+    --s4-bg: #E8E3F2; --s4-fg: #56467F; --s4-dot: #8A78B8;
+    --s5-bg: #DCEEE1; --s5-fg: #2B663B; --s5-dot: #3F9A5A;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #151413; --surface: #232120; --soft: #1B1A18; --field: #1B1A18; --field-line: #4A4640;
+      --ink: #F2EFEA; --ink2: #DDD8D0; --muted: #ABA49A; --muted2: #9C958B;
+      --line: #3A3733; --divider: #2E2C29; --col: #1D1C1A; --seg: #2A2825; --seg-on: #3A3733;
+      --accent: #86C5D6; --accent-fill: #2A6A80; --on-accent: #FFFFFF; --accent-soft: #1C2A2F; --accent-sub: #CFE3E9;
+      --warn: #F2C08A; --warn-soft: #3A2A1C; --error: #F28B80; --error-soft: #3A1E1B;
+      --overlay: rgba(0, 0, 0, 0.6); --shadow: none;
+      --s1-bg: #35332F; --s1-fg: #D3CEC5; --s1-dot: #A39E94;
+      --s2-bg: #1F2F46; --s2-fg: #AFCBF1; --s2-dot: #5B95E0;
+      --s3-bg: #3D2A17; --s3-fg: #F2C08A; --s3-dot: #E39A4C;
+      --s4-bg: #2F2941; --s4-fg: #CDC1EC; --s4-dot: #A492D6;
+      --s5-bg: #1D3325; --s5-fg: #9AD6AC; --s5-dot: #57B575;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--ground); color: var(--ink); -webkit-text-size-adjust: 100%; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body.sheet-open { overflow: hidden; }
+  button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  input, textarea, select { font: inherit; }
+  svg { display: block; flex-shrink: 0; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* A fejléc a bevásárló apphoz hasonlóan: 16 px + az iOS felső sávja, alatta egy 44 px-es sor. */
+  .wrap { max-width: 560px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 20px calc(116px + env(safe-area-inset-bottom)); }
+  .wrap.is-wide { max-width: 1400px; }
+  .wrap.has-notebar { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .wrap.no-tabs { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+  .topline { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .tl-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .logo { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; color: var(--accent); }
+  .sync { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .sync .dot { width: 7px; height: 7px; border-radius: 4px; background: var(--muted2); }
+  .sync.is-warn { color: var(--warn); }
+  .sync.is-warn .dot { background: var(--s3-dot); }
+  .link-btn { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--accent); font-size: 17px; font-weight: 500; display: inline-flex; align-items: center; gap: 2px; }
+  .link-btn.strong { font-weight: 700; }
+  .link-btn.back { margin-left: -8px; }
+  .link-btn.back svg { width: 24px; height: 24px; }
+  .icon-btn { width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--ink); display: grid; place-items: center; }
+  .icon-btn svg { width: 22px; height: 22px; }
+  h1 { margin: 8px 0 0; font-size: 30px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+  .sub { margin: 4px 0 0; font-size: 15px; line-height: 1.4; color: var(--muted); }
+  .kicker { margin: 4px 0 0; font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+  .kicker button { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; }
+
+  .sec { margin-top: 24px; }
+  .sec-h { margin: 0 0 8px; padding: 0 4px; display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+  .sec-h .dot { width: 8px; height: 8px; border-radius: 4px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .empty { padding: 22px 20px; display: grid; gap: 6px; }
+  .empty p { margin: 0; }
+  .empty .big { font-size: 19px; font-weight: 700; }
+  .empty .small { font-size: 15px; line-height: 1.45; color: var(--muted); }
+  .empty .btn-primary { margin-top: 10px; justify-self: start; }
+  .quiet { margin: 0; padding: 16px; font-size: 15px; color: var(--muted); }
+
+  /* Áttekintés */
+  .stats { margin-top: 16px; padding: 10px 6px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stat { padding: 4px 5px; border: 0; border-radius: 10px; background: transparent; text-align: left; display: grid; gap: 2px; }
+  .stat b { display: flex; align-items: center; gap: 6px; font-size: 22px; line-height: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .stat b i { width: 8px; height: 8px; border-radius: 4px; }
+  .stat span { font-size: 12px; line-height: 15px; color: var(--muted); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .banner { margin-top: 12px; width: 100%; padding: 12px 14px; border: 0; border-radius: 14px; background: var(--accent-fill); color: var(--on-accent); display: flex; align-items: center; gap: 12px; text-align: left; }
+  .banner svg { width: 22px; height: 22px; }
+  .banner .t { flex: 1; display: grid; }
+  .banner .t b { font-size: 16px; line-height: 21px; }
+  .banner .t span { font-size: 13px; line-height: 18px; color: var(--accent-sub); }
+  .row { width: 100%; padding: 12px 16px; border: 0; border-top: 1px solid var(--divider); background: transparent; display: grid; gap: 5px; text-align: left; color: var(--ink); }
+  .row:first-child { border-top: 0; }
+  .row-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .row-title { font-size: 17px; line-height: 22px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  .next { display: flex; gap: 8px; font-size: 15px; line-height: 20px; color: var(--ink2); }
+  .next svg { width: 16px; height: 16px; margin-top: 2px; color: var(--accent); }
+  .next.none { color: var(--muted2); font-style: italic; }
+  .meta { font-size: 13px; line-height: 17px; color: var(--muted); }
+  .meta.warn { color: var(--warn); font-weight: 600; }
+  .catrow { width: 100%; min-height: 50px; padding: 0 12px 0 16px; border: 0; border-top: 1px solid var(--divider); background: transparent; display: flex; align-items: center; gap: 12px; text-align: left; color: var(--ink); }
+  .catrow:first-child { border-top: 0; }
+  .catrow .name { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+  .catrow .cnt { min-width: 22px; text-align: right; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .catrow > svg { width: 16px; height: 16px; color: var(--muted2); }
+  .bar { width: 84px; height: 8px; border-radius: 4px; overflow: hidden; display: flex; gap: 2px; background: var(--divider); }
+  .bar i { display: block; }
+
+  /* Állapotjelzők */
+  .pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 12px; font-size: 12px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+  .pill i, .dot-s { width: 7px; height: 7px; border-radius: 4px; display: inline-block; flex-shrink: 0; }
+  .s1 { background: var(--s1-bg); color: var(--s1-fg); } .s1 i, i.s1d { background: var(--s1-dot); }
+  .s2 { background: var(--s2-bg); color: var(--s2-fg); } .s2 i, i.s2d { background: var(--s2-dot); }
+  .s3 { background: var(--s3-bg); color: var(--s3-fg); } .s3 i, i.s3d { background: var(--s3-dot); }
+  .s4 { background: var(--s4-bg); color: var(--s4-fg); } .s4 i, i.s4d { background: var(--s4-dot); }
+  .s5 { background: var(--s5-bg); color: var(--s5-fg); } .s5 i, i.s5d { background: var(--s5-dot); }
+  .fg1 { color: var(--s1-fg); } .fg2 { color: var(--s2-fg); } .fg3 { color: var(--s3-fg); } .fg4 { color: var(--s4-fg); } .fg5 { color: var(--s5-fg); }
+
+  /* Kategória */
+  .seg { margin-top: 16px; padding: 3px; border-radius: 10px; background: var(--seg); display: flex; }
+  .seg button { flex: 1; height: 36px; border: 0; border-radius: 8px; background: transparent; font-size: 15px; font-weight: 500; color: var(--muted); }
+  .seg button[aria-selected="true"] { background: var(--seg-on); color: var(--ink); font-weight: 700; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1); }
+  .tlist { display: grid; gap: 8px; }
+  .tcard { width: 100%; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); display: grid; gap: 6px; text-align: left; color: var(--ink); }
+  .waitbox { padding: 6px 10px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); font-size: 14px; line-height: 19px; overflow-wrap: anywhere; }
+  .add-line { margin-top: 16px; width: 100%; min-height: 50px; border: 1.5px dashed var(--field-line); border-radius: 14px; background: transparent; color: var(--accent); font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .add-line svg { width: 18px; height: 18px; }
+
+  /* Szál adatlapja */
+  .strow { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .status-btn { height: 38px; padding: 0 12px 0 14px; border: 0; border-radius: 19px; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
+  .status-btn i { width: 8px; height: 8px; border-radius: 4px; }
+  .status-btn svg { width: 14px; height: 14px; }
+  .rchip { height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 19px; background: var(--surface); color: var(--ink2); display: inline-flex; align-items: center; gap: 6px; font-size: 15px; }
+  .rchip svg { width: 16px; height: 16px; }
+  .rchip.due { border-color: var(--s3-dot); color: var(--warn); font-weight: 600; }
+  .rchip.ok { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .waitline { margin: 12px 0 0; font-size: 15px; line-height: 21px; color: var(--ink2); overflow-wrap: anywhere; }
+  .waitline b { font-weight: 700; }
+  .nextcard { margin-top: 16px; padding: 16px; border-radius: 18px; background: var(--accent-fill); color: var(--on-accent); display: grid; gap: 10px; }
+  .nextcard h2 { margin: 0; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-sub); }
+  .nextcard p { margin: 0; font-size: 20px; line-height: 26px; font-weight: 650; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .nextcard p.none { font-size: 16px; font-weight: 500; color: var(--accent-sub); }
+  .nc-actions { margin-top: 4px; display: flex; gap: 8px; }
+  .nc-main { flex: 1; height: 46px; border: 0; border-radius: 12px; background: #FFFFFF; color: #1F4E5F; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 16px; font-weight: 700; }
+  .nc-main svg { width: 18px; height: 18px; }
+  .nc-edit { width: 46px; height: 46px; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 12px; background: transparent; color: #FFFFFF; display: grid; place-items: center; }
+  .nc-edit svg { width: 18px; height: 18px; }
+  .donecard { margin-top: 16px; padding: 16px; border-radius: 18px; background: var(--s5-bg); color: var(--s5-fg); display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; font-weight: 600; }
+  .donecard button { height: 40px; padding: 0 14px; border: 1.5px solid currentColor; border-radius: 12px; background: transparent; color: inherit; font-weight: 700; }
+  .log { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+  .log li { display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 12px; }
+  .log .ldot { width: 10px; height: 10px; margin-top: 4px; border-radius: 5px; }
+  .log .ldot.ring { border: 2px solid var(--muted2); background: transparent; }
+  .log .lh { font-size: 13px; line-height: 17px; color: var(--muted); }
+  .log .lh b { font-weight: 700; }
+  .log p { margin: 4px 0 0; font-size: 15px; line-height: 21px; color: var(--ink2); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .log p.stepdone { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--muted2); }
+  .notebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
+  .notebar form { max-width: 560px; margin: 0 auto; display: flex; gap: 8px; align-items: flex-end; }
+  .notebar textarea { flex: 1; min-height: 44px; max-height: 140px; padding: 11px 16px; border: 1px solid var(--field-line); border-radius: 22px; background: var(--ground); color: var(--ink); font-size: 16px; line-height: 20px; resize: none; }
+  .notebar button { width: 44px; height: 44px; border: 0; border-radius: 22px; background: var(--accent-fill); color: var(--on-accent); display: grid; place-items: center; flex-shrink: 0; }
+  .notebar button:disabled { opacity: 0.45; }
+  .notebar svg { width: 20px; height: 20px; }
+
+  /* Tábla */
+  .chips-scroll { margin: 10px -20px 0; padding: 0 20px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .chips-scroll::-webkit-scrollbar { display: none; }
+  .chip { flex-shrink: 0; min-height: 38px; padding: 0 14px; border: 1px solid var(--field-line); border-radius: 19px; background: var(--surface); color: var(--ink2); display: inline-flex; align-items: center; gap: 6px; font-size: 15px; white-space: nowrap; position: relative; }
+  .chip.on { border-color: var(--accent-fill); background: var(--accent-fill); color: var(--on-accent); font-weight: 700; }
+  .chip.dashed { border-style: dashed; color: var(--accent); }
+  .chip.dashed.on { border-style: solid; color: var(--on-accent); }
+  .chip svg { width: 14px; height: 14px; }
+  .chip i { width: 8px; height: 8px; border-radius: 4px; }
+  .chip.on i { box-shadow: 0 0 0 1.5px #FFFFFF; }
+  .chip input[type="date"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; margin: 0; }
+  .board { margin: 16px -20px 0; padding: 0 20px 8px; display: flex; gap: 12px; align-items: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; }
+  .bcol { width: min(300px, 82vw); flex-shrink: 0; scroll-snap-align: start; padding: 10px; border-radius: 16px; background: var(--col); display: grid; gap: 8px; }
+  .bcol-h { min-height: 32px; padding: 0 4px; display: flex; align-items: center; gap: 8px; }
+  .bcol-h .pill { height: 26px; font-size: 13px; }
+  .bcol-h b { font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bcol-h small { margin-left: auto; font-size: 12px; color: var(--muted); }
+  .bcard { width: 100%; padding: 10px 12px; border: 0; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); display: grid; gap: 4px; text-align: left; color: var(--ink); }
+  .bcard .bt { font-size: 15px; line-height: 20px; font-weight: 650; overflow-wrap: anywhere; }
+  .bcard .bn { font-size: 14px; line-height: 19px; color: var(--ink2); overflow-wrap: anywhere; }
+  .bcard .bn.w { color: var(--warn); }
+  .bcard .bn.none { color: var(--muted2); font-style: italic; }
+  .bcard .meta { font-size: 12px; line-height: 16px; }
+  .bempty { padding: 10px 6px; font-size: 14px; color: var(--muted); }
+
+  /* Kategóriák szerkesztése */
+  .erow { min-height: 54px; padding: 0 6px 0 8px; border-top: 1px solid var(--divider); display: flex; align-items: center; gap: 2px; }
+  .erow:first-child { border-top: 0; }
+  .erow .name { flex: 1; min-width: 0; height: 44px; padding: 0 8px; border: 0; background: transparent; text-align: left; font-size: 17px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .erow .icon-btn { margin: 0; color: var(--muted); }
+  .erow .icon-btn:disabled { opacity: 0.3; }
+  .erow .del { color: var(--error); }
+
+  /* Alsó sáv */
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 6px 8px env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--line); display: flex; justify-content: space-around; align-items: flex-start; }
+  .tab { width: 72px; min-height: 52px; padding: 4px 0 6px; border: 0; background: transparent; color: var(--muted2); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 500; }
+  .tab svg { width: 24px; height: 24px; }
+  .tab.is-on { color: var(--accent); font-weight: 700; }
+  .fab { width: 52px; height: 52px; margin-top: -2px; border: 0; border-radius: 26px; background: var(--accent-fill); color: var(--on-accent); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(31, 78, 95, 0.3); }
+  .fab svg { width: 26px; height: 26px; }
+
+  /* Lapok (felugró ablakok) */
+  .sheet-root { position: fixed; inset: 0; z-index: 40; }
+  .overlay { position: absolute; inset: 0; background: var(--overlay); }
+  .panel { position: absolute; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto; max-height: calc(100% - env(safe-area-inset-top) - 12px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 6px 20px calc(24px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: var(--surface); }
+  .panel.tall { top: calc(env(safe-area-inset-top) + 12px); }
+  .grab { width: 36px; height: 5px; margin: 2px auto 0; border-radius: 3px; background: var(--line); }
+  .sh-head { min-height: 48px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+  .sh-head h2 { margin: 0; font-size: 17px; font-weight: 700; text-align: center; }
+  .sh-head .link-btn:last-child { justify-self: end; }
+  .sh-head .link-btn:first-child { justify-self: start; }
+  .sh-sub { margin: 0; text-align: center; font-size: 14px; line-height: 19px; color: var(--muted); overflow-wrap: anywhere; }
+  .donestep { margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: var(--s5-bg); color: var(--s5-fg); display: flex; gap: 8px; font-size: 15px; line-height: 20px; }
+  .donestep svg { width: 18px; height: 18px; margin-top: 1px; }
+  .donestep span { text-decoration: line-through; overflow-wrap: anywhere; }
+  .opts { margin: 16px 0 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 6px; }
+  .opt { min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .opt input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent-fill); flex-shrink: 0; }
+  .opt .d { font-size: 14px; color: var(--muted); }
+  .opt.is-on { border: 2px solid var(--accent-fill); padding: 0 13px; background: var(--accent-soft); }
+  .opt.is-on .d { color: var(--ink2); }
+  .field { margin: 18px 0 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 6px; }
+  .field > label, .field > legend { padding: 0; font-size: 15px; line-height: 20px; font-weight: 700; }
+  .field > legend { margin-bottom: 8px; }
+  .opt-l { font-weight: 400; color: var(--muted); }
+  .inp { width: 100%; min-height: 48px; padding: 11px 14px; border: 1.5px solid var(--field-line); border-radius: 12px; background: var(--field); color: var(--ink); font-size: 17px; line-height: 22px; -webkit-appearance: none; appearance: none; }
+  textarea.inp { min-height: 72px; resize: vertical; }
+  .inp:focus { outline: none; border-color: var(--accent); }
+  .inp.big { min-height: 56px; font-size: 22px; font-weight: 700; }
+  .inp.err { border-color: var(--error); }
+  .hint { margin: 0; font-size: 14px; line-height: 19px; color: var(--muted); }
+  .hint.err { color: var(--error); font-weight: 600; }
+  .hint.ok { color: var(--s5-fg); font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn-primary { min-height: 50px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--accent-fill); color: var(--on-accent); font-size: 17px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-secondary { min-height: 50px; padding: 0 18px; border: 1.5px solid var(--accent-fill); border-radius: 14px; background: transparent; color: var(--accent); font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-danger { min-height: 50px; padding: 0 18px; border: 0; border-radius: 14px; background: var(--error-soft); color: var(--error); font-size: 16px; font-weight: 700; }
+  .btn-primary svg, .btn-secondary svg { width: 18px; height: 18px; }
+  .wide { width: 100%; }
+  .btn-row { margin-top: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .menu { margin-top: 12px; display: grid; gap: 8px; }
+  .menu button { min-height: 52px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); color: var(--ink); display: flex; align-items: center; gap: 12px; text-align: left; font-size: 17px; font-weight: 600; }
+  .menu button svg { width: 20px; height: 20px; color: var(--muted); }
+  .menu button.danger { color: var(--error); }
+  .menu button.danger svg { color: var(--error); }
+  .menu button:disabled { opacity: 0.5; }
+  .confirm { margin-top: 12px; padding: 14px; border-radius: 14px; background: var(--error-soft); display: grid; gap: 10px; }
+  .confirm p { margin: 0; font-size: 15px; line-height: 21px; color: var(--ink); }
+  .confirm div { display: flex; gap: 8px; }
+  .confirm button { flex: 1; min-height: 46px; border-radius: 12px; font-size: 16px; font-weight: 700; }
+  .confirm .yes { border: 0; background: var(--error); color: #FFFFFF; }
+  .confirm .no { border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  .search-head { display: flex; align-items: center; gap: 8px; padding-top: 8px; }
+  .search-head .inp { flex: 1; }
+  .results { margin-top: 12px; }
+
+  /* Heti átnézés */
+  .steps { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .steps li { display: grid; gap: 6px; font-size: 12px; line-height: 16px; color: var(--muted); }
+  .steps li.on { color: var(--ink); font-weight: 700; }
+  .steps .track { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+  .steps .track i { display: block; height: 4px; border-radius: 2px; background: var(--accent-fill); }
+  .rcard { margin-top: 20px; padding: 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); display: grid; gap: 12px; }
+  .rcard .rtop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .rcard h2 { margin: 0; font-size: 23px; line-height: 29px; font-weight: 800; overflow-wrap: anywhere; }
+  .rnext { padding: 12px 14px; border-radius: 12px; background: var(--ground); display: grid; gap: 4px; }
+  .rnext span { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .rnext b { font-size: 17px; line-height: 23px; font-weight: 650; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .rnext b.none { font-weight: 500; color: var(--muted); font-style: italic; }
+  .rlast { margin: 0; font-size: 14px; line-height: 19px; color: var(--muted); overflow-wrap: anywhere; }
+  .q { margin: 20px 0 0; text-align: center; font-size: 18px; line-height: 24px; font-weight: 700; }
+  .ractions { margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ractions button { min-height: 54px; padding: 4px 10px; border-radius: 14px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; line-height: 19px; }
+  .ractions .p { border: 0; background: var(--accent-fill); color: var(--on-accent); }
+  .ractions .o { border: 1.5px solid var(--accent-fill); background: var(--surface); color: var(--accent); }
+  .ractions .g { border: 1px solid var(--field-line); background: var(--surface); color: var(--ink2); }
+  .ractions svg { width: 18px; height: 18px; }
+  .ractions i { width: 8px; height: 8px; border-radius: 4px; flex-shrink: 0; }
+  .skip { display: block; margin: 8px auto 0; min-height: 44px; padding: 0 16px; border: 0; background: transparent; color: var(--muted); font-size: 16px; font-weight: 500; }
+  .upnext { margin-top: 20px; padding: 12px 14px; border: 1px dashed var(--field-line); border-radius: 14px; display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 19px; color: var(--muted); }
+  .upnext svg { width: 18px; height: 18px; }
+  .upnext b { color: var(--ink); }
+  .qadd { margin-top: 12px; display: grid; gap: 8px; }
+  .qadd .rowf { display: flex; gap: 8px; }
+  .qadd select { min-height: 48px; flex: 1; min-width: 0; padding: 0 12px; border: 1.5px solid var(--field-line); border-radius: 12px; background: var(--field); color: var(--ink); font-size: 16px; }
+  .added { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+  .added li { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--ink2); }
+  .added svg { width: 16px; height: 16px; color: var(--s5-dot); }
+  .bigdone { margin-top: 40px; text-align: center; display: grid; justify-items: center; gap: 10px; }
+  .bigdone .ok { width: 72px; height: 72px; border-radius: 36px; background: var(--s5-bg); color: var(--s5-fg); display: grid; place-items: center; }
+  .bigdone .ok svg { width: 36px; height: 36px; }
+  .bigdone h2 { margin: 6px 0 0; font-size: 24px; }
+  .bigdone p { margin: 0; font-size: 16px; line-height: 22px; color: var(--muted); }
+  .bigdone .btn-primary { margin-top: 16px; }
+
+  .toast { position: fixed; left: 16px; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 60; max-width: 520px; margin: 0 auto; padding: 12px 16px; border-radius: 14px; background: #2A2826; color: #FFFFFF; font-size: 15px; line-height: 20px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); }
+  .toast.is-error { background: #8F1D12; }
+  .center-msg { margin-top: 48px; display: grid; gap: 10px; }
+  .center-msg p { margin: 0; font-size: 16px; line-height: 23px; color: var(--muted); }
+  .center-msg .btn-primary { justify-self: start; margin-top: 8px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div id="app" class="wrap"></div>
+<div id="notebar" class="notebar" hidden>
+  <form id="noteform" autocomplete="off">
+    <label for="note-in" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Jegyzet a naplóba</label>
+    <textarea id="note-in" rows="1" placeholder="Jegyzet a naplóba…" enterkeyhint="send"></textarea>
+    <button type="submit" id="note-send" aria-label="Jegyzet mentése" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+  </form>
+</div>
+<nav id="tabs" class="tabs" aria-label="Fő navigáció" hidden></nav>
+<div id="sheet" class="sheet-root" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- Kapcsolat a táblázattal ----------------
+   * A link ?api=…&kulcs=… része mondja meg, melyik webalkalmazáshoz szóljon az app.
+   * Az app ezt megjegyzi, hogy a kezdőképernyőről indítva is meglegyen.
+   */
+  var CONN_STORE = 'fonal_kapcsolat';
+  var DATA_KEY = 'fonal_adatok';
+  var PREF_KEY = 'fonal_beallitasok';
+  var API_TIMEOUT_MS = 30000;
+  var REFRESH_MS = 60000;
+  var KELL_VERZIO = 1;
+
+  var CONN = connection();
+
+  function connection() {
+    var q = {};
+    String(window.location.search || '').replace(/^\?/, '').split('&').forEach(function (part) {
+      if (!part) return;
+      var i = part.indexOf('=');
+      var k = i < 0 ? part : part.slice(0, i);
+      var v = i < 0 ? '' : part.slice(i + 1);
+      try { q[decodeURIComponent(k)] = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (e) {}
+    });
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(CONN_STORE) || '{}') || {}; } catch (e) {}
+    var key = /^[A-Za-z0-9_-]{16,}$/.test(q.kulcs || '') ? q.kulcs : (saved.key || '');
+    var api = /^[A-Za-z0-9_-]{20,}$/.test(q.api || '') ? q.api : (saved.api || '');
+    if (key && api) {
+      try { localStorage.setItem(CONN_STORE, JSON.stringify({ key: key, api: api })); } catch (e) {}
+    }
+    return { key: key, apiId: api, api: api ? 'https://script.google.com/macros/s/' + api + '/exec' : '', ok: !!(key && api) };
+  }
+
+  function api(fn, args) {
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var timer = setTimeout(function () { finish(false, 'Nem jött válasz. Ellenőrizd a netkapcsolatot.'); }, API_TIMEOUT_MS);
+      function finish(ok, v) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        if (ok) resolve(v); else reject(new Error(v));
+      }
+      if (!CONN.ok) { finish(false, 'A link hiányos. Nyisd meg újra a táblázat Fonal › Hozzáférési link menüjéből.'); return; }
+      window.fetch(CONN.api, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ fn: fn, args: args || [], kulcs: CONN.key }),
+        cache: 'no-store',
+        credentials: 'omit',
+        redirect: 'follow'
+      }).then(function (res) {
+        return res.text().then(function (text) {
+          var body = null;
+          try { body = JSON.parse(text); } catch (e) {}
+          if (!body) finish(false, res.ok ? 'A webalkalmazás nem adatot küldött. Nézd meg, hogy a telepítésnél a Hozzáférés „Bárki”, és csinálj Új verziót.' : 'A szerver hibát jelzett (' + res.status + ').');
+          else if (body.ok) finish(true, body.data);
+          else finish(false, body.error || 'Ismeretlen hiba.');
+        });
+      }).catch(function () { finish(false, 'Nincs kapcsolat a táblázattal. Ellenőrizd a netkapcsolatot.'); });
+    });
+  }
+
+  /* ---------------- Állandók és ikonok ---------------- */
+
+  var STATUSES = ['Ötlet', 'Folyamatban', 'Vár valamire', 'Parkol', 'Kész'];
+  var OPEN = ['Folyamatban', 'Vár valamire', 'Ötlet', 'Parkol'];
+  var BOARD = ['Folyamatban', 'Vár valamire', 'Ötlet', 'Parkol', 'Kész'];
+  var ST = {
+    'Ötlet': { n: 1, d: 'még nem kezdtem el' },
+    'Folyamatban': { n: 2, d: 'dolgozom rajta' },
+    'Vár valamire': { n: 3, d: 'valakire, valamire' },
+    'Parkol': { n: 4, d: 'tudatosan félreteszem' },
+    'Kész': { n: 5, d: 'lezárom' }
+  };
+  var STALE = { 'Folyamatban': 14, 'Vár valamire': 14, 'Ötlet': 30, 'Parkol': 30 };
+  var NOCAT = '~nincs~';   // a kategória nélküli szálak belső neve
+  var MONTHS = ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'];
+  var DAYS = ['vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat'];
+
+  function svg(d, sw, fill) {
+    return '<svg viewBox="0 0 24 24" fill="' + (fill ? 'currentColor' : 'none') + '" stroke="' + (fill ? 'none' : 'currentColor') + '" stroke-width="' + (sw || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  }
+  var I = {
+    logo: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 14c2.5-7 5.5-7 7.5 0s5 7 7.5 0c1.2-3.5 3-4.5 5-3.5"/></svg>',
+    back: svg('<path d="M15 5l-7 7 7 7"/>', 2.4),
+    chev: svg('<path d="M9 5l7 7-7 7"/>', 2.2),
+    down: svg('<path d="M6 9l6 6 6-6"/>', 2.6),
+    more: svg('<circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/>', 0, true),
+    search: svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
+    plus: svg('<path d="M12 5v14M5 12h14"/>', 2.4),
+    arrow: svg('<path d="M5 12h13M13 6l6 6-6 6"/>', 2.3),
+    check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.6),
+    clock: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+    pencil: svg('<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>'),
+    list: svg('<path d="M4 6h16M4 12h16M4 18h10"/>', 1.9),
+    board: svg('<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>', 1.8),
+    review: svg('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>', 1.9),
+    grid: svg('<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>', 1.8),
+    up: svg('<path d="M6 15l6-6 6 6"/>', 2.4),
+    dn: svg('<path d="M6 9l6 6 6-6"/>', 2.4),
+    trash: svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', 1.9),
+    minus: svg('<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>', 2.2),
+    tag: svg('<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8" r="1.5"/>', 1.9)
+  };
+
+  /* ---------------- Segédek ---------------- */
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function sn(st) { return (ST[st] || ST['Ötlet']).n; }
+  function pill(st) { return '<span class="pill s' + sn(st) + '"><i></i>' + esc(st) + '</span>'; }
+  function norm(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  }
+  function newId(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function dstr(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function today() { return dstr(new Date()); }
+  function parseD(s) { var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function addDays(s, n) { var d = parseD(s); d.setDate(d.getDate() + n); return dstr(d); }
+  function addMonth(s) {
+    var d = parseD(s), m = d.getMonth() + 1, y = d.getFullYear() + (m > 11 ? 1 : 0);
+    m = m % 12;
+    var last = new Date(y, m + 1, 0).getDate();
+    return dstr(new Date(y, m, Math.min(d.getDate(), last)));
+  }
+  function nextMonday(s) { var d = parseD(s); var add = ((8 - d.getDay()) % 7) || 7; return addDays(s, add); }
+  function dayDiff(a, b) { return Math.round((parseD(b) - parseD(a)) / 86400000); }
+  function daysSince(ms) { return ms ? Math.max(0, dayDiff(dstr(new Date(ms)), today())) : 0; }
+  function fmtDay(s, withDay) {
+    var d = parseD(s);
+    var t = (d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + '. ' : '') + MONTHS[d.getMonth()] + ' ' + d.getDate() + '.';
+    return withDay ? t + ', ' + DAYS[d.getDay()] : t;
+  }
+  function fmtMs(ms) {
+    if (!ms) return '';
+    var n = daysSince(ms), d = new Date(ms);
+    if (n === 0) return 'ma ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    if (n === 1) return 'tegnap ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    return fmtDay(dstr(d));
+  }
+  function ago(ms) {
+    var n = daysSince(ms);
+    if (n === 0) return 'ma';
+    if (n === 1) return 'tegnap';
+    if (n < 14) return n + ' napja';
+    if (n < 60) return Math.floor(n / 7) + ' hete';
+    return Math.floor(n / 30) + ' hónapja';
+  }
+  function reviewInfo(t) {
+    if (!t.review || t.status === 'Kész') return null;
+    var n = dayDiff(today(), t.review);
+    if (n < 0) return { due: true, txt: 'lejárt: ' + fmtDay(t.review), short: fmtDay(t.review) };
+    if (n === 0) return { due: true, txt: 'ma', short: 'ma' };
+    if (n === 1) return { due: false, txt: 'holnap', short: 'holnap' };
+    return { due: false, txt: fmtDay(t.review), short: fmtDay(t.review) };
+  }
+  function staleDays(t) {
+    var lim = STALE[t.status];
+    var n = daysSince(t.touched);
+    return lim && n >= lim ? n : 0;
+  }
+
+  function loadPrefs() { try { return JSON.parse(localStorage.getItem(PREF_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(P)); } catch (e) {} }
+
+  /* ---------------- Állapot ---------------- */
+
+  var P = loadPrefs();
+  var S = {
+    data: loadSavedData(),
+    fresh: false,
+    loadError: '',
+    pending: 0,
+    rev: 0,
+    view: { name: 'home' },
+    stack: [],
+    tab: 'home',
+    catTab: 'open',
+    catsEdit: false,
+    boardCat: '',
+    boardFocus: '',
+    review: null,
+    sheet: null,
+    noteFor: null,
+    dirty: false
+  };
+  S.confirmed = S.data ? JSON.stringify(S.data) : '';
+  var queue = Promise.resolve();
+  var app = document.getElementById('app');
+  var tabsEl = document.getElementById('tabs');
+  var sheetEl = document.getElementById('sheet');
+  var notebar = document.getElementById('notebar');
+  var noteIn = document.getElementById('note-in');
+  var noteSend = document.getElementById('note-send');
+  var toastEl = document.getElementById('toast');
+
+  function owner() { return CONN.apiId + '|' + CONN.key.slice(0, 8); }
+  function loadSavedData() {
+    try {
+      var v = JSON.parse(localStorage.getItem(DATA_KEY) || 'null');
+      if (v && v.owner === owner() && v.data && Array.isArray(v.data.threads)) return v.data;
+    } catch (e) {}
+    return null;
+  }
+  function saveData() {
+    try { localStorage.setItem(DATA_KEY, JSON.stringify({ owner: owner(), at: Date.now(), data: S.data })); } catch (e) {}
+  }
+  function setData(d) {
+    if (!d || !Array.isArray(d.threads) || !Array.isArray(d.categories)) throw new Error('Hibás válasz a táblázattól.');
+    d.log = Array.isArray(d.log) ? d.log : [];
+    S.data = d;
+    S.confirmed = JSON.stringify(d);
+    saveData();
+  }
+
+  /* ---------------- Lekérdezések ---------------- */
+
+  function byId(id) {
+    var a = S.data ? S.data.threads : [];
+    for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i];
+    return null;
+  }
+  function catKey(t) { return t.category || NOCAT; }
+  function catLabel(name) { return name === NOCAT || !name ? 'Kategória nélkül' : name; }
+  /** A kategóriák sorrendben; a táblázatban nem szereplő, de nyitott szálon használt nevek a végén. */
+  function catList() {
+    var list = S.data.categories.slice();
+    var extra = [];
+    S.data.threads.forEach(function (t) {
+      if (t.status === 'Kész') return;
+      var k = catKey(t);
+      if (list.indexOf(k) < 0 && extra.indexOf(k) < 0) extra.push(k);
+    });
+    extra.sort(function (a, b) { return a === NOCAT ? 1 : b === NOCAT ? -1 : a.localeCompare(b, 'hu'); });
+    return list.concat(extra);
+  }
+  function inCat(name) { return S.data.threads.filter(function (t) { return catKey(t) === name; }); }
+  function openThreads() { return S.data.threads.filter(function (t) { return t.status !== 'Kész'; }); }
+  function countBy(list) {
+    var c = { 'Ötlet': 0, 'Folyamatban': 0, 'Vár valamire': 0, 'Parkol': 0, 'Kész': 0 };
+    list.forEach(function (t) { c[t.status] = (c[t.status] || 0) + 1; });
+    return c;
+  }
+  function logFor(id) {
+    return S.data.log.map(function (l, i) { return { l: l, i: i }; })
+      .filter(function (x) { return x.l.t === id; })
+      .sort(function (a, b) { return (b.l.at - a.l.at) || (b.i - a.i); })
+      .map(function (x) { return x.l; });
+  }
+  function catOrder(name) { var i = S.data.categories.indexOf(name); return i < 0 ? 999 : i; }
+  function byTouchedDesc(a, b) { return (b.touched || 0) - (a.touched || 0); }
+
+  /** Amire ma érdemes ránézni: lejárt ránézés, következő lépés nélküli folyamatban lévő, régóta érintetlen. */
+  function attention() {
+    var out = [];
+    openThreads().forEach(function (t) {
+      var r = reviewInfo(t);
+      if (r && r.due) { out.push({ t: t, k: 0, o: t.review, why: 'ránézés ' + r.txt, warn: r.txt !== 'ma' }); return; }
+      if (t.status === 'Folyamatban' && !t.next) { out.push({ t: t, k: 1, o: '', why: 'Nincs következő lépés', warn: true }); return; }
+      var s = staleDays(t);
+      if (s) out.push({ t: t, k: 2, o: -s, why: s + ' napja nem nyúltál hozzá', warn: true });
+    });
+    out.sort(function (a, b) { return a.k - b.k || (a.o < b.o ? -1 : a.o > b.o ? 1 : 0); });
+    return out;
+  }
+  function reviewDue() {
+    if (!S.data || !S.data.threads.length) return null;
+    var last = S.data.lastReview || 0;
+    if (!last) return 'Még nem volt';
+    var n = daysSince(last);
+    return n >= 7 ? 'Utoljára ' + ago(last) : null;
+  }
+
+  /* ---------------- Mentés: helyben azonnal, a táblázatba sorban ---------------- */
+
+  function applyLocal(fn, a) {
+    var d = S.data, now = Date.now(), t;
+    function log(id, type, from, to, text) { d.log.push({ id: newId('n'), t: id, at: now + d.log.length / 1000, type: type, from: from || '', to: to || '', text: text || '' }); }
+    switch (fn) {
+      case 'addThread':
+        var n = a[0];
+        if (byId(n.id)) break;
+        d.threads.push({
+          id: n.id, category: n.category || '', title: n.title, status: n.status,
+          next: n.status === 'Kész' ? '' : (n.next || ''), waitingFor: n.status === 'Vár valamire' ? (n.waitingFor || '') : '',
+          review: n.status === 'Kész' ? '' : (n.review || ''), created: now, touched: now, closed: n.status === 'Kész' ? now : 0
+        });
+        log(n.id, 'Létrehozva', '', n.status, n.note);
+        break;
+      case 'changeStatus':
+        t = byId(a[0]); var c = a[1];
+        if (!t) break;
+        if (c.stepDone && t.next) log(t.id, 'Lépés kész', '', '', t.next);
+        if (c.status !== t.status) log(t.id, 'Státusz', t.status, c.status, c.note);
+        else if (c.note) log(t.id, 'Jegyzet', '', '', c.note);
+        if (c.status === 'Kész') { if (t.status !== 'Kész' || !t.closed) t.closed = now; } else t.closed = 0;
+        t.status = c.status;
+        t.next = c.status === 'Kész' ? '' : (c.next || '');
+        t.waitingFor = c.status === 'Vár valamire' ? (c.waitingFor || '') : '';
+        t.review = c.status === 'Kész' ? '' : (c.review || '');
+        t.touched = now;
+        break;
+      case 'editThread':
+        t = byId(a[0]); if (!t) break;
+        t.title = a[1].title; t.category = a[1].category;
+        break;
+      case 'addNote':
+        t = byId(a[0]); if (!t) break;
+        log(t.id, 'Jegyzet', '', '', a[1]); t.touched = now;
+        break;
+      case 'touchThread':
+        t = byId(a[0]); if (!t) break;
+        t.touched = now; if (a[1]) t.review = '';
+        break;
+      case 'deleteThread':
+        d.threads = d.threads.filter(function (x) { return x.id !== a[0]; });
+        d.log = d.log.filter(function (l) { return l.t !== a[0]; });
+        break;
+      case 'addCategory':
+        if (d.categories.indexOf(a[0]) < 0) d.categories.push(a[0]);
+        break;
+      case 'renameCategory':
+        d.categories = d.categories.map(function (x) { return x === a[0] ? a[1] : x; });
+        d.threads.forEach(function (x) { if (x.category === a[0]) x.category = a[1]; });
+        break;
+      case 'deleteCategory':
+        d.categories = d.categories.filter(function (x) { return x !== a[0]; });
+        break;
+      case 'moveCategory':
+        var i = d.categories.indexOf(a[0]), j = i + (a[1] < 0 ? -1 : 1);
+        if (i >= 0 && j >= 0 && j < d.categories.length) { d.categories[i] = d.categories[j]; d.categories[j] = a[0]; }
+        break;
+      case 'markReviewed':
+        d.lastReview = now;
+        break;
+    }
+  }
+
+  function mutate(fn, args, onFail) {
+    try { applyLocal(fn, args); } catch (e) {}
+    saveData();
+    S.pending++;
+    S.rev++;
+    render();
+    queue = queue.then(function () {
+      return api(fn, args).then(function (state) {
+        S.pending--;
+        if (S.pending === 0) {
+          try { setData(state); S.fresh = true; S.loadError = ''; } catch (e) {}
+          render();
+        } else {
+          // köztes állapot: megjegyezzük, de a még folyamatban lévő mentések miatt nem mutatjuk
+          if (state && Array.isArray(state.threads)) S.confirmed = JSON.stringify(state);
+          updateSync();
+        }
+      }, function (err) {
+        S.pending--;
+        showToast('Nem sikerült menteni: ' + err.message, true);
+        if (onFail) { try { onFail(); } catch (e) {} }
+        if (S.pending === 0) {
+          // vissza az utolsó, táblázatból kapott állapotra, aztán friss olvasás
+          if (S.confirmed) { try { S.data = JSON.parse(S.confirmed); saveData(); } catch (e) {} }
+          render();
+          load(true);
+        } else updateSync();
+      });
+    });
+  }
+
+  function load(force) {
+    if (!CONN.ok) return;
+    if (S.pending && !force) return;
+    var rev = S.rev;
+    api('getState', []).then(function (d) {
+      if (rev !== S.rev || S.pending) return;
+      if ((d && d.verzio || 0) < KELL_VERZIO) throw new Error('Ehhez frissíteni kell a Code.gs-t.');
+      setData(d);
+      S.fresh = true;
+      S.loadError = '';
+      render();
+    }).catch(function (err) {
+      S.loadError = err.message || 'Hiba';
+      if (!S.data) render(); else updateSync();
+    });
+  }
+
+  /* ---------------- Megjelenítés ---------------- */
+
+  function isTyping() {
+    var a = document.activeElement;
+    return !!(a && app.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+  }
+
+  function render() {
+    if (isTyping()) { S.dirty = true; updateSync(); return; }
+    S.dirty = false;
+    var v = S.view, html;
+    if (!CONN.ok) html = viewNoConn();
+    else if (!S.data) html = viewLoading();
+    else if (v.name === 'cat') html = viewCat(v.name2);
+    else if (v.name === 'thread') html = viewThread(v.id);
+    else if (v.name === 'board') html = viewBoard();
+    else if (v.name === 'cats') html = viewCats();
+    else if (v.name === 'review') html = viewReview();
+    else html = viewHome();
+    app.innerHTML = html;
+    var showTabs = CONN.ok && !!S.data && v.name !== 'thread' && v.name !== 'review';
+    var showNote = CONN.ok && !!S.data && v.name === 'thread' && !!byId(v.id);
+    app.className = 'wrap' + (v.name === 'board' ? ' is-wide' : '') + (showNote ? ' has-notebar' : '') + (!showTabs && !showNote ? ' no-tabs' : '');
+    tabsEl.hidden = !showTabs;
+    if (showTabs) renderTabs();
+    notebar.hidden = !showNote;
+    if (showNote && S.noteFor !== v.id) { S.noteFor = v.id; noteIn.value = ''; autoGrow(); }
+    if (!showNote) S.noteFor = null;
+    updateSync();
+    if (S.review && S.review.markPending) { S.review.markPending = false; mutate('markReviewed', []); }
+    if (v.name === 'board' && S.boardFocus) {
+      var col = document.getElementById('col-' + sn(S.boardFocus));
+      var b = document.getElementById('board');
+      if (col && b) b.scrollLeft = col.offsetLeft - b.offsetLeft - 20;
+      S.boardFocus = '';
+    }
+  }
+
+  function renderTabs() {
+    function tab(name, icon, label) {
+      var on = S.tab === name;
+      return '<button class="tab' + (on ? ' is-on' : '') + '" data-act="tab" data-tab="' + name + '"' + (on ? ' aria-current="page"' : '') + '>' + icon + '<span>' + label + '</span></button>';
+    }
+    tabsEl.innerHTML = tab('home', I.list, 'Áttekintés') + tab('board', I.board, 'Tábla') +
+      '<button class="fab" data-act="new" aria-label="Új szál rögzítése">' + I.plus + '</button>' +
+      tab('review', I.review, 'Átnézés') + tab('cats', I.grid, 'Kategóriák');
+  }
+
+  function syncHtml() {
+    if (S.pending) return '<span class="sync"><span class="dot"></span>Mentés…</span>';
+    if (S.loadError) return '<span class="sync is-warn" title="' + esc(S.loadError) + '"><span class="dot"></span>Nincs kapcsolat</span>';
+    if (!S.fresh) return '<span class="sync">Frissítés…</span>';
+    return '';
+  }
+  function updateSync() {
+    var el = document.getElementById('sync');
+    if (el) el.innerHTML = syncHtml();
+  }
+
+  function topline(left, right) {
+    return '<div class="topline"><div class="tl-left">' + left + '<span id="sync"></span></div>' + (right || '') + '</div>';
+  }
+  function backBtn() {
+    var prev = S.stack.length ? S.stack[S.stack.length - 1].view : null;
+    var label = 'Vissza';
+    if (prev) {
+      if (prev.name === 'home') label = 'Áttekintés';
+      else if (prev.name === 'board') label = 'Tábla';
+      else if (prev.name === 'cats') label = 'Kategóriák';
+      else if (prev.name === 'review') label = 'Átnézés';
+      else if (prev.name === 'cat') label = catLabel(prev.name2);
+      else if (prev.name === 'thread') { var pt = byId(prev.id); label = pt ? pt.title : 'Vissza'; }
+    }
+    if (label.length > 22) label = label.slice(0, 21) + '…';
+    return '<button class="link-btn back" data-act="back">' + I.back + esc(label) + '</button>';
+  }
+
+  function viewNoConn() {
+    return topline('<span class="logo">' + I.logo + 'Fonal</span>') +
+      '<div class="center-msg"><h1>A link hiányos</h1><p>Az app a személyes linkedből tudja, melyik táblázathoz tartozik. Nyisd meg a linket a táblázat <b>Fonal › Hozzáférési link</b> menüjéből, Safariban, majd <b>Megosztás › Főképernyőhöz adás</b>.</p></div>';
+  }
+  function viewLoading() {
+    if (S.loadError) {
+      return topline('<span class="logo">' + I.logo + 'Fonal</span>') +
+        '<div class="center-msg"><h1>Nem sikerült betölteni</h1><p>' + esc(S.loadError) + '</p><button class="btn-primary" data-act="retry">Újra</button></div>';
+    }
+    return topline('<span class="logo">' + I.logo + 'Fonal</span>') + '<div class="center-msg"><p>Betöltés…</p></div>';
+  }
+
+  /* Áttekintés */
+  function viewHome() {
+    var d = S.data;
+    var h = topline('<span class="logo">' + I.logo + 'Fonal</span>', '<button class="icon-btn" data-act="search" aria-label="Keresés">' + I.search + '</button>');
+    h += '<h1>Mi van a fejemben?</h1>';
+    if (!d.threads.length) {
+      return h + '<div class="card empty" style="margin-top:20px"><p class="big">Még üres</p><p class="small">Írd ki egyesével, ami a fejedben jár: minden projekt, ügy, félbehagyott dolog egy-egy szál. Mindegyikhez egy kategória, egy státusz és a következő lépés tartozik.</p><button class="btn-primary" data-act="new">' + I.plus + 'Első szál felvétele</button></div>';
+    }
+    var c = countBy(openThreads());
+    h += '<div class="card stats">' + ['Folyamatban', 'Vár valamire', 'Ötlet', 'Parkol'].map(function (st) {
+      return '<button class="stat" data-act="boardto" data-st="' + esc(st) + '" aria-label="' + esc(st) + ': ' + c[st] + '"><b><i class="s' + sn(st) + 'd"></i>' + c[st] + '</b><span>' + esc(st) + '</span></button>';
+    }).join('') + '</div>';
+    var due = reviewDue();
+    if (due) {
+      h += '<button class="banner" data-act="tab" data-tab="review">' + I.review + '<span class="t"><b>Heti átnézés esedékes</b><span>' + esc(due) + ' · kb. 10 perc</span></span>' + I.chev + '</button>';
+    }
+    var att = attention();
+    h += '<section class="sec"><h2 class="sec-h">Ma ránézni' + (att.length ? ' · ' + att.length : '') + '</h2>';
+    if (!att.length) h += '<div class="card"><p class="quiet">Ma nincs teendő a szálakkal. Minden nyitott szálnak van következő lépése.</p></div>';
+    else {
+      h += '<div class="card">' + att.map(function (x) {
+        var t = x.t;
+        return '<button class="row" data-act="open" data-id="' + esc(t.id) + '"><span class="row-top"><span class="row-title">' + esc(t.title) + '</span>' + pill(t.status) + '</span>' +
+          nextLine(t) + '<span class="meta' + (x.warn ? ' warn' : '') + '">' + esc(catLabel(catKey(t))) + ' · ' + esc(x.why) + '</span></button>';
+      }).join('') + '</div>';
+    }
+    h += '</section>';
+    h += '<section class="sec"><h2 class="sec-h">Kategóriák</h2><div class="card">' + catList().map(catRow).join('') + '</div></section>';
+    return h;
+  }
+
+  function nextLine(t) {
+    if (t.status === 'Vár valamire' && t.waitingFor) return '<span class="next">' + I.clock + '<span>Vár: ' + esc(t.waitingFor) + '</span></span>';
+    if (t.next) return '<span class="next">' + I.arrow + '<span>' + esc(t.next) + '</span></span>';
+    if (t.status === 'Kész') return '';
+    return '<span class="next none">Nincs következő lépés</span>';
+  }
+
+  function catRow(name) {
+    var list = inCat(name).filter(function (t) { return t.status !== 'Kész'; });
+    var c = countBy(list);
+    var bar = list.length ? ['Folyamatban', 'Vár valamire', 'Ötlet', 'Parkol'].filter(function (s) { return c[s]; }).map(function (s) {
+      return '<i class="s' + sn(s) + 'd" style="flex:' + c[s] + '"></i>';
+    }).join('') : '';
+    return '<button class="catrow" data-act="cat" data-name="' + esc(name) + '"><span class="name">' + esc(catLabel(name)) + '</span><span class="bar" aria-hidden="true">' + bar + '</span><span class="cnt" aria-label="' + list.length + ' nyitott szál">' + list.length + '</span>' + I.chev + '</button>';
+  }
+
+  /* Kategória */
+  function viewCat(name) {
+    var all = inCat(name);
+    var open = all.filter(function (t) { return t.status !== 'Kész'; });
+    var done = all.filter(function (t) { return t.status === 'Kész'; });
+    var isReal = S.data.categories.indexOf(name) >= 0;
+    var h = topline(backBtn(), isReal ? '<button class="icon-btn" data-act="catmenu" data-name="' + esc(name) + '" aria-label="Kategória műveletek">' + I.more + '</button>' : '');
+    h += '<h1>' + esc(catLabel(name)) + '</h1><p class="sub">' + open.length + ' nyitott szál · ' + done.length + ' kész</p>';
+    h += '<div class="seg" role="tablist" aria-label="Szűrés"><button role="tab" data-act="cattab" data-v="open" aria-selected="' + (S.catTab === 'open') + '">Nyitott · ' + open.length + '</button><button role="tab" data-act="cattab" data-v="done" aria-selected="' + (S.catTab === 'done') + '">Kész · ' + done.length + '</button></div>';
+    if (S.catTab === 'done') {
+      done.sort(function (a, b) { return (b.closed || 0) - (a.closed || 0); });
+      h += '<section class="sec">' + (done.length ? '<div class="tlist">' + done.map(function (t) {
+        return '<button class="tcard" data-act="open" data-id="' + esc(t.id) + '"><span class="row-title">' + esc(t.title) + '</span><span class="meta">Lezárva ' + esc(t.closed ? fmtDay(dstr(new Date(t.closed))) : '') + '</span></button>';
+      }).join('') + '</div>' : '<div class="card"><p class="quiet">Még nincs lezárt szál ebben a kategóriában.</p></div>') + '</section>';
+      return h;
+    }
+    if (!open.length) h += '<section class="sec"><div class="card"><p class="quiet">Nincs nyitott szál ebben a kategóriában.</p></div></section>';
+    OPEN.forEach(function (st) {
+      var list = open.filter(function (t) { return t.status === st; }).sort(byTouchedDesc);
+      if (!list.length) return;
+      h += '<section class="sec"><h2 class="sec-h fg' + sn(st) + '"><i class="dot s' + sn(st) + 'd"></i>' + esc(st) + ' · ' + list.length + '</h2><div class="tlist">' + list.map(tcard).join('') + '</div></section>';
+    });
+    h += '<button class="add-line" data-act="new" data-cat="' + esc(name) + '">' + I.plus + 'Új szál ide</button>';
+    return h;
+  }
+
+  function tcard(t) {
+    var h = '<button class="tcard" data-act="open" data-id="' + esc(t.id) + '"><span class="row-title">' + esc(t.title) + '</span>';
+    if (t.status === 'Vár valamire' && t.waitingFor) h += '<span class="waitbox">Vár: ' + esc(t.waitingFor) + '</span>';
+    if (t.next) h += '<span class="next">' + I.arrow + '<span>' + esc(t.next) + '</span></span>';
+    else if (t.status !== 'Parkol') h += '<span class="next none">Nincs következő lépés</span>';
+    var r = reviewInfo(t), s = staleDays(t);
+    var meta = 'Frissítve ' + ago(t.touched), warn = false;
+    if (s) { meta = s + ' napja nem nyúltál hozzá'; warn = true; }
+    if (r) { meta += ' · ránézés ' + r.txt; if (r.due) warn = true; }
+    return h + '<span class="meta' + (warn ? ' warn' : '') + '">' + esc(meta) + '</span></button>';
+  }
+
+  /* Szál adatlapja */
+  function viewThread(id) {
+    var t = byId(id);
+    if (!t) return topline(backBtn()) + '<div class="center-msg"><h1>Ez a szál már nincs meg</h1><p>Lehet, hogy közben törölted a táblázatból.</p></div>';
+    var h = topline(backBtn(), '<button class="icon-btn" data-act="tmenu" aria-label="Szál műveletek">' + I.more + '</button>');
+    h += '<p class="kicker"><button data-act="cat" data-name="' + esc(catKey(t)) + '">' + esc(catLabel(catKey(t))) + '</button></p>';
+    h += '<h1 style="margin-top:4px">' + esc(t.title) + '</h1>';
+    var r = reviewInfo(t);
+    h += '<div class="strow"><button class="status-btn s' + sn(t.status) + '" data-act="status" aria-label="Státusz: ' + esc(t.status) + '. Módosítás"><i></i>' + esc(t.status) + I.down + '</button>';
+    if (t.status !== 'Kész') {
+      h += '<button class="rchip' + (r && r.due ? ' due' : '') + '" data-act="status">' + I.clock + (r ? 'Ránézés: ' + esc(r.txt) : 'Ránézés megadása') + '</button>';
+      if (r && r.due) h += '<button class="rchip ok" data-act="seen">' + I.check + 'Megnéztem</button>';
+    }
+    h += '</div>';
+    if (t.status === 'Vár valamire' && t.waitingFor) h += '<p class="waitline"><b>Mire vár:</b> ' + esc(t.waitingFor) + '</p>';
+    if (t.status === 'Kész') {
+      h += '<div class="donecard"><span>Lezárva' + (t.closed ? ': ' + esc(fmtDay(dstr(new Date(t.closed)))) : '') + '</span><button data-act="status">Újranyitás</button></div>';
+    } else {
+      h += '<section class="nextcard" aria-labelledby="nc-h"><h2 id="nc-h">' + (t.status === 'Parkol' ? 'Ha előveszed, ezzel kezdd' : 'Következő lépés') + '</h2>';
+      if (t.next) {
+        h += '<p>' + esc(t.next) + '</p><div class="nc-actions"><button class="nc-main" data-act="stepdone">' + I.check + 'Megvan, mi a következő?</button><button class="nc-edit" data-act="editnext" aria-label="Lépés szerkesztése">' + I.pencil + '</button></div>';
+      } else {
+        h += '<p class="none">Még nincs megadva. Mi az a konkrét, kicsi lépés, amivel tovább tudsz menni?</p><div class="nc-actions"><button class="nc-main" data-act="editnext">' + I.plus + 'Következő lépés megadása</button></div>';
+      }
+      h += '</section>';
+    }
+    var log = logFor(id);
+    h += '<section class="sec"><h2 class="sec-h">Napló</h2>';
+    if (!log.length) h += '<div class="card"><p class="quiet">Még nincs bejegyzés.</p></div>';
+    else h += '<ol class="log">' + log.map(logItem).join('') + '</ol>';
+    return h + '</section>';
+  }
+
+  function logItem(l) {
+    var dot, head, cls = '';
+    var when = esc(fmtMs(l.at));
+    if (l.type === 'Státusz') {
+      dot = '<span class="ldot s' + sn(l.to) + 'd" style="background:var(--s' + sn(l.to) + '-dot)"></span>';
+      head = when + ' · ' + esc(l.from) + ' → <b class="fg' + sn(l.to) + '">' + esc(l.to) + '</b>';
+    } else if (l.type === 'Létrehozva') {
+      dot = '<span class="ldot" style="background:var(--s' + sn(l.to || 'Ötlet') + '-dot)"></span>';
+      head = when + ' · Létrehozva' + (l.to ? ': ' + esc(l.to) : '');
+    } else if (l.type === 'Lépés kész') {
+      dot = '<span class="ldot" style="background:var(--s5-dot)"></span>';
+      head = when + ' · Lépés kész';
+      cls = ' class="stepdone"';
+    } else {
+      dot = '<span class="ldot ring"></span>';
+      head = when + ' · Jegyzet';
+    }
+    return '<li>' + dot + '<div><div class="lh">' + head + '</div>' + (l.text ? '<p' + cls + '>' + esc(l.text) + '</p>' : '') + '</div></li>';
+  }
+
+  /* Tábla */
+  function viewBoard() {
+    var h = topline('<span class="logo">' + I.logo + 'Fonal</span>');
+    h += '<h1>Tábla</h1>';
+    var cats = catList();
+    h += '<div class="chips-scroll" role="group" aria-label="Kategória szűrő"><button class="chip' + (!S.boardCat ? ' on' : '') + '" data-act="boardcat" data-name="" aria-pressed="' + !S.boardCat + '">Mind</button>' +
+      cats.map(function (n) {
+        var on = S.boardCat === n;
+        return '<button class="chip' + (on ? ' on' : '') + '" data-act="boardcat" data-name="' + esc(n) + '" aria-pressed="' + on + '">' + esc(catLabel(n)) + '</button>';
+      }).join('') + '</div>';
+    var list = S.data.threads.filter(function (t) { return !S.boardCat || catKey(t) === S.boardCat; });
+    var limit = Date.now() - 30 * 86400000;
+    h += '<div class="board" id="board">' + BOARD.map(function (st) {
+      var items = list.filter(function (t) { return t.status === st; });
+      var note = '';
+      if (st === 'Kész') {
+        items = items.filter(function (t) { return (t.closed || t.touched) >= limit; }).sort(function (a, b) { return (b.closed || 0) - (a.closed || 0); });
+        note = '<small>utolsó 30 nap</small>';
+      } else items.sort(byTouchedDesc);
+      return '<section class="bcol" id="col-' + sn(st) + '" aria-label="' + esc(st) + ', ' + items.length + ' szál"><div class="bcol-h">' + pill(st) + '<b>' + items.length + '</b>' + note + '</div>' +
+        (items.length ? items.map(bcard).join('') : '<div class="bempty">Üres</div>') + '</section>';
+    }).join('') + '</div>';
+    return h;
+  }
+
+  function bcard(t) {
+    var h = '<button class="bcard" data-act="open" data-id="' + esc(t.id) + '"><span class="bt">' + esc(t.title) + '</span>';
+    if (t.status === 'Vár valamire' && t.waitingFor) h += '<span class="bn w">Vár: ' + esc(t.waitingFor) + '</span>';
+    else if (t.next) h += '<span class="bn">→ ' + esc(t.next) + '</span>';
+    else if (t.status === 'Folyamatban') h += '<span class="bn none">Nincs következő lépés</span>';
+    var s = staleDays(t), r = reviewInfo(t);
+    var meta = esc(catLabel(catKey(t))) + ' · ', warn = false;
+    if (t.status === 'Kész') meta += 'lezárva ' + esc(ago(t.closed || t.touched));
+    else if (r && r.due) { meta += 'ránézés ' + esc(r.txt); warn = true; }
+    else if (s) { meta += s + ' napja nem nyúltál hozzá'; warn = true; }
+    else meta += esc(ago(t.touched));
+    return h + '<span class="meta' + (warn ? ' warn' : '') + '">' + meta + '</span></button>';
+  }
+
+  /* Kategóriák */
+  function viewCats() {
+    var h = topline('<span class="logo">' + I.logo + 'Fonal</span>', '<button class="link-btn' + (S.catsEdit ? ' strong' : '') + '" data-act="catsedit">' + (S.catsEdit ? 'Kész' : 'Szerkesztés') + '</button>');
+    h += '<h1>Kategóriák</h1>';
+    var cats = catList();
+    if (!S.catsEdit) {
+      h += '<section class="sec"><div class="card">' + (cats.length ? cats.map(catRow).join('') : '<p class="quiet">Még nincs kategória.</p>') + '</div></section>';
+      h += '<button class="add-line" data-act="catnew">' + I.plus + 'Új kategória</button>';
+      return h;
+    }
+    var real = S.data.categories;
+    h += '<p class="sub">Koppints a névre az átnevezéshez. Törölni csak olyan kategóriát lehet, amelyben nincs nyitott szál.</p>';
+    h += '<section class="sec"><div class="card">' + real.map(function (n, i) {
+      var openN = inCat(n).filter(function (t) { return t.status !== 'Kész'; }).length;
+      return '<div class="erow"><button class="name" data-act="catrename" data-name="' + esc(n) + '">' + esc(n) + '</button>' +
+        '<button class="icon-btn" data-act="catmove" data-name="' + esc(n) + '" data-dir="-1" aria-label="' + esc(n) + ' feljebb"' + (i === 0 ? ' disabled' : '') + '>' + I.up + '</button>' +
+        '<button class="icon-btn" data-act="catmove" data-name="' + esc(n) + '" data-dir="1" aria-label="' + esc(n) + ' lejjebb"' + (i === real.length - 1 ? ' disabled' : '') + '>' + I.dn + '</button>' +
+        '<button class="icon-btn del" data-act="catdel" data-name="' + esc(n) + '" aria-label="' + esc(n) + ' törlése"' + (openN ? ' disabled' : '') + '>' + I.minus + '</button></div>';
+    }).join('') + '</div></section>';
+    h += '<button class="add-line" data-act="catnew">' + I.plus + 'Új kategória</button>';
+    return h;
+  }
+
+  /* Heti átnézés */
+  function startReview() {
+    S.review = { step: 1, q2: [], q3: [], i2: 0, i3: 0, added: [], seen: 0, started: Date.now() };
+  }
+  function buildQueues() {
+    var R = S.review;
+    var skip = {};
+    R.added.forEach(function (id) { skip[id] = true; });
+    function sorted(sts) {
+      return openThreads().filter(function (t) { return sts.indexOf(t.status) >= 0 && !skip[t.id]; })
+        .sort(function (a, b) { return catOrder(catKey(a)) - catOrder(catKey(b)) || (a.touched || 0) - (b.touched || 0); })
+        .map(function (t) { return t.id; });
+    }
+    R.q2 = sorted(['Folyamatban', 'Ötlet']);
+    R.q3 = sorted(['Vár valamire', 'Parkol']);
+    R.i2 = 0; R.i3 = 0;
+  }
+  function reviewCurrent() {
+    var R = S.review;
+    while (R.step === 2 || R.step === 3) {
+      var q = R.step === 2 ? R.q2 : R.q3, i = R.step === 2 ? R.i2 : R.i3;
+      if (i < q.length) {
+        var t = byId(q[i]);
+        if (t) return t;
+        if (R.step === 2) R.i2++; else R.i3++;
+        continue;
+      }
+      R.step++;
+      if (R.step === 4) { R.markPending = true; return null; }
+    }
+    return null;
+  }
+  function reviewAdvance() {
+    var R = S.review;
+    if (!R) return;
+    R.seen++;
+    if (R.step === 2) R.i2++; else if (R.step === 3) R.i3++;
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function viewReview() {
+    if (!S.review) startReview();
+    var R = S.review;
+    var cur = (R.step === 2 || R.step === 3) ? reviewCurrent() : null;
+    var total = R.q2.length + R.q3.length;
+    var pos = R.step === 2 ? R.i2 + 1 : R.step === 3 ? R.q2.length + R.i3 + 1 : 0;
+    var h = topline('<button class="link-btn back" data-act="rv-exit">' + I.back + (R.step === 4 ? 'Áttekintés' : 'Kilépés') + '</button>', (cur && total) ? '<span class="sync" style="font-weight:700">' + pos + ' / ' + total + '</span>' : '');
+    if (R.step === 4) {
+      return h + '<div class="bigdone"><div class="ok">' + I.check + '</div><h2>Kész az átnézés</h2><p>' + R.seen + ' szálat néztél át' + (R.added.length ? ', ' + R.added.length + ' újat vettél fel' : '') + '.<br>Jövő héten ugyanitt.</p><button class="btn-primary" data-act="rv-exit">Vissza az áttekintéshez</button></div>';
+    }
+    h += '<h1>Heti átnézés</h1><p class="sub">Minden nyitott szálnál egy kérdés: megvan-e a következő lépés?</p>';
+    function stepLi(n, label) {
+      var fill = R.step > n ? 100 : R.step < n ? 0 : (n === 1 ? 50 : Math.round(100 * ((n === 2 ? R.i2 : R.i3) / Math.max(1, (n === 2 ? R.q2.length : R.q3.length)))));
+      return '<li class="' + (R.step === n ? 'on' : '') + '"' + (R.step === n ? ' aria-current="step"' : '') + '><span class="track"><i style="width:' + fill + '%"></i></span>' + n + '. ' + label + (R.step > n ? ' ✓' : '') + '</li>';
+    }
+    h += '<ol class="steps" aria-label="Lépések">' + stepLi(1, 'Fejkiürítés') + stepLi(2, 'Aktív szálak') + stepLi(3, 'Várók, parkolók') + '</ol>';
+
+    if (R.step === 1) {
+      var cats = S.data.categories;
+      var last = cats.indexOf(P.lastCat) >= 0 ? P.lastCat : (cats[0] || '');
+      h += '<div class="rcard"><h2>Mi jár a fejedben?</h2><p class="rlast" style="font-size:15px;line-height:21px">Írj ki mindent, ami az elmúlt héten eszedbe jutott, és még nincs itt. Egyesével, rendszerezni ráérsz.</p>' +
+        '<form class="qadd" id="qadd" autocomplete="off"><label for="qa-title" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Új szál</label><input class="inp" id="qa-title" placeholder="pl. Biciklik tavaszi szervize" enterkeyhint="done">' +
+        '<div class="rowf"><label for="qa-cat" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Kategória</label><select id="qa-cat">' + cats.map(function (n) { return '<option' + (n === last ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '<option value="">Kategória nélkül</option></select>' +
+        '<button class="btn-secondary" type="submit">' + I.plus + 'Felvesz</button></div></form>';
+      if (R.added.length) {
+        h += '<ul class="added">' + R.added.map(function (id) { var t = byId(id); return t ? '<li>' + I.check + '<span>' + esc(t.title) + ' <span class="meta">· ' + esc(catLabel(catKey(t))) + '</span></span></li>' : ''; }).join('') + '</ul>';
+      }
+      h += '</div><button class="btn-primary wide" style="margin-top:20px" data-act="rv-step2">Tovább a szálakhoz' + I.arrow + '</button>';
+      return h;
+    }
+    if (!cur) return h;
+    var t = cur;
+    var last = logFor(t.id).filter(function (l) { return l.text; })[0];
+    var s = staleDays(t), r = reviewInfo(t);
+    var meta = s ? s + ' napja nem nyúltál hozzá' : 'Utoljára ' + ago(t.touched);
+    if (r) meta += ' · ránézés ' + r.txt;
+    h += '<article class="rcard"><div class="rtop"><span class="kicker" style="margin:0">' + esc(catLabel(catKey(t))) + '</span>' + pill(t.status) + '</div>' +
+      '<h2>' + esc(t.title) + '</h2><div class="meta' + (s || (r && r.due) ? ' warn' : '') + '">' + esc(meta) + '</div>';
+    if (t.status === 'Vár valamire') h += '<div class="rnext"><span>Mire vár</span><b' + (t.waitingFor ? '' : ' class="none"') + '>' + esc(t.waitingFor || 'Nincs megadva') + '</b></div>';
+    if (t.status !== 'Vár valamire' || t.next) h += '<div class="rnext"><span>' + (t.status === 'Parkol' ? 'Ha előveszed, ezzel kezdd' : 'Következő lépés') + '</span><b' + (t.next ? '' : ' class="none"') + '>' + esc(t.next || 'Nincs megadva') + '</b></div>';
+    if (last) h += '<p class="rlast">Utolsó bejegyzés (' + esc(fmtMs(last.at)) + '): „' + esc(last.text.length > 140 ? last.text.slice(0, 139) + '…' : last.text) + '”</p>';
+    h += '</article>';
+    var Q, A;
+    var park = '<button class="g" data-act="rv-park"><i class="s4d"></i>Parkolom</button>';
+    var done = '<button class="g" data-act="rv-done"><i class="s5d"></i>Kész / elengedem</button>';
+    if (t.status === 'Folyamatban') {
+      if (t.next) { Q = 'Még mindig ez a következő lépés?'; A = '<button class="p" data-act="rv-ok">' + I.check + 'Igen, rendben</button><button class="o" data-act="rv-next">Új lépést írok</button>' + park + done; }
+      else { Q = 'Mi a következő lépés?'; A = '<button class="p" data-act="rv-next">' + I.pencil + 'Megadom</button><button class="o" data-act="rv-ok">Később</button>' + park + done; }
+    } else if (t.status === 'Ötlet') {
+      Q = 'Mi legyen vele?'; A = '<button class="p" data-act="rv-ok">Marad ötlet</button><button class="o" data-act="rv-start">Belevágok</button>' + park + '<button class="g" data-act="rv-done"><i class="s5d"></i>Elengedem</button>';
+    } else if (t.status === 'Vár valamire') {
+      Q = 'Megjött, amire vártál?'; A = '<button class="p" data-act="rv-ok">Még várok</button><button class="o" data-act="rv-start">Megjött, tovább</button>' + park + done;
+    } else {
+      Q = 'Maradjon parkolva?'; A = '<button class="p" data-act="rv-ok">Maradjon</button><button class="o" data-act="rv-start">Előveszem</button>' + '<button class="g" data-act="rv-done" style="grid-column:1 / -1"><i class="s5d"></i>Kész / elengedem</button>';
+    }
+    h += '<p class="q">' + Q + '</p><div class="ractions">' + A + '</div><button class="skip" data-act="rv-skip">Most kihagyom</button>';
+    var R2 = S.review, nextId = null;
+    if (R2.step === 2) nextId = R2.q2[R2.i2 + 1] || R2.q3[0];
+    else nextId = R2.q3[R2.i3 + 1];
+    var nt = nextId && byId(nextId);
+    if (nt) h += '<div class="upnext">' + I.arrow + '<span>Következik: <b>' + esc(nt.title) + '</b> · ' + esc(catLabel(catKey(nt))) + '</span></div>';
+    return h;
+  }
+
+  /* ---------------- Lapok (felugró ablakok) ---------------- */
+
+  function openSheet(html, tall) {
+    sheetEl.innerHTML = '<div class="overlay" data-act="sheet-close"></div><div class="panel' + (tall ? ' tall' : '') + '" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="grab" aria-hidden="true"></div>' + html + '</div>';
+    sheetEl.hidden = false;
+    document.body.classList.add('sheet-open');
+  }
+  function closeSheet() {
+    sheetEl.hidden = true;
+    sheetEl.innerHTML = '';
+    S.sheet = null;
+    document.body.classList.remove('sheet-open');
+    if (S.dirty) render();
+  }
+  function $(id) { return document.getElementById(id); }
+  function head(title, saveAct, saveLabel) {
+    return '<div class="sh-head"><button class="link-btn" data-act="sheet-close">Mégse</button><h2 id="sh-t">' + esc(title) + '</h2>' +
+      (saveAct ? '<button class="link-btn strong" data-act="' + saveAct + '">' + (saveLabel || 'Mentés') + '</button>' : '<span></span>') + '</div>';
+  }
+
+  /* Ránézés-chipek: a kiválasztott dátum az S.sheet.review-ban */
+  function revChips(withNone, noneLabel) {
+    var sel = S.sheet.review || '';
+    var t0 = today();
+    var presets = [['Holnap', addDays(t0, 1)]];
+    var mon = nextMonday(t0);
+    if (mon !== addDays(t0, 1)) presets.push(['Hétfő', mon]);
+    presets.push(['1 hét', addDays(t0, 7)], ['1 hónap', addMonth(t0)]);
+    var hit = !sel;
+    var h = '';
+    if (withNone) h += chip(noneLabel, '', !sel);
+    presets.forEach(function (p) { var on = sel === p[1]; if (on) hit = true; h += chip(p[0], p[1], on); });
+    var custom = !hit;
+    h += '<label class="chip' + (custom ? ' on' : '') + '">' + (custom ? I.check + esc(fmtDay(sel)) : 'Dátum…') + '<input type="date" data-rev-input min="' + t0 + '" value="' + esc(custom ? sel : '') + '" aria-label="Dátum választása"></label>';
+    if (!withNone) h += chip(noneLabel, '', !sel);
+    return h;
+    function chip(label, date, on) {
+      return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="rev" data-date="' + date + '" aria-pressed="' + on + '">' + (on ? I.check : '') + esc(label) + '</button>';
+    }
+  }
+  function revHint() {
+    var sel = S.sheet.review;
+    return sel ? 'Ránézés: ' + fmtDay(sel, true) + '. Ekkor felkerül a „Ma ránézni” listára.' : 'Nem kerül külön a „Ma ránézni” listára, csak a heti átnézésben jön elő.';
+  }
+  function refreshRev() {
+    var box = $('rev-chips');
+    if (box) box.innerHTML = revChips(S.sheet.type !== 'status', S.sheet.type === 'status' ? 'Nem kell' : 'Majd átnézéskor');
+    var hint = $('rev-hint');
+    if (hint) hint.textContent = revHint();
+  }
+
+  /* Státusz módosítása / következő lépés */
+  function openStatus(id, mode, preset, after) {
+    var t = byId(id);
+    if (!t) return;
+    var st = preset || t.status;
+    if (mode === 'next' && st === 'Ötlet') st = 'Folyamatban';
+    var keepReview = t.review && dayDiff(today(), t.review) > 0 ? t.review : '';
+    S.sheet = { type: 'status', id: id, mode: mode, status: st, review: keepReview, after: after || '' };
+    var title = mode === 'status' ? 'Státusz módosítása' : 'Következő lépés';
+    var h = head(title, 'st-save') + '<p class="sh-sub">' + esc(t.title) + ' · most: ' + esc(t.status) + '</p>';
+    if (mode === 'next' && t.next) h += '<div class="donestep">' + I.check + '<span>' + esc(t.next) + '</span></div>';
+    h += '<fieldset class="opts"><legend style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Státusz</legend>' + STATUSES.map(function (s) {
+      var on = s === st;
+      return '<label class="opt' + (on ? ' is-on' : '') + '"><input type="radio" name="st" value="' + esc(s) + '"' + (on ? ' checked' : '') + '>' + pill(s) + '<span class="d">' + esc(ST[s].d) + '</span></label>';
+    }).join('') + '</fieldset>';
+    h += '<div class="field" id="f-wait"><label for="in-wait">Mire vagy kire vársz?</label><input class="inp" id="in-wait" value="' + esc(t.waitingFor) + '" placeholder="pl. a szerelő időpontjára" autocomplete="off"></div>';
+    h += '<div class="field" id="f-next"><label for="in-next" id="lbl-next"></label><textarea class="inp" id="in-next" rows="2" placeholder="Egy konkrét, kicsi lépés">' + esc(mode === 'next' ? '' : t.next) + '</textarea></div>';
+    h += '<div class="field"><label for="in-note">Megjegyzés a naplóba <span class="opt-l">(nem kötelező)</span></label><input class="inp" id="in-note" placeholder="Mi történt?" autocomplete="off"></div>';
+    h += '<fieldset class="field" id="f-rev"><legend>Mikor nézzek rá?</legend><div class="chips" id="rev-chips"></div><p class="hint" id="rev-hint"></p></fieldset>';
+    h += '<button class="btn-primary wide" style="margin-top:24px" data-act="st-save">Mentés</button>';
+    openSheet(h, true);
+    refreshRev();
+    statusFields();
+    if (mode !== 'status') $('in-next').focus();
+  }
+  function statusFields() {
+    var st = S.sheet.status;
+    $('f-wait').hidden = st !== 'Vár valamire';
+    $('f-next').hidden = st === 'Kész';
+    $('f-rev').hidden = st === 'Kész';
+    $('lbl-next').innerHTML = st === 'Parkol' ? 'Ha előveszed, mivel kezdd? <span class="opt-l">(nem kötelező)</span>' : 'Mi a következő lépés?';
+    Array.prototype.forEach.call(sheetEl.querySelectorAll('.opt'), function (o) {
+      o.classList.toggle('is-on', o.querySelector('input').value === st);
+    });
+  }
+  function saveStatus() {
+    var sh = S.sheet, t = byId(sh.id);
+    if (!t) { closeSheet(); return; }
+    var c = {
+      status: sh.status,
+      next: $('in-next').value.trim(),
+      waitingFor: $('in-wait').value.trim(),
+      review: sh.status === 'Kész' ? '' : (sh.review || ''),
+      note: $('in-note').value.trim(),
+      stepDone: sh.mode === 'next'
+    };
+    if (sh.mode === 'edit') c.stepDone = false;
+    var after = sh.after;
+    closeSheet();
+    mutate('changeStatus', [t.id, c]);
+    if (after === 'review') reviewAdvance();
+  }
+
+  /* Új szál */
+  function openNew(cat) {
+    var cats = S.data.categories;
+    var c = cat !== undefined && cat !== null ? cat : (cats.indexOf(P.lastCat) >= 0 ? P.lastCat : (cats[0] || ''));
+    if (c === NOCAT) c = '';
+    S.sheet = { type: 'new', cat: c, status: 'Ötlet', review: '', newCat: false, saved: [] };
+    var h = head('Új szál', 'new-save');
+    h += '<form id="f-new" autocomplete="off"><div class="field" style="margin-top:8px"><label for="in-title">Mi jár a fejedben?</label><input class="inp big" id="in-title" placeholder="pl. Fürdő csaptelep csere" enterkeyhint="done"><p class="hint" id="new-hint">Most ne rendszerezd, csak írd ki a fejedből. Átnézéskor úgyis a helyére kerül.</p></div></form>';
+    h += '<fieldset class="field"><legend>Kategória</legend><div class="chips" id="cat-chips"></div><input class="inp" id="in-newcat" placeholder="Új kategória neve" hidden autocomplete="off"></fieldset>';
+    h += '<fieldset class="field"><legend>Státusz</legend><div class="chips" id="st-chips"></div></fieldset>';
+    h += '<div class="field" id="f-wait" hidden><label for="in-wait">Mire vagy kire vársz?</label><input class="inp" id="in-wait" autocomplete="off"></div>';
+    h += '<div class="field"><label for="in-next">Következő lépés <span class="opt-l">(ha már tudod)</span></label><textarea class="inp" id="in-next" rows="2" placeholder="Egy konkrét, kicsi lépés"></textarea></div>';
+    h += '<fieldset class="field"><legend>Mikor nézzek rá?</legend><div class="chips" id="rev-chips"></div><p class="hint" id="rev-hint"></p></fieldset>';
+    h += '<div class="btn-row"><button class="btn-secondary" data-act="new-more">Mentés és még egy</button><button class="btn-primary" data-act="new-save">Mentés</button></div>';
+    openSheet(h, true);
+    newChips();
+    refreshRev();
+    $('in-title').focus();
+  }
+  function newChips() {
+    var sh = S.sheet;
+    var cats = S.data.categories.slice();
+    if (sh.cat && cats.indexOf(sh.cat) < 0 && !sh.newCat) cats.push(sh.cat);
+    $('cat-chips').innerHTML = cats.map(function (n) {
+      var on = !sh.newCat && sh.cat === n;
+      return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="new-cat" data-name="' + esc(n) + '" aria-pressed="' + on + '">' + (on ? I.check : '') + esc(n) + '</button>';
+    }).join('') + '<button type="button" class="chip dashed' + (sh.newCat ? ' on' : '') + '" data-act="new-catnew" aria-pressed="' + sh.newCat + '">' + I.plus + 'Új kategória</button>';
+    $('in-newcat').hidden = !sh.newCat;
+    $('st-chips').innerHTML = ['Ötlet', 'Folyamatban', 'Vár valamire'].map(function (s) {
+      var on = sh.status === s;
+      return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="new-st" data-st="' + esc(s) + '" aria-pressed="' + on + '"><i class="s' + sn(s) + 'd"></i>' + esc(s) + '</button>';
+    }).join('');
+    $('f-wait').hidden = sh.status !== 'Vár valamire';
+  }
+  function saveNew(more) {
+    var sh = S.sheet;
+    var title = $('in-title').value.trim();
+    if (!title) {
+      $('in-title').classList.add('err');
+      var hint = $('new-hint'); hint.textContent = 'Adj nevet a szálnak.'; hint.className = 'hint err';
+      $('in-title').focus();
+      return;
+    }
+    var cat = sh.cat;
+    if (sh.newCat) {
+      cat = $('in-newcat').value.trim().replace(/\s+/g, ' ');
+      if (!cat) { $('in-newcat').classList.add('err'); $('in-newcat').focus(); return; }
+      if (S.data.categories.indexOf(cat) < 0) mutate('addCategory', [cat]);
+    }
+    var t = {
+      id: newId('t'), category: cat, title: title, status: sh.status,
+      next: $('in-next').value.trim(), waitingFor: $('in-wait').value.trim(), review: sh.review || '', note: ''
+    };
+    P.lastCat = cat; savePrefs();
+    mutate('addThread', [t]);
+    if (!more) { closeSheet(); return; }
+    sh.newCat = false; sh.cat = cat;
+    $('in-title').value = ''; $('in-next').value = ''; $('in-wait').value = ''; $('in-newcat').value = '';
+    $('in-title').classList.remove('err');
+    var hint2 = $('new-hint'); hint2.textContent = 'Elmentve: ' + title + '. Jöhet a következő.'; hint2.className = 'hint ok';
+    newChips();
+    $('in-title').focus();
+  }
+
+  /* Szál szerkesztése és törlése */
+  function openEdit(id) {
+    var t = byId(id);
+    if (!t) return;
+    S.sheet = { type: 'edit', id: id, cat: t.category, confirm: false };
+    var h = head('Szál szerkesztése', 'ed-save');
+    h += '<div class="field" style="margin-top:8px"><label for="in-title">Cím</label><input class="inp" id="in-title" value="' + esc(t.title) + '" autocomplete="off"></div>';
+    h += '<fieldset class="field"><legend>Kategória</legend><div class="chips" id="cat-chips"></div></fieldset>';
+    h += '<button class="btn-primary wide" style="margin-top:24px" data-act="ed-save">Mentés</button>';
+    h += '<div id="del-box" style="margin-top:28px"></div>';
+    openSheet(h, false);
+    editChips();
+    delBox();
+  }
+  function editChips() {
+    var sh = S.sheet;
+    var cats = S.data.categories.slice();
+    if (sh.cat && cats.indexOf(sh.cat) < 0) cats.push(sh.cat);
+    $('cat-chips').innerHTML = cats.map(function (n) {
+      var on = sh.cat === n;
+      return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="ed-cat" data-name="' + esc(n) + '" aria-pressed="' + on + '">' + (on ? I.check : '') + esc(n) + '</button>';
+    }).join('') + '<button type="button" class="chip' + (!sh.cat ? ' on' : '') + '" data-act="ed-cat" data-name="" aria-pressed="' + !sh.cat + '">' + (!sh.cat ? I.check : '') + 'Kategória nélkül</button>';
+  }
+  function delBox() {
+    var box = $('del-box');
+    if (!S.sheet.confirm) box.innerHTML = '<button class="btn-danger wide" data-act="ed-del">Szál törlése</button>';
+    else box.innerHTML = '<div class="confirm"><p>Biztosan törlöd? A naplója is törlődik, és nem lehet visszahozni. Ha csak lezárnád, állítsd a státuszát Készre.</p><div><button class="no" data-act="ed-delno">Mégse</button><button class="yes" data-act="ed-delyes">Törlés</button></div></div>';
+  }
+
+  /* Kategória-műveletek */
+  function openCatMenu(name) {
+    var openN = inCat(name).filter(function (t) { return t.status !== 'Kész'; }).length;
+    S.sheet = { type: 'catmenu', name: name, confirm: false };
+    var h = head(name, null);
+    h += '<div class="menu"><button data-act="catrename" data-name="' + esc(name) + '">' + I.pencil + 'Átnevezés</button>' +
+      '<button data-act="new" data-cat="' + esc(name) + '">' + I.plus + 'Új szál ebbe a kategóriába</button>' +
+      '<button class="danger" data-act="catdel" data-name="' + esc(name) + '"' + (openN ? ' disabled' : '') + '>' + I.trash + 'Kategória törlése</button></div>';
+    if (openN) h += '<p class="hint" style="margin-top:10px">Törölni csak olyan kategóriát lehet, amelyben nincs nyitott szál (most ' + openN + ' van benne).</p>';
+    openSheet(h, false);
+  }
+  function openCatName(mode, name) {
+    S.sheet = { type: 'catname', mode: mode, name: name || '' };
+    var h = head(mode === 'new' ? 'Új kategória' : 'Átnevezés', 'cn-save');
+    h += '<form id="f-catname" autocomplete="off"><div class="field" style="margin-top:8px"><label for="in-cat">Név</label><input class="inp" id="in-cat" value="' + esc(name || '') + '" enterkeyhint="done"><p class="hint" id="cn-hint"></p></div></form>';
+    h += '<button class="btn-primary wide" style="margin-top:20px" data-act="cn-save">Mentés</button>';
+    openSheet(h, false);
+    var i = $('in-cat'); i.focus(); i.select();
+  }
+  function saveCatName() {
+    var sh = S.sheet;
+    var n = $('in-cat').value.trim().replace(/\s+/g, ' ');
+    var hint = $('cn-hint');
+    if (!n) { hint.textContent = 'Adj nevet a kategóriának.'; hint.className = 'hint err'; return; }
+    if (n !== sh.name && S.data.categories.indexOf(n) >= 0) { hint.textContent = 'Már van ilyen nevű kategória.'; hint.className = 'hint err'; return; }
+    closeSheet();
+    if (sh.mode === 'new') mutate('addCategory', [n]);
+    else if (n !== sh.name) {
+      mutate('renameCategory', [sh.name, n]);
+      if (S.view.name === 'cat' && S.view.name2 === sh.name) { S.view.name2 = n; render(); }
+      S.stack.forEach(function (e) { if (e.view.name === 'cat' && e.view.name2 === sh.name) e.view.name2 = n; });
+      if (S.boardCat === sh.name) S.boardCat = n;
+    }
+  }
+  function openCatDelete(name) {
+    S.sheet = { type: 'catdel', name: name };
+    var h = head('Kategória törlése', null);
+    h += '<div class="confirm"><p>Törlöd a(z) „' + esc(name) + '” kategóriát? A lezárt szálai megmaradnak a táblázatban.</p><div><button class="no" data-act="sheet-close">Mégse</button><button class="yes" data-act="catdelyes">Törlés</button></div></div>';
+    openSheet(h, false);
+  }
+
+  /* Keresés */
+  function openSearch() {
+    S.sheet = { type: 'search' };
+    var h = '<div class="search-head"><label for="in-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Keresés</label><input class="inp" id="in-q" type="search" placeholder="Keresés a szálak között" enterkeyhint="search" autocomplete="off"><button class="link-btn" data-act="sheet-close">Mégse</button></div><h2 id="sh-t" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Keresés</h2><div class="results" id="results"></div>';
+    openSheet(h, true);
+    searchResults();
+    $('in-q').focus();
+  }
+  function searchResults() {
+    var q = norm($('in-q').value.trim());
+    var box = $('results');
+    if (!q) { box.innerHTML = '<p class="hint">Cím, következő lépés, várakozás vagy napló szerint keres, ékezet nélkül is.</p>'; return; }
+    var logHit = {};
+    S.data.log.forEach(function (l) { if (norm(l.text).indexOf(q) >= 0) logHit[l.t] = true; });
+    var hits = S.data.threads.filter(function (t) {
+      return norm(t.title).indexOf(q) >= 0 || norm(t.next).indexOf(q) >= 0 || norm(t.waitingFor).indexOf(q) >= 0 || norm(t.category).indexOf(q) >= 0 || logHit[t.id];
+    }).sort(function (a, b) {
+      var ka = a.status === 'Kész' ? 1 : 0, kb = b.status === 'Kész' ? 1 : 0;
+      var ta = norm(a.title).indexOf(q) >= 0 ? 0 : 1, tb = norm(b.title).indexOf(q) >= 0 ? 0 : 1;
+      return ka - kb || ta - tb || byTouchedDesc(a, b);
+    });
+    if (!hits.length) { box.innerHTML = '<p class="hint">Nincs találat.</p>'; return; }
+    box.innerHTML = '<div class="card">' + hits.slice(0, 40).map(function (t) {
+      return '<button class="row" data-act="open" data-id="' + esc(t.id) + '"><span class="row-top"><span class="row-title">' + esc(t.title) + '</span>' + pill(t.status) + '</span>' + nextLine(t) + '<span class="meta">' + esc(catLabel(catKey(t))) + ' · ' + esc(ago(t.touched)) + '</span></button>';
+    }).join('') + '</div>';
+  }
+
+  /* Szál-műveletek menü */
+  function openThreadMenu(id) {
+    S.sheet = { type: 'tmenu', id: id };
+    var t = byId(id);
+    var h = head(t ? t.title : 'Szál', null);
+    h += '<div class="menu"><button data-act="status">' + I.tag + 'Státusz, lépés, ránézés</button><button data-act="edit">' + I.pencil + 'Cím és kategória</button></div>';
+    openSheet(h, false);
+  }
+
+  /* ---------------- Navigáció ---------------- */
+
+  function go(view) {
+    S.stack.push({ view: S.view, y: window.scrollY });
+    S.view = view;
+    render();
+    window.scrollTo(0, 0);
+  }
+  function back() {
+    var prev = S.stack.pop();
+    S.view = prev ? prev.view : { name: S.tab };
+    render();
+    window.scrollTo(0, prev ? prev.y : 0);
+  }
+  function tabTo(name) {
+    if (name === 'review' && (!S.review || Date.now() - S.review.started > 12 * 3600000)) startReview();
+    S.tab = name;
+    S.stack = [];
+    S.view = { name: name };
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------------- Események ---------------- */
+
+  var ACTS = {
+    'tab': function (el) { tabTo(el.getAttribute('data-tab')); },
+    'back': back,
+    'retry': function () { S.loadError = ''; render(); load(true); },
+    'search': openSearch,
+    'open': function (el) {
+      var id = el.getAttribute('data-id');
+      if (S.sheet) closeSheet();
+      if (S.view.name === 'thread' && S.view.id === id) return;
+      go({ name: 'thread', id: id });
+    },
+    'cat': function (el) {
+      var n = el.getAttribute('data-name');
+      if (S.view.name === 'cat' && S.view.name2 === n) return;
+      S.catTab = 'open';
+      go({ name: 'cat', name2: n });
+    },
+    'cattab': function (el) { S.catTab = el.getAttribute('data-v'); render(); },
+    'boardto': function (el) { S.boardFocus = el.getAttribute('data-st'); S.boardCat = ''; tabTo('board'); },
+    'boardcat': function (el) { S.boardCat = el.getAttribute('data-name'); render(); },
+    'catsedit': function () { S.catsEdit = !S.catsEdit; render(); },
+    'catnew': function () { openCatName('new'); },
+    'catrename': function (el) { openCatName('rename', el.getAttribute('data-name')); },
+    'catmove': function (el) { mutate('moveCategory', [el.getAttribute('data-name'), +el.getAttribute('data-dir')]); },
+    'catdel': function (el) { openCatDelete(el.getAttribute('data-name')); },
+    'catdelyes': function () {
+      var n = S.sheet.name;
+      closeSheet();
+      mutate('deleteCategory', [n]);
+      if (S.view.name === 'cat' && S.view.name2 === n) back();
+    },
+    'catmenu': function (el) { openCatMenu(el.getAttribute('data-name')); },
+    'new': function (el) {
+      if (S.sheet) closeSheet();
+      var c = el.hasAttribute('data-cat') ? el.getAttribute('data-cat') : (S.view.name === 'cat' ? S.view.name2 : null);
+      openNew(c);
+    },
+    'new-cat': function (el) { S.sheet.cat = el.getAttribute('data-name'); S.sheet.newCat = false; newChips(); },
+    'new-catnew': function () { S.sheet.newCat = true; newChips(); $('in-newcat').focus(); },
+    'new-st': function (el) { S.sheet.status = el.getAttribute('data-st'); newChips(); },
+    'new-save': function () { saveNew(false); },
+    'new-more': function () { saveNew(true); },
+    'rev': function (el) { S.sheet.review = el.getAttribute('data-date'); refreshRev(); },
+    'sheet-close': closeSheet,
+    'status': function () { var id = S.sheet && S.sheet.id || S.view.id; if (S.sheet) closeSheet(); openStatus(id, 'status'); },
+    'stepdone': function () { openStatus(S.view.id, 'next'); },
+    'editnext': function () { openStatus(S.view.id, 'edit'); },
+    'st-save': saveStatus,
+    'seen': function () { mutate('touchThread', [S.view.id, true]); },
+    'tmenu': function () { openThreadMenu(S.view.id); },
+    'edit': function () { var id = S.sheet ? S.sheet.id : S.view.id; closeSheet(); openEdit(id); },
+    'ed-cat': function (el) { S.sheet.cat = el.getAttribute('data-name'); editChips(); },
+    'ed-save': function () {
+      var title = $('in-title').value.trim();
+      if (!title) { $('in-title').classList.add('err'); $('in-title').focus(); return; }
+      var id = S.sheet.id, cat = S.sheet.cat;
+      closeSheet();
+      mutate('editThread', [id, { title: title, category: cat }]);
+    },
+    'ed-del': function () { S.sheet.confirm = true; delBox(); },
+    'ed-delno': function () { S.sheet.confirm = false; delBox(); },
+    'ed-delyes': function () {
+      var id = S.sheet.id;
+      closeSheet();
+      if (S.view.name === 'thread' && S.view.id === id) { S.stack.length ? back() : tabTo(S.tab); }
+      mutate('deleteThread', [id]);
+    },
+    'cn-save': saveCatName,
+    'rv-exit': function () { if (S.review && S.review.step === 4) S.review = null; tabTo('home'); },
+    'rv-step2': function () { buildQueues(); S.review.step = 2; render(); window.scrollTo(0, 0); },
+    'rv-ok': function () { var t = reviewCurrent(); if (!t) return; var r = reviewInfo(t); mutate('touchThread', [t.id, !!(r && r.due)]); reviewAdvance(); },
+    'rv-skip': function () { var R = S.review; if (R.step === 2) R.i2++; else R.i3++; render(); window.scrollTo(0, 0); },
+    'rv-next': function () { var t = reviewCurrent(); if (t) openStatus(t.id, t.next ? 'next' : 'edit', 'Folyamatban', 'review'); },
+    'rv-start': function () { var t = reviewCurrent(); if (t) openStatus(t.id, 'status', 'Folyamatban', 'review'); },
+    'rv-park': function () { var t = reviewCurrent(); if (!t) return; mutate('changeStatus', [t.id, { status: 'Parkol', next: t.next, waitingFor: '', review: '', note: '' }]); reviewAdvance(); },
+    'rv-done': function () { var t = reviewCurrent(); if (!t) return; mutate('changeStatus', [t.id, { status: 'Kész', next: '', waitingFor: '', review: '', note: '' }]); reviewAdvance(); }
+  };
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el || el.disabled) return;
+    var fn = ACTS[el.getAttribute('data-act')];
+    if (!fn) return;
+    e.preventDefault();
+    fn(el, e);
+  });
+
+  document.addEventListener('click', function (e) {
+    var el = e.target;
+    if (el.hasAttribute && el.hasAttribute('data-rev-input') && el.showPicker) { try { el.showPicker(); } catch (x) {} }
+  });
+
+  document.addEventListener('change', function (e) {
+    var el = e.target;
+    if (el.name === 'st' && S.sheet && S.sheet.type === 'status') { S.sheet.status = el.value; statusFields(); }
+    else if (el.hasAttribute && el.hasAttribute('data-rev-input') && S.sheet) {
+      if (el.value) { S.sheet.review = el.value; refreshRev(); }
+    }
+  });
+
+  document.addEventListener('input', function (e) {
+    if (e.target.id === 'in-q') searchResults();
+    if (e.target.classList && e.target.classList.contains('err') && e.target.value.trim()) e.target.classList.remove('err');
+  });
+
+  document.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target;
+    if (f.id === 'f-new') saveNew(false);
+    else if (f.id === 'f-catname') saveCatName();
+    else if (f.id === 'noteform') sendNote();
+    else if (f.id === 'qadd') quickAdd();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && S.sheet) closeSheet();
+  });
+
+  document.addEventListener('focusout', function () {
+    setTimeout(function () { if (S.dirty && !isTyping()) render(); }, 0);
+  });
+
+  function quickAdd() {
+    var inp = $('qa-title');
+    var title = inp.value.trim();
+    if (!title) { inp.focus(); return; }
+    var cat = $('qa-cat').value;
+    var id = newId('t');
+    P.lastCat = cat; savePrefs();
+    S.review.added.push(id);
+    inp.value = '';
+    mutate('addThread', [{ id: id, category: cat, title: title, status: 'Ötlet', next: '', waitingFor: '', review: '', note: '' }]);
+    S.dirty = false;
+    // a mezőben maradunk, hogy jöhessen a következő
+    var y = window.scrollY;
+    app.innerHTML = viewReview();
+    window.scrollTo(0, y);
+    var again = $('qa-title');
+    if (again) again.focus();
+  }
+
+  function autoGrow() {
+    noteIn.style.height = 'auto';
+    noteIn.style.height = Math.min(noteIn.scrollHeight + 2, 140) + 'px';
+    noteSend.disabled = !noteIn.value.trim();
+  }
+  noteIn.addEventListener('input', autoGrow);
+  noteIn.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && window.matchMedia('(hover: hover)').matches) { e.preventDefault(); sendNote(); }
+  });
+  function sendNote() {
+    var txt = noteIn.value.trim();
+    if (!txt || S.view.name !== 'thread') return;
+    noteIn.value = '';
+    autoGrow();
+    noteIn.blur();
+    var id = S.view.id;
+    mutate('addNote', [id, txt], function () {
+      // a be nem került jegyzet visszakerül a mezőbe, hogy ne vesszen el
+      if (S.view.name === 'thread' && S.view.id === id && !noteIn.value) { noteIn.value = txt; autoGrow(); }
+    });
+  }
+
+  var toastTimer = null;
+  function showToast(msg, isError) {
+    toastEl.textContent = msg;
+    toastEl.className = 'toast' + (isError ? ' is-error' : '');
+    toastEl.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.hidden = true; }, isError ? 6000 : 3000);
+  }
+
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) load(); });
+  setInterval(function () { if (!document.hidden) load(); }, REFRESH_MS);
+
+  render();
+  load();
+
+  // Tesztekhez
+  window.__fonal = { S: S, render: render };
+})();
+</script>
+</body>
+</html>
