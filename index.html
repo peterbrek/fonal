@@ -185,6 +185,8 @@
   .chip.dashed { border-style: dashed; color: var(--accent); }
   .chip.dashed.on { border-style: solid; color: var(--on-accent); }
   .chip svg { width: 14px; height: 14px; }
+  .chip .ck { display: inline-flex; }
+  .chip .ck:empty { display: none; }
   .chip i { width: 8px; height: 8px; border-radius: 4px; }
   .chip.on i { box-shadow: 0 0 0 1.5px #FFFFFF; }
   .chip input[type="date"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; margin: 0; }
@@ -1147,35 +1149,59 @@
       (saveAct ? '<button class="link-btn strong" data-act="' + saveAct + '">' + (saveLabel || 'Mentés') + '</button>' : '<span></span>') + '</div>';
   }
 
-  /* Ránézés-chipek: a kiválasztott dátum az S.sheet.review-ban */
-  function revChips(withNone, noneLabel) {
-    var sel = S.sheet.review || '';
+  /* Ránézés-chipek: a kiválasztott dátum az S.sheet.review-ban.
+   * A gombsort csak egyszer rajzoljuk ki; utána helyben frissül, hogy a dátummező
+   * (és a megnyitott iOS-dátumválasztó) ne cserélődjön le választás közben. */
+  function revPresets() {
     var t0 = today();
-    var presets = [['Holnap', addDays(t0, 1)]];
+    var p = [['Holnap', addDays(t0, 1)]];
     var mon = nextMonday(t0);
-    if (mon !== addDays(t0, 1)) presets.push(['Hétfő', mon]);
-    presets.push(['1 hét', addDays(t0, 7)], ['1 hónap', addMonth(t0)]);
-    var hit = !sel;
-    var h = '';
-    if (withNone) h += chip(noneLabel, '', !sel);
-    presets.forEach(function (p) { var on = sel === p[1]; if (on) hit = true; h += chip(p[0], p[1], on); });
-    var custom = !hit;
-    h += '<label class="chip' + (custom ? ' on' : '') + '">' + (custom ? I.check + esc(fmtDay(sel)) : 'Dátum…') + '<input type="date" data-rev-input min="' + t0 + '" value="' + esc(custom ? sel : '') + '" aria-label="Dátum választása"></label>';
-    if (!withNone) h += chip(noneLabel, '', !sel);
-    return h;
-    function chip(label, date, on) {
-      return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="rev" data-date="' + date + '" aria-pressed="' + on + '">' + (on ? I.check : '') + esc(label) + '</button>';
+    if (mon !== addDays(t0, 1)) p.push(['Hétfő', mon]);
+    p.push(['1 hét', addDays(t0, 7)], ['1 hónap', addMonth(t0)]);
+    return p;
+  }
+  function buildRev() {
+    var box = $('rev-chips');
+    if (!box) return;
+    var isStatus = S.sheet.type === 'status';
+    var none = '<button type="button" class="chip" data-act="rev" data-date=""><span class="ck"></span>' + (isStatus ? 'Nem kell' : 'Majd átnézéskor') + '</button>';
+    var h = isStatus ? '' : none;
+    revPresets().forEach(function (p) {
+      h += '<button type="button" class="chip" data-act="rev" data-date="' + p[1] + '"><span class="ck"></span>' + esc(p[0]) + '</button>';
+    });
+    h += '<label class="chip" id="rev-custom"><span class="ck"></span><span id="rev-custom-l">Dátum…</span><input type="date" data-rev-input min="' + today() + '" aria-label="Dátum választása"></label>';
+    if (isStatus) h += none;
+    box.innerHTML = h;
+    updateRev();
+  }
+  function updateRev() {
+    var box = $('rev-chips');
+    if (!box) return;
+    var sel = S.sheet.review || '';
+    var hit = false;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-act="rev"]'), function (b) {
+      var on = b.getAttribute('data-date') === sel;
+      if (on) hit = true;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.querySelector('.ck').innerHTML = on ? I.check : '';
+    });
+    var custom = !hit && !!sel;
+    var lab = $('rev-custom');
+    lab.classList.toggle('on', custom);
+    lab.querySelector('.ck').innerHTML = custom ? I.check : '';
+    $('rev-custom-l').textContent = custom ? fmtDay(sel) : 'Dátum…';
+    var inp = lab.querySelector('input');
+    if (document.activeElement !== inp) inp.value = custom ? sel : '';
+    var hint = $('rev-hint');
+    if (hint) {
+      hint.textContent = sel ? 'Ránézés: ' + fmtDay(sel, true) + '. Ekkor felkerül a „Ma ránézni” listára.' : 'Nem kerül külön a „Ma ránézni” listára, csak a heti átnézésben jön elő.';
     }
   }
-  function revHint() {
-    var sel = S.sheet.review;
-    return sel ? 'Ránézés: ' + fmtDay(sel, true) + '. Ekkor felkerül a „Ma ránézni” listára.' : 'Nem kerül külön a „Ma ránézni” listára, csak a heti átnézésben jön elő.';
-  }
-  function refreshRev() {
-    var box = $('rev-chips');
-    if (box) box.innerHTML = revChips(S.sheet.type !== 'status', S.sheet.type === 'status' ? 'Nem kell' : 'Majd átnézéskor');
-    var hint = $('rev-hint');
-    if (hint) hint.textContent = revHint();
+  function revFromInput(el) {
+    if (!S.sheet || !el.value || el.value === S.sheet.review) return;
+    S.sheet.review = el.value;
+    updateRev();
   }
 
   /* Státusz módosítása / következő lépés */
@@ -1199,7 +1225,7 @@
     h += '<fieldset class="field" id="f-rev"><legend>Mikor nézzek rá?</legend><div class="chips" id="rev-chips"></div><p class="hint" id="rev-hint"></p></fieldset>';
     h += '<button class="btn-primary wide" style="margin-top:24px" data-act="st-save">Mentés</button>';
     openSheet(h, true);
-    refreshRev();
+    buildRev();
     statusFields();
     if (mode !== 'status') $('in-next').focus();
   }
@@ -1247,7 +1273,7 @@
     h += '<div class="btn-row"><button class="btn-secondary" data-act="new-more">Mentés és még egy</button><button class="btn-primary" data-act="new-save">Mentés</button></div>';
     openSheet(h, true);
     newChips();
-    refreshRev();
+    buildRev();
     $('in-title').focus();
   }
   function newChips() {
@@ -1468,7 +1494,7 @@
     'new-st': function (el) { S.sheet.status = el.getAttribute('data-st'); newChips(); },
     'new-save': function () { saveNew(false); },
     'new-more': function () { saveNew(true); },
-    'rev': function (el) { S.sheet.review = el.getAttribute('data-date'); refreshRev(); },
+    'rev': function (el) { S.sheet.review = el.getAttribute('data-date'); updateRev(); },
     'sheet-close': closeSheet,
     'status': function () { var id = S.sheet && S.sheet.id || S.view.id; if (S.sheet) closeSheet(); openStatus(id, 'status'); },
     'stepdone': function () { openStatus(S.view.id, 'next'); },
@@ -1513,21 +1539,24 @@
     fn(el, e);
   });
 
+  // Asztali böngészőben a dátummezőre kattintás nem nyitja meg a naptárat, ott segítünk;
+  // érintőképernyőn (iPhone) a rendszer magától megnyitja, ott nem szólunk bele.
   document.addEventListener('click', function (e) {
     var el = e.target;
-    if (el.hasAttribute && el.hasAttribute('data-rev-input') && el.showPicker) { try { el.showPicker(); } catch (x) {} }
+    if (el.hasAttribute && el.hasAttribute('data-rev-input') && el.showPicker && !window.matchMedia('(pointer: coarse)').matches) {
+      try { el.showPicker(); } catch (x) {}
+    }
   });
 
   document.addEventListener('change', function (e) {
     var el = e.target;
     if (el.name === 'st' && S.sheet && S.sheet.type === 'status') { S.sheet.status = el.value; statusFields(); }
-    else if (el.hasAttribute && el.hasAttribute('data-rev-input') && S.sheet) {
-      if (el.value) { S.sheet.review = el.value; refreshRev(); }
-    }
+    else if (el.hasAttribute && el.hasAttribute('data-rev-input')) revFromInput(el);
   });
 
   document.addEventListener('input', function (e) {
     if (e.target.id === 'in-q') searchResults();
+    if (e.target.hasAttribute && e.target.hasAttribute('data-rev-input')) revFromInput(e.target);
     if (e.target.classList && e.target.classList.contains('err') && e.target.value.trim()) e.target.classList.remove('err');
   });
 
