@@ -1357,7 +1357,7 @@
   function delBox() {
     var box = $('del-box');
     if (!S.sheet.confirm) box.innerHTML = '<button class="btn-danger wide" data-act="ed-del">Szál törlése</button>';
-    else box.innerHTML = '<div class="confirm"><p>Biztosan törlöd? Nem lehet visszahozni. Ha csak lezárnád, állítsd a státuszát Készre.</p><div><button class="no" data-act="ed-delno">Mégse</button><button class="yes" data-act="ed-delyes">Törlés</button></div></div>';
+    else box.innerHTML = '<div class="confirm"><p>Véglegesen törlöd? A táblázatból is kitörlődik, és nem lehet visszahozni.</p><div><button class="no" data-act="ed-delno">Mégse</button><button class="yes" data-act="ed-delyes">Törlés</button></div></div>';
   }
 
   /* Kategória-műveletek */
@@ -1431,8 +1431,14 @@
     S.sheet = { type: 'tmenu', id: id };
     var t = byId(id);
     var h = head(t ? t.title : 'Szál', null);
-    h += '<div class="menu"><button data-act="status">' + I.tag + 'Státusz, lépés, ránézés</button><button data-act="edit">' + I.pencil + 'Cím és kategória</button></div>';
+    h += '<div class="menu"><button data-act="status">' + I.tag + 'Státusz, lépés, ránézés</button><button data-act="edit">' + I.pencil + 'Cím és kategória</button>' +
+      '<button class="danger" data-act="tdel" id="tdel-btn">' + I.trash + 'Szál törlése</button></div><div id="tdel-box"></div>';
     openSheet(h, false);
+  }
+  function tdelConfirm(show) {
+    var t = byId(S.sheet.id);
+    $('tdel-btn').hidden = show;
+    $('tdel-box').innerHTML = show ? '<div class="confirm"><p>Véglegesen törlöd a(z) „' + esc(t ? t.title : '') + '” szálat? A táblázatból is kitörlődik, és nem lehet visszahozni.</p><div><button class="no" data-act="tdel-no">Mégse</button><button class="yes" data-act="ed-delyes">Törlés</button></div></div>' : '';
   }
 
   /* ---------------- Navigáció ---------------- */
@@ -1530,9 +1536,12 @@
     },
     'ed-del': function () { S.sheet.confirm = true; delBox(); },
     'ed-delno': function () { S.sheet.confirm = false; delBox(); },
+    'tdel': function () { tdelConfirm(true); },
+    'tdel-no': function () { tdelConfirm(false); },
     'ed-delyes': function () {
-      var id = S.sheet.id;
+      var id = S.sheet.id, dt = byId(id);
       closeSheet();
+      if (dt) showToast('Törölve: ' + (dt.title.length > 40 ? dt.title.slice(0, 39) + '…' : dt.title));
       if (S.view.name === 'thread' && S.view.id === id) { S.stack.length ? back() : tabTo(S.tab); }
       mutate('deleteThread', [id]);
     },
