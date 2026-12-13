@@ -252,13 +252,9 @@
   .ctag svg { width: 15px; height: 15px; flex-shrink: 0; }
   .ctag span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  /* Kategória szerkesztése: szín és ikon */
+  /* Kategória szerkesztése: név és ikon (a szín minden kategóriánál ugyanaz) */
   .ce-prev { margin-top: 8px; display: flex; align-items: center; gap: 12px; }
   .ce-prev .inp { flex: 1; }
-  .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
-  .sw { width: 44px; height: 44px; padding: 0; border: 2px solid transparent; border-radius: 22px; background: var(--cb); color: var(--cf); display: grid; place-items: center; }
-  .sw svg { width: 20px; height: 20px; }
-  .sw[aria-pressed="true"] { border-color: var(--cf); }
   .icongrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
   .icb { height: 48px; padding: 0; border: 2px solid transparent; border-radius: 12px; background: var(--soft); color: var(--muted); display: grid; place-items: center; }
   .icb svg { width: 24px; height: 24px; }
@@ -543,7 +539,7 @@
     tag: '<path d="M6.4 7.4c.1 .2 .3 .8 .6 .9c.3 .1 .9-.1 1-.4c.2-.3 .2-.9 .1-1.2c-.2-.2-.8-.5-1-.3c-.3 .1-.5 .8-.6 1M2.7 6.3c0 .2 .1 .9 .1 1.3c.1 .4 .2 .8 .2 1.1c.1 .4 .2 .7 .3 1.1c0 .4 0 .8 .1 1.2c.1 .4 .3 .9 .4 1.3c.2 .4 .4 .9 .7 1.3c.2 .4 .4 .8 .7 1.2c.3 .4 .6 .7 .9 1c.4 .3 .8 .6 1.2 .8c.4 .3 .8 .6 1.2 .8c.3 .3 .7 .5 1.1 .8c.3 .3 .7 .5 1 .8c.3 .3 .6 .7 .9 1c.3 .3 .6 .6 1 .8c.3 .1 .7 .2 1.1 .2c.3 0 .6-.3 .9-.5c.3-.2 .6-.6 1-1c.4-.3 .8-.7 1.2-1.1c.4-.5 .9-.9 1.3-1.3c.4-.4 .7-.8 1.1-1.1c.3-.4 .5-.6 .8-.9c.3-.3 .5-.5 .7-.8c.1-.3 .2-.7 .2-1.1c0-.4-.2-.8-.4-1.2c-.2-.3-.6-.6-.9-.9c-.3-.3-.5-.7-.8-1c-.3-.4-.5-.8-.7-1.2c-.3-.4-.5-.9-.8-1.2c-.2-.4-.5-.8-.9-1.1c-.3-.3-.7-.6-1.1-.8c-.4-.3-.9-.5-1.3-.7c-.4-.2-.8-.4-1.2-.7c-.3-.3-.6-.6-1-.8c-.3-.2-.7-.3-1.1-.4c-.3-.1-.7-.1-1.1-.2c-.4-.1-.8-.1-1.2-.2c-.4 0-.9-.1-1.3-.1c-.5 0-1 0-1.4 .1c-.5 .1-1 .4-1.4 .7c-.4 .4-.8 .9-1.1 1.3c-.3 .5-.4 1.2-.5 1.6c0 .3 0 .4 0 .7c0 .2 .1 .4 .1 .6c0 .2 .1 .5 .1 .6"/>'
   };
   var CAT_ICON_KEYS = Object.keys(CAT_ICONS);
-  // Kezdő kategóriák és gyakori nevek alapértelmezett jele; minden más a nevéből kap színt.
+  // Kezdő kategóriák és gyakori nevek alapértelmezett ikonja (a szín már nem számít: minden kategória szürke, mint az Autó).
   var CAT_DEFAULTS = {
     otthon: ['narancs', 'home'], lakas: ['narancs', 'home'], haz: ['narancs', 'home'], gyerekek: ['lila', 'kid'], gyerek: ['lila', 'kid'],
     csalad: ['rozsa', 'users'], munka: ['kek', 'briefcase'], appok: ['turkiz', 'phone'], app: ['turkiz', 'phone'], auto: ['szurke', 'car'],
@@ -693,17 +689,15 @@
     return c;
   }
   /** Kategória színe és ikonja: a táblázatban beállított, különben alapértelmezett. */
+  /* Minden kategória egyformán szürke (mint az Autó). A táblázat Szín oszlopát az app nem nézi,
+     így a régi színekhez sem kell hozzányúlni. */
+  var CAT_COLOR = 'szurke';
   function catStyle(name) {
     var st = (S.data && S.data.categoryStyles && S.data.categoryStyles[name]) || {};
     var d = name === NOCAT ? ['szurke', 'tag'] : CAT_DEFAULTS[norm(name).replace(/[^a-z]/g, '')];
-    var color = PALETTE_KEYS.indexOf(st.color) >= 0 ? st.color : (d ? d[0] : null);
-    if (!color) {
-      var hsh = 0;
-      for (var i = 0; i < name.length; i++) hsh = (hsh * 31 + name.charCodeAt(i)) % 9973;
-      color = PALETTE_KEYS[hsh % PALETTE_KEYS.length];
-    }
     var icon = CAT_ICONS[st.icon] ? st.icon : (d ? d[1] : 'tag');
-    return { color: color, icon: icon };
+    // raw: a táblázatban tárolt szín, ikonmentéskor változatlanul visszaírjuk
+    return { color: CAT_COLOR, icon: icon, raw: PALETTE_KEYS.indexOf(st.color) >= 0 ? st.color : '' };
   }
   function iconSvg(key) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (CAT_ICONS[key] || CAT_ICONS.tag) + '</svg>';
@@ -1191,7 +1185,7 @@
       return h + sheetLine();
     }
     var real = S.data.categories;
-    h += '<p class="sub">Koppints egy kategóriára a nevéhez, színéhez és ikonjához. Törölni csak olyan kategóriát lehet, amelyben nincs nyitott szál.</p>';
+    h += '<p class="sub">Koppints egy kategóriára a nevéhez és ikonjához. Törölni csak olyan kategóriát lehet, amelyben nincs nyitott szál.</p>';
     h += '<section class="sec"><div class="card">' + real.map(function (n, i) {
       var openN = inCat(n).filter(function (t) { return t.status !== 'Kész'; }).length;
       return '<div class="erow">' + catBadge(n) + '<button class="name" data-act="catedit" data-name="' + esc(n) + '">' + esc(n) + '</button>' +
@@ -1571,26 +1565,23 @@
     var openN = inCat(name).filter(function (t) { return t.status !== 'Kész'; }).length;
     S.sheet = { type: 'catmenu', name: name, confirm: false };
     var h = head(name, null);
-    h += '<div class="menu"><button data-act="catedit" data-name="' + esc(name) + '">' + I.pencil + 'Név, szín és ikon</button>' +
+    h += '<div class="menu"><button data-act="catedit" data-name="' + esc(name) + '">' + I.pencil + 'Név és ikon</button>' +
       '<button data-act="new" data-cat="' + esc(name) + '">' + I.plus + 'Új szál ebbe a kategóriába</button>' +
       '<button class="danger" data-act="catdel" data-name="' + esc(name) + '"' + (openN ? ' disabled' : '') + '>' + I.trash + 'Kategória törlése</button></div>';
     if (openN) h += '<p class="hint" style="margin-top:10px">Törölni csak olyan kategóriát lehet, amelyben nincs nyitott szál (most ' + openN + ' van benne).</p>';
     openSheet(h, false);
   }
-  /** Kategória neve, színe és ikonja (új kategóriánál is ez). */
+  /** Kategória neve és ikonja (új kategóriánál is ez). */
   function openCatEdit(name) {
     var isNew = !name;
     var st = catStyle(name || ('új' + S.data.categories.length));
-    S.sheet = { type: 'catedit', name: name || '', color: st.color, icon: st.icon, orig: isNew ? null : st, picked: {} };
+    S.sheet = { type: 'catedit', name: name || '', color: CAT_COLOR, icon: st.icon, orig: isNew ? null : st, picked: {} };
     var h = head(isNew ? 'Új kategória' : 'Kategória', 'ce-save');
     h += '<form id="f-catedit" autocomplete="off"><div class="ce-prev"><span id="ce-badge"></span><label for="in-cat" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Név</label><input class="inp" id="in-cat" value="' + esc(name || '') + '" placeholder="A kategória neve" enterkeyhint="done"></div><p class="hint" id="cn-hint"></p></form>';
-    h += '<fieldset class="field"><legend>Szín</legend><div class="swatches" id="ce-colors">' + PALETTE.map(function (c) {
-      return '<button type="button" class="sw cc-' + c[0] + '" data-act="ce-color" data-c="' + c[0] + '" aria-label="' + esc(c[1]) + '"></button>';
-    }).join('') + '</div></fieldset>';
     h += '<fieldset class="field"><legend>Ikon</legend><div class="icongrid" id="ce-icons">' + CAT_ICON_KEYS.map(function (k) {
       return '<button type="button" class="icb" data-act="ce-icon" data-k="' + k + '" aria-label="' + k + '">' + iconSvg(k) + '</button>';
     }).join('') + '</div></fieldset>';
-    if ((S.data.verzio || 0) < 4) h += '<p class="hint err" style="margin-top:14px">A szín és az ikon mentéséhez frissítsd a Code.gs-t (Telepítés › Új verzió). Addig csak a név változik.</p>';
+    if ((S.data.verzio || 0) < 4) h += '<p class="hint err" style="margin-top:14px">Az ikon mentéséhez frissítsd a Code.gs-t (Telepítés › Új verzió). Addig csak a név változik.</p>';
     h += '<button class="btn-primary wide" style="margin-top:24px" data-act="ce-save">Mentés</button>';
     openSheet(h, true);
     ceUpdate();
@@ -1599,11 +1590,6 @@
   function ceUpdate() {
     var sh = S.sheet;
     $('ce-badge').innerHTML = '<span class="cb l cc-' + sh.color + '" aria-hidden="true">' + iconSvg(sh.icon) + '</span>';
-    Array.prototype.forEach.call($('ce-colors').children, function (b) {
-      var on = b.getAttribute('data-c') === sh.color;
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.innerHTML = on ? I.check : '';
-    });
     Array.prototype.forEach.call($('ce-icons').children, function (b) {
       b.className = 'icb cc-' + sh.color;
       b.setAttribute('aria-pressed', b.getAttribute('data-k') === sh.icon ? 'true' : 'false');
@@ -1616,7 +1602,6 @@
     var n = $('in-cat').value.trim();
     if (!n) return;
     var def = catStyle(n);
-    if (!sh.picked.color) sh.color = def.color;
     if (!sh.picked.icon) sh.icon = def.icon;
     ceUpdate();
   }
@@ -1629,10 +1614,9 @@
     if (!sh.name) {
       // új kategóriánál, amit nem választottál ki, a névhez illő alapértelmezés legyen
       var def = catStyle(n);
-      if (!sh.picked.color) sh.color = def.color;
       if (!sh.picked.icon) sh.icon = def.icon;
     }
-    var styleChanged = !sh.orig || sh.orig.color !== sh.color || sh.orig.icon !== sh.icon;
+    var styleChanged = !sh.orig || sh.orig.icon !== sh.icon;
     closeSheet();
     if (!sh.name) mutate('addCategory', [n]);
     else if (n !== sh.name) {
@@ -1641,7 +1625,8 @@
       S.stack.forEach(function (e) { if (e.view.name === 'cat' && e.view.name2 === sh.name) e.view.name2 = n; });
       if (S.boardCat === sh.name) S.boardCat = n;
     }
-    if (styleChanged && (S.data.verzio || 0) >= 4) mutate('setCategoryStyle', [n, sh.color, sh.icon]);
+    // a színt nem állítjuk: a tárolt érték (vagy üres) marad a táblázatban
+    if (styleChanged && (S.data.verzio || 0) >= 4) mutate('setCategoryStyle', [n, sh.orig ? sh.orig.raw : '', sh.icon]);
     render();
   }
   function openCatDelete(name) {
@@ -1740,7 +1725,6 @@
     'catsedit': function () { S.catsEdit = !S.catsEdit; render(); },
     'catnew': function () { openCatEdit(null); },
     'catedit': function (el) { var n = el.getAttribute('data-name'); if (S.sheet) closeSheet(); openCatEdit(n); },
-    'ce-color': function (el) { S.sheet.color = el.getAttribute('data-c'); S.sheet.picked.color = true; ceUpdate(); },
     'ce-icon': function (el) { S.sheet.icon = el.getAttribute('data-k'); S.sheet.picked.icon = true; ceUpdate(); },
     'ce-save': saveCatEdit,
     'catmove': function (el) { mutate('moveCategory', [el.getAttribute('data-name'), +el.getAttribute('data-dir')]); },
