@@ -242,9 +242,9 @@
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .rv { white-space: nowrap; }
   .rv svg { display: inline-block; width: 14px; height: 14px; margin-right: 4px; vertical-align: -3px; }
-  .tfoot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 2px; }
+  .tfoot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 2px; }
   .tfoot .meta { min-width: 0; }
-  .ctag { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; max-width: 100%; height: 24px; padding: 0 9px 0 6px; border-radius: 8px; background: var(--cb); color: var(--cf); font-size: 12px; line-height: 16px; font-weight: 700; }
+  .ctag { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; height: 24px; padding: 0 9px 0 6px; border-radius: 8px; background: var(--cb); color: var(--cf); font-size: 12px; line-height: 16px; font-weight: 700; }
   .ctag svg { width: 15px; height: 15px; flex-shrink: 0; }
   .ctag span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -709,9 +709,9 @@
   }
   /** Ránézés ideje óra ikonnal (a „Ránézés” szó csak a felolvasónak). */
   function revHtml(txt) { return '<span class="rv">' + I.clock + '<span class="vh">Ránézés: </span>' + esc(txt) + '</span>'; }
-  /** Szálkártya lábléce: balra az idő/infó (kész HTML), jobbra a kategóriacímke. */
-  function tfoot(metaHtml, warn, cat) {
-    return '<span class="tfoot"><span class="meta' + (warn ? ' warn' : '') + '">' + metaHtml + '</span>' + catTag(cat) + '</span>';
+  /** Szálkártya lábléce, ebben a sorrendben: státusz, kategóriacímke, ránézés ideje (kész HTML). */
+  function tfoot(t, metaHtml, warn) {
+    return '<span class="tfoot">' + pill(t.status) + catTag(catKey(t)) + '<span class="meta' + (warn ? ' warn' : '') + '">' + metaHtml + '</span></span>';
   }
   /** Ránézési dátum szerint: elöl a dátum nélküliek, aztán a legkorábbi. */
   function byReview(a, b) {
@@ -973,8 +973,8 @@
     else {
       h += '<div class="card">' + att.map(function (x) {
         var t = x.t;
-        return '<button class="row" data-act="open" data-id="' + esc(t.id) + '"><span class="row-top"><span class="row-title">' + esc(t.title) + '</span>' + pill(t.status) + '</span>' +
-          nextLine(t) + tfoot(x.why, x.warn, catKey(t)) + '</button>';
+        return '<button class="row" data-act="open" data-id="' + esc(t.id) + '"><span class="row-title">' + esc(t.title) + '</span>' +
+          nextLine(t) + tfoot(t, x.why, x.warn) + '</button>';
       }).join('') + '</div>';
     }
     h += '</section>';
@@ -1109,20 +1109,19 @@
     var doneAll = done.length, more = 0;
     if (done.length > 50) { more = done.length - 50; done = done.slice(0, 50); }
     if (!open.length && !done.length) return h + '<div class="card lempty"><p class="quiet">' + (isAll ? 'Még nincs egy szál sem.' : 'Nincs ilyen státuszú szál.') + '</p></div>';
-    // „Összes” nézetben a kártyán a státusz is látszik; a lezártak a lista végére kerülnek
-    if (open.length) h += '<div class="llist">' + open.map(function (t) { return lcard(t, isAll); }).join('') + '</div>';
+    // a lezártak a lista végére kerülnek
+    if (open.length) h += '<div class="llist">' + open.map(function (t) { return lcard(t); }).join('') + '</div>';
     if (done.length) {
       if (open.length) h += '<section class="ldone"><h2 class="sec-h fg' + sn('Kész') + '"><i class="dot s' + sn('Kész') + 'd"></i>Kész · ' + doneAll + '</h2>';
-      h += '<div class="llist"' + (open.length ? ' style="margin-top:0"' : '') + '>' + done.map(function (t) { return lcard(t, false); }).join('') + '</div>';
+      h += '<div class="llist"' + (open.length ? ' style="margin-top:0"' : '') + '>' + done.map(function (t) { return lcard(t); }).join('') + '</div>';
       if (open.length) h += '</section>';
     }
     if (more) h += '<p class="sub" style="margin-top:12px">…és még ' + more + ' régebbi lezárt szál.</p>';
     return h;
   }
 
-  function lcard(t, withStatus) {
-    var title = '<span class="bt">' + esc(t.title) + '</span>';
-    var h = '<button class="lcard" data-act="open" data-id="' + esc(t.id) + '"><span class="lc">' + (withStatus ? '<span class="row-top">' + title + pill(t.status) + '</span>' : title);
+  function lcard(t) {
+    var h = '<button class="lcard" data-act="open" data-id="' + esc(t.id) + '"><span class="lc"><span class="bt">' + esc(t.title) + '</span>';
     if (t.status === 'Vár valamire' && t.waitingFor) h += '<span class="bn w">Vár: ' + esc(t.waitingFor) + '</span>';
     else if (t.next) { var bl = stepsOf(t); h += '<span class="bn">→ ' + esc(bl[0]) + moreBadge(bl.length - 1) + '</span>'; }
     else if (t.status === 'Folyamatban') h += '<span class="bn none">Nincs következő lépés</span>';
@@ -1134,7 +1133,7 @@
       if (r.due) warn = true;
       if (s) meta += ' · ' + esc(s + ' napja nem nyúltál hozzá');
     }
-    return h + tfoot(meta, warn, catKey(t)) + '</span></button>';
+    return h + tfoot(t, meta, warn) + '</span></button>';
   }
 
   /* Kategóriák */
@@ -1629,7 +1628,7 @@
     });
     if (!hits.length) { box.innerHTML = '<p class="hint">Nincs találat.</p>'; return; }
     box.innerHTML = '<div class="card">' + hits.slice(0, 40).map(function (t) {
-      return '<button class="row" data-act="open" data-id="' + esc(t.id) + '"><span class="row-top"><span class="row-title">' + esc(t.title) + '</span>' + pill(t.status) + '</span>' + nextLine(t) + tfoot(esc('Frissítve ' + ago(t.touched)), false, catKey(t)) + '</button>';
+      return '<button class="row" data-act="open" data-id="' + esc(t.id) + '"><span class="row-title">' + esc(t.title) + '</span>' + nextLine(t) + tfoot(t, esc('Frissítve ' + ago(t.touched)), false) + '</button>';
     }).join('') + '</div>';
   }
 
