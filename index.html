@@ -61,7 +61,6 @@
   /* A fejléc a bevásárló apphoz hasonlóan: 16 px + az iOS felső sávja, alatta egy 44 px-es sor. */
   .wrap { max-width: 560px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 20px calc(116px + env(safe-area-inset-bottom)); }
   .wrap.is-wide { max-width: 1400px; }
-  .wrap.has-notebar { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   .wrap.no-tabs { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
   .topline { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .tl-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -155,6 +154,7 @@
   .nextcard h2 { margin: 0; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-sub); }
   .nextcard p { margin: 0; font-size: 20px; line-height: 26px; font-weight: 650; white-space: pre-wrap; overflow-wrap: anywhere; }
   .nextcard p.none { font-size: 16px; font-weight: 500; color: var(--accent-sub); }
+  .tmeta { margin: 14px 4px 0; font-size: 13px; line-height: 18px; color: var(--muted); }
   .nc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
   .nc-head .nc-editlink { min-height: 36px; margin: -6px -6px -6px 0; padding: 0 8px; border: 0; border-radius: 10px; background: transparent; color: var(--accent-sub); display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
   .nc-head .nc-editlink svg { width: 16px; height: 16px; }
@@ -177,21 +177,6 @@
   .rsteps li:first-child { font-size: 17px; line-height: 23px; font-weight: 650; color: var(--ink); }
   .donecard { margin-top: 16px; padding: 16px; border-radius: 18px; background: var(--s5-bg); color: var(--s5-fg); display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; font-weight: 600; }
   .donecard button { height: 40px; padding: 0 14px; border: 1.5px solid currentColor; border-radius: 12px; background: transparent; color: inherit; font-weight: 700; }
-  .log { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
-  .log li { display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 12px; }
-  .log .ldot { width: 10px; height: 10px; margin-top: 4px; border-radius: 5px; }
-  .log .ldot.ring { border: 2px solid var(--muted2); background: transparent; }
-  .log .lh { font-size: 13px; line-height: 17px; color: var(--muted); }
-  .log .lh b { font-weight: 700; }
-  .log p { margin: 4px 0 0; font-size: 15px; line-height: 21px; color: var(--ink2); white-space: pre-wrap; overflow-wrap: anywhere; }
-  .log p.stepdone { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--muted2); }
-  .notebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
-  .notebar form { max-width: 560px; margin: 0 auto; display: flex; gap: 8px; align-items: flex-end; }
-  .notebar textarea { flex: 1; min-height: 44px; max-height: 140px; padding: 11px 16px; border: 1px solid var(--field-line); border-radius: 22px; background: var(--ground); color: var(--ink); font-size: 16px; line-height: 20px; resize: none; }
-  .notebar button { width: 44px; height: 44px; border: 0; border-radius: 22px; background: var(--accent-fill); color: var(--on-accent); display: grid; place-items: center; flex-shrink: 0; }
-  .notebar button:disabled { opacity: 0.45; }
-  .notebar svg { width: 20px; height: 20px; }
-
   /* Tábla */
   .chips-scroll { margin: 10px -20px 0; padding: 0 20px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
   .chips-scroll::-webkit-scrollbar { display: none; }
@@ -339,13 +324,6 @@
 </head>
 <body>
 <div id="app" class="wrap"></div>
-<div id="notebar" class="notebar" hidden>
-  <form id="noteform" autocomplete="off">
-    <label for="note-in" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Jegyzet a naplóba</label>
-    <textarea id="note-in" rows="1" placeholder="Jegyzet a naplóba…" enterkeyhint="send"></textarea>
-    <button type="submit" id="note-send" aria-label="Jegyzet mentése" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
-  </form>
-</div>
 <nav id="tabs" class="tabs" aria-label="Fő navigáció" hidden></nav>
 <div id="sheet" class="sheet-root" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
@@ -498,13 +476,6 @@
     var t = (d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + '. ' : '') + MONTHS[d.getMonth()] + ' ' + d.getDate() + '.';
     return withDay ? t + ', ' + DAYS[d.getDay()] : t;
   }
-  function fmtMs(ms) {
-    if (!ms) return '';
-    var n = daysSince(ms), d = new Date(ms);
-    if (n === 0) return 'ma ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
-    if (n === 1) return 'tegnap ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
-    return fmtDay(dstr(d));
-  }
   function ago(ms) {
     var n = daysSince(ms);
     if (n === 0) return 'ma';
@@ -548,7 +519,6 @@
     boardFocus: '',
     review: null,
     sheet: null,
-    noteFor: null,
     dirty: false
   };
   S.confirmed = S.data ? JSON.stringify(S.data) : '';
@@ -556,9 +526,6 @@
   var app = document.getElementById('app');
   var tabsEl = document.getElementById('tabs');
   var sheetEl = document.getElementById('sheet');
-  var notebar = document.getElementById('notebar');
-  var noteIn = document.getElementById('note-in');
-  var noteSend = document.getElementById('note-send');
   var toastEl = document.getElementById('toast');
 
   function owner() { return CONN.apiId + '|' + CONN.key.slice(0, 8); }
@@ -608,12 +575,6 @@
     list.forEach(function (t) { c[t.status] = (c[t.status] || 0) + 1; });
     return c;
   }
-  function logFor(id) {
-    return S.data.log.map(function (l, i) { return { l: l, i: i }; })
-      .filter(function (x) { return x.l.t === id; })
-      .sort(function (a, b) { return (b.l.at - a.l.at) || (b.i - a.i); })
-      .map(function (x) { return x.l; });
-  }
   function catOrder(name) { var i = S.data.categories.indexOf(name); return i < 0 ? 999 : i; }
   function byTouchedDesc(a, b) { return (b.touched || 0) - (a.touched || 0); }
 
@@ -642,7 +603,6 @@
 
   function applyLocal(fn, a) {
     var d = S.data, now = Date.now(), t;
-    function log(id, type, from, to, text) { d.log.push({ id: newId('n'), t: id, at: now + d.log.length / 1000, type: type, from: from || '', to: to || '', text: text || '' }); }
     switch (fn) {
       case 'addThread':
         var n = a[0];
@@ -652,14 +612,10 @@
           next: n.status === 'Kész' ? '' : (n.next || ''), waitingFor: n.status === 'Vár valamire' ? (n.waitingFor || '') : '',
           review: n.status === 'Kész' ? '' : (n.review || ''), created: now, touched: now, closed: n.status === 'Kész' ? now : 0
         });
-        log(n.id, 'Létrehozva', '', n.status, n.note);
         break;
       case 'changeStatus':
         t = byId(a[0]); var c = a[1];
         if (!t) break;
-        if (c.stepDone && stepsOf(t)[0]) log(t.id, 'Lépés kész', '', '', stepsOf(t)[0]);
-        if (c.status !== t.status) log(t.id, 'Státusz', t.status, c.status, c.note);
-        else if (c.note) log(t.id, 'Jegyzet', '', '', c.note);
         if (c.status === 'Kész') { if (t.status !== 'Kész' || !t.closed) t.closed = now; } else t.closed = 0;
         t.status = c.status;
         t.next = c.status === 'Kész' ? '' : (c.next || '');
@@ -671,17 +627,12 @@
         t = byId(a[0]); if (!t) break;
         t.title = a[1].title; t.category = a[1].category;
         break;
-      case 'addNote':
-        t = byId(a[0]); if (!t) break;
-        log(t.id, 'Jegyzet', '', '', a[1]); t.touched = now;
-        break;
       case 'touchThread':
         t = byId(a[0]); if (!t) break;
         t.touched = now; if (a[1]) t.review = '';
         break;
       case 'deleteThread':
         d.threads = d.threads.filter(function (x) { return x.id !== a[0]; });
-        d.log = d.log.filter(function (l) { return l.t !== a[0]; });
         break;
       case 'addCategory':
         if (d.categories.indexOf(a[0]) < 0) d.categories.push(a[0]);
@@ -705,7 +656,6 @@
         var l1 = stepsOf(t), k1 = l1[a[1]] === a[2] ? a[1] : l1.indexOf(a[2]);
         if (k1 < 0) break;
         l1.splice(k1, 1); t.next = l1.join('\n'); t.touched = now;
-        log(t.id, 'Lépés kész', '', '', a[2]);
         break;
       case 'addStep':
         t = byId(a[0]); if (!t) break;
@@ -717,9 +667,6 @@
         t = byId(a[0]); if (!t) break;
         var l3 = stepsOf(t), k3 = a[1] >= 0 && a[1] <= l3.length ? a[1] : 0;
         l3.splice(k3, 0, a[2]); t.next = l3.join('\n');
-        for (var q = d.log.length - 1; q >= 0; q--) {
-          if (d.log[q].t === t.id && d.log[q].type === 'Lépés kész' && d.log[q].text === a[2]) { d.log.splice(q, 1); break; }
-        }
         break;
     }
   }
@@ -794,14 +741,10 @@
     else if (v.name === 'review') html = viewReview();
     else html = viewHome();
     app.innerHTML = html;
-    var showTabs = CONN.ok && !!S.data && v.name !== 'thread' && v.name !== 'review';
-    var showNote = CONN.ok && !!S.data && v.name === 'thread' && !!byId(v.id);
-    app.className = 'wrap' + (v.name === 'board' ? ' is-wide' : '') + (showNote ? ' has-notebar' : '') + (!showTabs && !showNote ? ' no-tabs' : '');
+    var showTabs = CONN.ok && !!S.data && v.name !== 'review';
+    app.className = 'wrap' + (v.name === 'board' ? ' is-wide' : '') + (!showTabs ? ' no-tabs' : '');
     tabsEl.hidden = !showTabs;
     if (showTabs) renderTabs();
-    notebar.hidden = !showNote;
-    if (showNote && S.noteFor !== v.id) { S.noteFor = v.id; noteIn.value = ''; autoGrow(); }
-    if (!showNote) S.noteFor = null;
     updateSync();
     if (S.review && S.review.markPending) { S.review.markPending = false; mutate('markReviewed', []); }
     if (v.name === 'board' && S.boardFocus) {
@@ -983,31 +926,11 @@
         '<input id="in-step" placeholder="' + (steps.length ? 'Újabb lépés…' : 'Első lépés…') + '" enterkeyhint="done"><button type="submit" aria-label="Lépés hozzáadása">' + I.plus + '</button></form>';
       h += '</section>';
     }
-    var log = logFor(id);
-    h += '<section class="sec"><h2 class="sec-h">Napló</h2>';
-    if (!log.length) h += '<div class="card"><p class="quiet">Még nincs bejegyzés.</p></div>';
-    else h += '<ol class="log">' + log.map(logItem).join('') + '</ol>';
-    return h + '</section>';
-  }
-
-  function logItem(l) {
-    var dot, head, cls = '';
-    var when = esc(fmtMs(l.at));
-    if (l.type === 'Státusz') {
-      dot = '<span class="ldot s' + sn(l.to) + 'd" style="background:var(--s' + sn(l.to) + '-dot)"></span>';
-      head = when + ' · ' + esc(l.from) + ' → <b class="fg' + sn(l.to) + '">' + esc(l.to) + '</b>';
-    } else if (l.type === 'Létrehozva') {
-      dot = '<span class="ldot" style="background:var(--s' + sn(l.to || 'Ötlet') + '-dot)"></span>';
-      head = when + ' · Létrehozva' + (l.to ? ': ' + esc(l.to) : '');
-    } else if (l.type === 'Lépés kész') {
-      dot = '<span class="ldot" style="background:var(--s5-dot)"></span>';
-      head = when + ' · Lépés kész';
-      cls = ' class="stepdone"';
-    } else {
-      dot = '<span class="ldot ring"></span>';
-      head = when + ' · Jegyzet';
-    }
-    return '<li>' + dot + '<div><div class="lh">' + head + '</div>' + (l.text ? '<p' + cls + '>' + esc(l.text) + '</p>' : '') + '</div></li>';
+    var tm = [];
+    if (t.created) tm.push('Felvéve ' + fmtDay(dstr(new Date(t.created))));
+    if (t.touched && t.status !== 'Kész') tm.push('módosítva ' + ago(t.touched));
+    if (tm.length) h += '<p class="tmeta">' + esc(tm.join(' · ')) + '</p>';
+    return h;
   }
 
   /* Tábla */
@@ -1152,7 +1075,6 @@
     }
     if (!cur) return h;
     var t = cur;
-    var last = logFor(t.id).filter(function (l) { return l.text; })[0];
     var s = staleDays(t), r = reviewInfo(t);
     var meta = s ? s + ' napja nem nyúltál hozzá' : 'Utoljára ' + ago(t.touched);
     if (r) meta += ' · ránézés ' + r.txt;
@@ -1164,7 +1086,6 @@
       h += '<div class="rnext"><span>' + (t.status === 'Parkol' ? 'Ha előveszed, ezekkel kezdd' : (rs.length > 1 ? 'Következő lépések' : 'Következő lépés')) + '</span>' +
         (rs.length ? '<ol class="rsteps">' + rs.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '<b class="none">Nincs megadva</b>') + '</div>';
     }
-    if (last) h += '<p class="rlast">Utolsó bejegyzés (' + esc(fmtMs(last.at)) + '): „' + esc(last.text.length > 140 ? last.text.slice(0, 139) + '…' : last.text) + '”</p>';
     h += '</article>';
     var Q, A;
     var park = '<button class="g" data-act="rv-park"><i class="s4d"></i>Parkolom</button>';
@@ -1278,7 +1199,6 @@
     }).join('') + '</fieldset>';
     h += '<div class="field" id="f-wait"><label for="in-wait">Mire vagy kire vársz?</label><input class="inp" id="in-wait" value="' + esc(t.waitingFor) + '" placeholder="pl. a szerelő időpontjára" autocomplete="off"></div>';
     h += '<div class="field" id="f-next"><label for="in-next" id="lbl-next"></label><textarea class="inp" id="in-next" rows="' + Math.max(3, Math.min(8, stepsOf(t).length + 1)) + '" placeholder="Egy konkrét, kicsi lépés">' + esc(cleanSteps(t.next)) + '</textarea><p class="hint">Soronként egy lépés, az első a legközelebbi. Sorrendet is itt változtathatsz.</p></div>';
-    h += '<div class="field"><label for="in-note">Megjegyzés a naplóba <span class="opt-l">(nem kötelező)</span></label><input class="inp" id="in-note" placeholder="Mi történt?" autocomplete="off"></div>';
     h += '<fieldset class="field" id="f-rev"><legend>Mikor nézzek rá?</legend><div class="chips" id="rev-chips"></div><p class="hint" id="rev-hint"></p></fieldset>';
     h += '<button class="btn-primary wide" style="margin-top:24px" data-act="st-save">Mentés</button>';
     openSheet(h, true);
@@ -1303,8 +1223,7 @@
       status: sh.status,
       next: cleanSteps($('in-next').value),
       waitingFor: $('in-wait').value.trim(),
-      review: sh.status === 'Kész' ? '' : (sh.review || ''),
-      note: $('in-note').value.trim()
+      review: sh.status === 'Kész' ? '' : (sh.review || '')
     };
     var after = sh.after;
     closeSheet();
@@ -1363,7 +1282,7 @@
     }
     var t = {
       id: newId('t'), category: cat, title: title, status: sh.status,
-      next: cleanSteps($('in-next').value), waitingFor: $('in-wait').value.trim(), review: sh.review || '', note: ''
+      next: cleanSteps($('in-next').value), waitingFor: $('in-wait').value.trim(), review: sh.review || ''
     };
     P.lastCat = cat; savePrefs();
     mutate('addThread', [t]);
@@ -1402,7 +1321,7 @@
   function delBox() {
     var box = $('del-box');
     if (!S.sheet.confirm) box.innerHTML = '<button class="btn-danger wide" data-act="ed-del">Szál törlése</button>';
-    else box.innerHTML = '<div class="confirm"><p>Biztosan törlöd? A naplója is törlődik, és nem lehet visszahozni. Ha csak lezárnád, állítsd a státuszát Készre.</p><div><button class="no" data-act="ed-delno">Mégse</button><button class="yes" data-act="ed-delyes">Törlés</button></div></div>';
+    else box.innerHTML = '<div class="confirm"><p>Biztosan törlöd? Nem lehet visszahozni. Ha csak lezárnád, állítsd a státuszát Készre.</p><div><button class="no" data-act="ed-delno">Mégse</button><button class="yes" data-act="ed-delyes">Törlés</button></div></div>';
   }
 
   /* Kategória-műveletek */
@@ -1457,11 +1376,9 @@
   function searchResults() {
     var q = norm($('in-q').value.trim());
     var box = $('results');
-    if (!q) { box.innerHTML = '<p class="hint">Cím, következő lépés, várakozás vagy napló szerint keres, ékezet nélkül is.</p>'; return; }
-    var logHit = {};
-    S.data.log.forEach(function (l) { if (norm(l.text).indexOf(q) >= 0) logHit[l.t] = true; });
+    if (!q) { box.innerHTML = '<p class="hint">Cím, lépés, várakozás vagy kategória szerint keres, ékezet nélkül is.</p>'; return; }
     var hits = S.data.threads.filter(function (t) {
-      return norm(t.title).indexOf(q) >= 0 || norm(t.next).indexOf(q) >= 0 || norm(t.waitingFor).indexOf(q) >= 0 || norm(t.category).indexOf(q) >= 0 || logHit[t.id];
+      return norm(t.title).indexOf(q) >= 0 || norm(t.next).indexOf(q) >= 0 || norm(t.waitingFor).indexOf(q) >= 0 || norm(t.category).indexOf(q) >= 0;
     }).sort(function (a, b) {
       var ka = a.status === 'Kész' ? 1 : 0, kb = b.status === 'Kész' ? 1 : 0;
       var ta = norm(a.title).indexOf(q) >= 0 ? 0 : 1, tb = norm(b.title).indexOf(q) >= 0 ? 0 : 1;
@@ -1589,8 +1506,8 @@
     'rv-skip': function () { var R = S.review; if (R.step === 2) R.i2++; else R.i3++; render(); window.scrollTo(0, 0); },
     'rv-next': function () { var t = reviewCurrent(); if (t) openStatus(t.id, 'edit', null, 'review'); },
     'rv-start': function () { var t = reviewCurrent(); if (t) openStatus(t.id, 'status', 'Folyamatban', 'review'); },
-    'rv-park': function () { var t = reviewCurrent(); if (!t) return; mutate('changeStatus', [t.id, { status: 'Parkol', next: t.next, waitingFor: '', review: '', note: '' }]); reviewAdvance(); },
-    'rv-done': function () { var t = reviewCurrent(); if (!t) return; mutate('changeStatus', [t.id, { status: 'Kész', next: '', waitingFor: '', review: '', note: '' }]); reviewAdvance(); }
+    'rv-park': function () { var t = reviewCurrent(); if (!t) return; mutate('changeStatus', [t.id, { status: 'Parkol', next: t.next, waitingFor: '', review: '' }]); reviewAdvance(); },
+    'rv-done': function () { var t = reviewCurrent(); if (!t) return; mutate('changeStatus', [t.id, { status: 'Kész', next: '', waitingFor: '', review: '' }]); reviewAdvance(); }
   };
 
   document.addEventListener('click', function (e) {
@@ -1628,7 +1545,6 @@
     var f = e.target;
     if (f.id === 'f-new') saveNew(false);
     else if (f.id === 'f-catname') saveCatName();
-    else if (f.id === 'noteform') sendNote();
     else if (f.id === 'qadd') quickAdd();
     else if (f.id === 'f-step') addStepFromCard();
   });
@@ -1650,7 +1566,7 @@
     P.lastCat = cat; savePrefs();
     S.review.added.push(id);
     inp.value = '';
-    mutate('addThread', [{ id: id, category: cat, title: title, status: 'Ötlet', next: '', waitingFor: '', review: '', note: '' }]);
+    mutate('addThread', [{ id: id, category: cat, title: title, status: 'Ötlet', next: '', waitingFor: '', review: '' }]);
     S.dirty = false;
     // a mezőben maradunk, hogy jöhessen a következő
     var y = window.scrollY;
@@ -1676,28 +1592,6 @@
     window.scrollTo(0, y);
     var next = $('in-step');
     if (next) next.focus();
-  }
-
-  function autoGrow() {
-    noteIn.style.height = 'auto';
-    noteIn.style.height = Math.min(noteIn.scrollHeight + 2, 140) + 'px';
-    noteSend.disabled = !noteIn.value.trim();
-  }
-  noteIn.addEventListener('input', autoGrow);
-  noteIn.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && window.matchMedia('(hover: hover)').matches) { e.preventDefault(); sendNote(); }
-  });
-  function sendNote() {
-    var txt = noteIn.value.trim();
-    if (!txt || S.view.name !== 'thread') return;
-    noteIn.value = '';
-    autoGrow();
-    noteIn.blur();
-    var id = S.view.id;
-    mutate('addNote', [id, txt], function () {
-      // a be nem került jegyzet visszakerül a mezőbe, hogy ne vesszen el
-      if (S.view.name === 'thread' && S.view.id === id && !noteIn.value) { noteIn.value = txt; autoGrow(); }
-    });
   }
 
   var toastTimer = null;
