@@ -111,7 +111,7 @@
   .next.none { color: var(--muted2); font-style: italic; }
   .meta { font-size: 13px; line-height: 17px; color: var(--muted); }
   .meta.warn { color: var(--warn); font-weight: 600; }
-  .catrow { width: 100%; min-height: 50px; padding: 0 12px 0 16px; border: 0; border-top: 1px solid var(--divider); background: transparent; display: flex; align-items: center; gap: 12px; text-align: left; color: var(--ink); }
+  .catrow { width: 100%; min-height: 56px; padding: 0 12px 0 12px; border: 0; border-top: 1px solid var(--divider); background: transparent; display: flex; align-items: center; gap: 12px; text-align: left; color: var(--ink); }
   .catrow:first-child { border-top: 0; }
   .catrow .name { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
   .catrow .cnt { min-width: 22px; text-align: right; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -176,7 +176,7 @@
   .rsteps li:first-child { font-size: 17px; line-height: 23px; font-weight: 650; color: var(--ink); }
   .donecard { margin-top: 16px; padding: 16px; border-radius: 18px; background: var(--s5-bg); color: var(--s5-fg); display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; font-weight: 600; }
   .donecard button { height: 40px; padding: 0 14px; border: 1.5px solid currentColor; border-radius: 12px; background: transparent; color: inherit; font-weight: 700; }
-  /* Tábla */
+  /* Chipek */
   .chips-scroll { margin: 10px -20px 0; padding: 0 20px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
   .chips-scroll::-webkit-scrollbar { display: none; }
   .chip { flex-shrink: 0; min-height: 38px; padding: 0 14px; border: 1px solid var(--field-line); border-radius: 19px; background: var(--surface); color: var(--ink2); display: inline-flex; align-items: center; gap: 6px; font-size: 15px; white-space: nowrap; position: relative; }
@@ -189,23 +189,72 @@
   .chip i { width: 8px; height: 8px; border-radius: 4px; }
   .chip.on i { box-shadow: 0 0 0 1.5px #FFFFFF; }
   .chip input[type="date"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; margin: 0; }
-  .board { margin: 16px -20px 0; padding: 0 20px 8px; display: flex; gap: 12px; align-items: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; }
-  .bcol { width: min(300px, 82vw); flex-shrink: 0; scroll-snap-align: start; padding: 10px; border-radius: 16px; background: var(--col); display: grid; gap: 8px; }
-  .bcol-h { min-height: 32px; padding: 0 4px; display: flex; align-items: center; gap: 8px; }
-  .bcol-h .pill { height: 26px; font-size: 13px; }
-  .bcol-h b { font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .bcol-h small { margin-left: auto; font-size: 12px; color: var(--muted); }
-  .bcard { width: 100%; padding: 10px 12px; border: 0; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); display: grid; gap: 4px; text-align: left; color: var(--ink); }
-  .bcard .bt { font-size: 15px; line-height: 20px; font-weight: 650; overflow-wrap: anywhere; }
-  .bcard .bn { font-size: 14px; line-height: 19px; color: var(--ink2); overflow-wrap: anywhere; }
-  .bcard .bn.w { color: var(--warn); }
-  .bcard .bn.none { color: var(--muted2); font-style: italic; }
-  .bcard .meta { font-size: 12px; line-height: 16px; }
-  .bempty { padding: 10px 6px; font-size: 14px; color: var(--muted); }
+  /* Kategóriajel (a Kiruccanóhoz hasonlóan: halvány alap, sötétebb ikon) */
+  :root {
+    --c-zold-b: #D9EFDF; --c-zold-f: #17693F; --c-narancs-b: #FDE3D3; --c-narancs-f: #B1431A;
+    --c-kek-b: #DBE7F8; --c-kek-f: #1D549F; --c-lila-b: #F0E0F4; --c-lila-f: #7C2C8C;
+    --c-arany-b: #F6E7C6; --c-arany-f: #775009; --c-turkiz-b: #D0F0EE; --c-turkiz-f: #0B6669;
+    --c-piros-b: #FBE0DE; --c-piros-f: #A52A22; --c-rozsa-b: #FBE1EC; --c-rozsa-f: #A3245C;
+    --c-szurke-b: #E9E7E2; --c-szurke-f: #4F4B44; --c-lime-b: #E8F0D2; --c-lime-f: #4F6512;
+    --c-indigo-b: #E3E3FA; --c-indigo-f: #3B3BA3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --c-zold-b: #1B4231; --c-zold-f: #8FE0B4; --c-narancs-b: #4A2716; --c-narancs-f: #F7B38C;
+      --c-kek-b: #1C2F4D; --c-kek-f: #A9C8F3; --c-lila-b: #3C2244; --c-lila-f: #E2B6EC;
+      --c-arany-b: #3E3016; --c-arany-f: #ECD08F; --c-turkiz-b: #123F3F; --c-turkiz-f: #86DCD7;
+      --c-piros-b: #4A1E1B; --c-piros-f: #F4A49D; --c-rozsa-b: #48203A; --c-rozsa-f: #F3A6C9;
+      --c-szurke-b: #34322E; --c-szurke-f: #D3CEC5; --c-lime-b: #2F3A17; --c-lime-f: #C5DC8A;
+      --c-indigo-b: #26264D; --c-indigo-f: #B9B9F5;
+    }
+  }
+  .cb { width: 36px; height: 36px; border-radius: 10px; display: inline-grid; place-items: center; flex-shrink: 0; background: var(--cb); color: var(--cf); }
+  .cb svg { width: 22px; height: 22px; }
+  .cb.l { width: 46px; height: 46px; border-radius: 13px; } .cb.l svg { width: 28px; height: 28px; }
+  .cb.s { width: 28px; height: 28px; border-radius: 8px; } .cb.s svg { width: 17px; height: 17px; }
+  .cb.xs { width: 22px; height: 22px; border-radius: 6px; } .cb.xs svg { width: 15px; height: 15px; }
+  .cc-zold { --cb: var(--c-zold-b); --cf: var(--c-zold-f); } .cc-narancs { --cb: var(--c-narancs-b); --cf: var(--c-narancs-f); }
+  .cc-kek { --cb: var(--c-kek-b); --cf: var(--c-kek-f); } .cc-lila { --cb: var(--c-lila-b); --cf: var(--c-lila-f); }
+  .cc-arany { --cb: var(--c-arany-b); --cf: var(--c-arany-f); } .cc-turkiz { --cb: var(--c-turkiz-b); --cf: var(--c-turkiz-f); }
+  .cc-piros { --cb: var(--c-piros-b); --cf: var(--c-piros-f); } .cc-rozsa { --cb: var(--c-rozsa-b); --cf: var(--c-rozsa-f); }
+  .cc-szurke { --cb: var(--c-szurke-b); --cf: var(--c-szurke-f); } .cc-lime { --cb: var(--c-lime-b); --cf: var(--c-lime-f); }
+  .cc-indigo { --cb: var(--c-indigo-b); --cf: var(--c-indigo-f); }
+  .chip .cb.xs { margin-left: -6px; }
+  .chip.on .cb.xs { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85); }
+  .chip b { font-weight: 700; opacity: 0.75; font-variant-numeric: tabular-nums; }
+  .row.wb { grid-template-columns: 36px minmax(0, 1fr); column-gap: 12px; align-items: start; }
+  .row.wb > .rc { display: grid; gap: 5px; min-width: 0; }
+  .cat-h { display: flex; align-items: center; gap: 12px; }
+  .kicker .cb { vertical-align: -6px; margin-right: 6px; }
+
+  /* Szálak (státusz szerinti lista) */
+  .stchips { margin-top: 12px; }
+  .catchips { margin-top: 8px; }
+  .llist { margin-top: 16px; display: grid; gap: 8px; }
+  .lcard { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 12px; align-items: start; text-align: left; color: var(--ink); }
+  .lcard .lc { display: grid; gap: 4px; min-width: 0; }
+  .lcard .bt { font-size: 16px; line-height: 21px; font-weight: 650; overflow-wrap: anywhere; }
+  .lcard .bn { font-size: 14px; line-height: 19px; color: var(--ink2); overflow-wrap: anywhere; }
+  .lcard .bn.w { color: var(--warn); }
+  .lcard .bn.none { color: var(--muted2); font-style: italic; }
+  .lempty { margin-top: 16px; }
+
+  /* Kategória szerkesztése: szín és ikon */
+  .ce-prev { margin-top: 8px; display: flex; align-items: center; gap: 12px; }
+  .ce-prev .inp { flex: 1; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+  .sw { width: 44px; height: 44px; padding: 0; border: 2px solid transparent; border-radius: 22px; background: var(--cb); color: var(--cf); display: grid; place-items: center; }
+  .sw svg { width: 20px; height: 20px; }
+  .sw[aria-pressed="true"] { border-color: var(--cf); }
+  .icongrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  .icb { height: 48px; padding: 0; border: 2px solid transparent; border-radius: 12px; background: var(--soft); color: var(--muted); display: grid; place-items: center; }
+  .icb svg { width: 24px; height: 24px; }
+  .icb[aria-pressed="true"] { background: var(--cb); color: var(--cf); border-color: var(--cf); }
 
   /* Kategóriák szerkesztése */
   .erow { min-height: 54px; padding: 0 6px 0 8px; border-top: 1px solid var(--divider); display: flex; align-items: center; gap: 2px; }
   .erow:first-child { border-top: 0; }
+  .erow .cb { margin-left: 6px; }
   .erow .name { flex: 1; min-width: 0; height: 44px; padding: 0 8px; border: 0; background: transparent; text-align: left; font-size: 17px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .erow .icon-btn { margin: 0; color: var(--muted); }
   .erow .icon-btn:disabled { opacity: 0.3; }
@@ -434,8 +483,56 @@
     dn: svg('<path d="M6 9l6 6 6-6"/>', 2.4),
     trash: svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', 1.9),
     minus: svg('<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>', 2.2),
-    tag: svg('<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8" r="1.5"/>', 1.9)
+    tag: svg('<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8" r="1.5"/>', 1.9),
+    listcheck: svg('<path d="M3.5 5.5l1.5 1.5l2.5 -2.5"/><path d="M3.5 11.5l1.5 1.5l2.5 -2.5"/><path d="M3.5 17.5l1.5 1.5l2.5 -2.5"/><path d="M11 6l9 0"/><path d="M11 12l9 0"/><path d="M11 18l9 0"/>', 1.9)
   };
+
+  /* Kategóriák színe és ikonja. Az ikonok a Tabler ikonkészletből valók (mint a Kiruccanóban). */
+  var PALETTE = [['zold', 'zöld'], ['narancs', 'narancs'], ['kek', 'kék'], ['lila', 'lila'], ['arany', 'aranybarna'], ['turkiz', 'türkiz'],
+    ['piros', 'piros'], ['rozsa', 'rózsaszín'], ['szurke', 'szürke'], ['lime', 'olajzöld'], ['indigo', 'indigó']];
+  var PALETTE_KEYS = PALETTE.map(function (x) { return x[0]; });
+  var CAT_ICONS = {
+    home: '<path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/>',
+    kid: '<path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M9 10l.01 0"/><path d="M15 10l.01 0"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/><path d="M12 3a2 2 0 0 0 0 4"/>',
+    users: '<path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/>',
+    briefcase: '<path d="M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z"/><path d="M8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2"/><path d="M12 12l0 .01"/><path d="M3 13a20 20 0 0 0 18 0"/>',
+    phone: '<path d="M6 5a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-14z"/><path d="M11 4h2"/><path d="M12 17v.01"/>',
+    code: '<path d="M7 8l-4 4l4 4"/><path d="M17 8l4 4l-4 4"/><path d="M14 4l-4 16"/>',
+    car: '<path d="M7 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M5 17h-2v-6l2 -5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0h-6m-6 -6h15m-6 0v-5"/>',
+    bike: '<path d="M5 18m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M19 18m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M12 19l0 -4l-3 -3l5 -4l2 3l3 0"/><path d="M17 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>',
+    plane: '<path d="M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3z"/>',
+    file: '<path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/><path d="M9 9l1 0"/><path d="M9 13l6 0"/><path d="M9 17l6 0"/>',
+    wallet: '<path d="M17 8v-3a1 1 0 0 0 -1 -1h-10a2 2 0 0 0 0 4h12a1 1 0 0 1 1 1v3m0 4v3a1 1 0 0 1 -1 1h-12a2 2 0 0 1 -2 -2v-12"/><path d="M20 12v4h-4a2 2 0 0 1 0 -4h4"/>',
+    coins: '<path d="M9 14c0 1.657 2.686 3 6 3s6 -1.343 6 -3s-2.686 -3 -6 -3s-6 1.343 -6 3z"/><path d="M9 14v4c0 1.656 2.686 3 6 3s6 -1.344 6 -3v-4"/><path d="M3 6c0 1.072 1.144 2.062 3 2.598s4.144 .536 6 0c1.856 -.536 3 -1.526 3 -2.598c0 -1.072 -1.144 -2.062 -3 -2.598s-4.144 -.536 -6 0c-1.856 .536 -3 1.526 -3 2.598z"/><path d="M3 6v10c0 .888 .772 1.45 2 2"/><path d="M3 11c0 .888 .772 1.45 2 2"/>',
+    cart: '<path d="M6 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17 17h-11v-14h-2"/><path d="M6 5l14 1l-1 7h-13"/>',
+    tool: '<path d="M7 10h3v-3l-3.5 -3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1 -3 3l-6 -6a6 6 0 0 1 -8 -8l3.5 3.5"/>',
+    heart: '<path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"/>',
+    school: '<path d="M22 9l-10 -4l-10 4l10 4l10 -4v6"/><path d="M6 10.6v5.4a6 3 0 0 0 12 0v-5.4"/>',
+    book: '<path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6l0 13"/><path d="M12 6l0 13"/><path d="M21 6l0 13"/>',
+    barbell: '<path d="M2 12h1"/><path d="M6 8h-2a1 1 0 0 0 -1 1v6a1 1 0 0 0 1 1h2"/><path d="M6 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1z"/><path d="M9 12h6"/><path d="M15 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1z"/><path d="M18 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-2"/><path d="M22 12h-1"/>',
+    ball: '<path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M5.65 5.65l12.7 12.7"/><path d="M5.65 18.35l12.7 -12.7"/><path d="M12 3a9 9 0 0 0 9 9"/><path d="M3 12a9 9 0 0 1 9 9"/>',
+    music: '<path d="M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M9 17v-13h10v13"/><path d="M9 8h10"/>',
+    palette: '<path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25"/><path d="M8.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M12.5 7.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M16.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>',
+    paw: '<path d="M14.7 13.5c-1.1 -2 -1.441 -2.5 -2.7 -2.5c-1.259 0 -1.736 .755 -2.836 2.747c-.942 1.703 -2.846 1.845 -3.321 3.291c-.097 .265 -.145 .677 -.143 .962c0 1.176 .787 2 1.8 2c1.259 0 3 -1 4.5 -1s3.241 1 4.5 1c1.013 0 1.8 -.823 1.8 -2c0 -.285 -.049 -.697 -.146 -.962c-.475 -1.451 -2.512 -1.835 -3.454 -3.538z"/><path d="M20.188 8.082a1.039 1.039 0 0 0 -.406 -.082h-.015c-.735 .012 -1.56 .75 -1.993 1.866c-.519 1.335 -.28 2.7 .538 3.052c.129 .055 .267 .082 .406 .082c.739 0 1.575 -.742 2.011 -1.866c.516 -1.335 .273 -2.7 -.54 -3.052z"/><path d="M9.474 9c.055 0 .109 0 .163 -.011c.944 -.128 1.533 -1.346 1.32 -2.722c-.203 -1.297 -1.047 -2.267 -1.932 -2.267c-.055 0 -.109 0 -.163 .011c-.944 .128 -1.533 1.346 -1.32 2.722c.204 1.293 1.048 2.267 1.933 2.267z"/><path d="M16.456 6.733c.214 -1.376 -.375 -2.594 -1.32 -2.722a1.164 1.164 0 0 0 -.162 -.011c-.885 0 -1.728 .97 -1.93 2.267c-.214 1.376 .375 2.594 1.32 2.722c.054 .007 .108 .011 .162 .011c.885 0 1.73 -.974 1.93 -2.267z"/><path d="M5.69 12.918c.816 -.352 1.054 -1.719 .536 -3.052c-.436 -1.124 -1.271 -1.866 -2.009 -1.866c-.14 0 -.277 .027 -.407 .082c-.816 .352 -1.054 1.719 -.536 3.052c.436 1.124 1.271 1.866 2.009 1.866c.14 0 .277 -.027 .407 -.082z"/>',
+    horse: '<path d="M7 10l-.85 8.507a1.357 1.357 0 0 0 1.35 1.493h.146a2 2 0 0 0 1.857 -1.257l.994 -2.486a2 2 0 0 1 1.857 -1.257h1.292a2 2 0 0 1 1.857 1.257l.994 2.486a2 2 0 0 0 1.857 1.257h.146a1.37 1.37 0 0 0 1.364 -1.494l-.864 -9.506h-8c0 -3 -3 -5 -6 -5l-3 6l2 2l3 -2z"/><path d="M22 14v-2a3 3 0 0 0 -3 -3"/>',
+    plant: '<path d="M7 15h10v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2z"/><path d="M12 9a6 6 0 0 0 -6 -6h-3v2a6 6 0 0 0 6 6h3"/><path d="M12 11a6 6 0 0 1 6 -6h3v1a6 6 0 0 1 -6 6h-3"/><path d="M12 15l0 -6"/>',
+    trees: '<path d="M16 5l3 3l-2 1l4 4l-3 1l4 4h-9"/><path d="M15 21l0 -3"/><path d="M8 13l-2 -2"/><path d="M8 12l2 -2"/><path d="M8 21v-13"/><path d="M5.824 16a3 3 0 0 1 -2.743 -3.69a3 3 0 0 1 .304 -4.833a3 3 0 0 1 4.615 -3.707a3 3 0 0 1 4.614 3.707a3 3 0 0 1 .305 4.833a3 3 0 0 1 -2.919 3.695h-4z"/>',
+    gift: '<path d="M3 9a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1z"/><path d="M12 8l0 13"/><path d="M19 12v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0 -5a4.8 8 0 0 1 4.5 5a4.8 8 0 0 1 4.5 -5a2.5 2.5 0 0 1 0 5"/>',
+    calendar: '<path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"/><path d="M16 3l0 4"/><path d="M8 3l0 4"/><path d="M4 11l16 0"/><path d="M8 15h2v2h-2z"/>',
+    bulb: '<path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7"/><path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3"/><path d="M9.7 17l4.6 0"/>',
+    star: '<path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z"/>',
+    tag: '<path d="M7.5 7.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M3 6v5.172a2 2 0 0 0 .586 1.414l7.71 7.71a2.41 2.41 0 0 0 3.408 0l5.592 -5.592a2.41 2.41 0 0 0 0 -3.408l-7.71 -7.71a2 2 0 0 0 -1.414 -.586h-5.172a3 3 0 0 0 -3 3z"/>'
+  };
+  var CAT_ICON_KEYS = Object.keys(CAT_ICONS);
+  // Kezdő kategóriák és gyakori nevek alapértelmezett jele; minden más a nevéből kap színt.
+  var CAT_DEFAULTS = {
+    otthon: ['narancs', 'home'], lakas: ['narancs', 'home'], haz: ['narancs', 'home'], gyerekek: ['lila', 'kid'], gyerek: ['lila', 'kid'],
+    csalad: ['rozsa', 'users'], munka: ['kek', 'briefcase'], appok: ['turkiz', 'phone'], app: ['turkiz', 'phone'], auto: ['szurke', 'car'],
+    ugyintezes: ['arany', 'file'], penzugy: ['lime', 'wallet'], penzugyek: ['lime', 'wallet'], penz: ['lime', 'wallet'],
+    egeszseg: ['piros', 'heart'], sport: ['zold', 'barbell'], kert: ['zold', 'plant'], hobbi: ['indigo', 'palette'],
+    utazas: ['kek', 'plane'], iskola: ['arany', 'school'], tanulas: ['arany', 'book'], vasarlas: ['narancs', 'cart'], javitas: ['szurke', 'tool']
+  };
+
 
   /* ---------------- Segédek ---------------- */
 
@@ -516,7 +613,7 @@
     catTab: 'open',
     catsEdit: false,
     boardCat: '',
-    boardFocus: '',
+    boardStatus: 'Folyamatban',
     review: null,
     sheet: null,
     dirty: false
@@ -574,6 +671,32 @@
     var c = { 'Ötlet': 0, 'Folyamatban': 0, 'Vár valamire': 0, 'Parkol': 0, 'Kész': 0 };
     list.forEach(function (t) { c[t.status] = (c[t.status] || 0) + 1; });
     return c;
+  }
+  /** Kategória színe és ikonja: a táblázatban beállított, különben alapértelmezett. */
+  function catStyle(name) {
+    var st = (S.data && S.data.categoryStyles && S.data.categoryStyles[name]) || {};
+    var d = name === NOCAT ? ['szurke', 'tag'] : CAT_DEFAULTS[norm(name).replace(/[^a-z]/g, '')];
+    var color = PALETTE_KEYS.indexOf(st.color) >= 0 ? st.color : (d ? d[0] : null);
+    if (!color) {
+      var hsh = 0;
+      for (var i = 0; i < name.length; i++) hsh = (hsh * 31 + name.charCodeAt(i)) % 9973;
+      color = PALETTE_KEYS[hsh % PALETTE_KEYS.length];
+    }
+    var icon = CAT_ICONS[st.icon] ? st.icon : (d ? d[1] : 'tag');
+    return { color: color, icon: icon };
+  }
+  function iconSvg(key) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (CAT_ICONS[key] || CAT_ICONS.tag) + '</svg>';
+  }
+  function catBadge(name, size) {
+    var st = catStyle(name);
+    return '<span class="cb cc-' + st.color + (size ? ' ' + size : '') + '" aria-hidden="true">' + iconSvg(st.icon) + '</span>';
+  }
+  /** Ránézési dátum szerint: elöl a dátum nélküliek, aztán a legkorábbi. */
+  function byReview(a, b) {
+    var ra = a.review || '', rb = b.review || '';
+    if (ra !== rb) return ra < rb ? -1 : 1;
+    return a.title.localeCompare(b.title, 'hu');
   }
   function catOrder(name) { var i = S.data.categories.indexOf(name); return i < 0 ? 999 : i; }
   function byTouchedDesc(a, b) { return (b.touched || 0) - (a.touched || 0); }
@@ -640,6 +763,7 @@
         break;
       case 'renameCategory':
         d.categories = d.categories.map(function (x) { return x === a[0] ? a[1] : x; });
+        if (d.categoryStyles && d.categoryStyles[a[0]]) { d.categoryStyles[a[1]] = d.categoryStyles[a[0]]; delete d.categoryStyles[a[0]]; }
         d.threads.forEach(function (x) { if (x.category === a[0]) x.category = a[1]; });
         break;
       case 'deleteCategory':
@@ -651,6 +775,10 @@
         break;
       case 'markReviewed':
         d.lastReview = now;
+        break;
+      case 'setCategoryStyle':
+        d.categoryStyles = d.categoryStyles || {};
+        d.categoryStyles[a[0]] = { color: a[1], icon: a[2] };
         break;
       case 'stepDone':
         t = byId(a[0]); if (!t) break;
@@ -748,12 +876,6 @@
     if (showTabs) renderTabs();
     updateSync();
     if (S.review && S.review.markPending) { S.review.markPending = false; mutate('markReviewed', []); }
-    if (v.name === 'board' && S.boardFocus) {
-      var col = document.getElementById('col-' + sn(S.boardFocus));
-      var b = document.getElementById('board');
-      if (col && b) b.scrollLeft = col.offsetLeft - b.offsetLeft - 20;
-      S.boardFocus = '';
-    }
   }
 
   function renderTabs() {
@@ -761,7 +883,7 @@
       var on = S.tab === name;
       return '<button class="tab' + (on ? ' is-on' : '') + '" data-act="tab" data-tab="' + name + '"' + (on ? ' aria-current="page"' : '') + '>' + icon + '<span>' + label + '</span></button>';
     }
-    tabsEl.innerHTML = tab('home', I.list, 'Áttekintés') + tab('board', I.board, 'Tábla') +
+    tabsEl.innerHTML = tab('home', I.list, 'Áttekintés') + tab('board', I.listcheck, 'Szálak') +
       '<button class="fab" data-act="new" aria-label="Új szál rögzítése">' + I.plus + '</button>' +
       tab('review', I.review, 'Átnézés') + tab('cats', I.grid, 'Kategóriák');
   }
@@ -786,7 +908,7 @@
     var label = 'Vissza';
     if (prev) {
       if (prev.name === 'home') label = 'Áttekintés';
-      else if (prev.name === 'board') label = 'Tábla';
+      else if (prev.name === 'board') label = 'Szálak';
       else if (prev.name === 'cats') label = 'Kategóriák';
       else if (prev.name === 'review') label = 'Átnézés';
       else if (prev.name === 'cat') label = catLabel(prev.name2);
@@ -826,12 +948,12 @@
     }
     var att = attention();
     h += '<section class="sec"><h2 class="sec-h">Ma ránézni' + (att.length ? ' · ' + att.length : '') + '</h2>';
-    if (!att.length) h += '<div class="card"><p class="quiet">Ma nincs teendő a szálakkal. Minden nyitott szálnak van következő lépése.</p></div>';
+    if (!att.length) h += '<div class="card"><p class="quiet">Ma nincs mire ránézni.</p></div>';
     else {
       h += '<div class="card">' + att.map(function (x) {
         var t = x.t;
-        return '<button class="row" data-act="open" data-id="' + esc(t.id) + '"><span class="row-top"><span class="row-title">' + esc(t.title) + '</span>' + pill(t.status) + '</span>' +
-          nextLine(t) + '<span class="meta' + (x.warn ? ' warn' : '') + '">' + esc(catLabel(catKey(t))) + ' · ' + esc(x.why) + '</span></button>';
+        return '<button class="row wb" data-act="open" data-id="' + esc(t.id) + '">' + catBadge(catKey(t)) + '<span class="rc"><span class="row-top"><span class="row-title">' + esc(t.title) + '</span>' + pill(t.status) + '</span>' +
+          nextLine(t) + '<span class="meta' + (x.warn ? ' warn' : '') + '">' + esc(catLabel(catKey(t))) + ' · ' + esc(x.why) + '</span></span></button>';
       }).join('') + '</div>';
     }
     h += '</section>';
@@ -853,7 +975,7 @@
     var bar = list.length ? ['Folyamatban', 'Vár valamire', 'Ötlet', 'Parkol'].filter(function (s) { return c[s]; }).map(function (s) {
       return '<i class="s' + sn(s) + 'd" style="flex:' + c[s] + '"></i>';
     }).join('') : '';
-    return '<button class="catrow" data-act="cat" data-name="' + esc(name) + '"><span class="name">' + esc(catLabel(name)) + '</span><span class="bar" aria-hidden="true">' + bar + '</span><span class="cnt" aria-label="' + list.length + ' nyitott szál">' + list.length + '</span>' + I.chev + '</button>';
+    return '<button class="catrow" data-act="cat" data-name="' + esc(name) + '">' + catBadge(name) + '<span class="name">' + esc(catLabel(name)) + '</span><span class="bar" aria-hidden="true">' + bar + '</span><span class="cnt" aria-label="' + list.length + ' nyitott szál">' + list.length + '</span>' + I.chev + '</button>';
   }
 
   /* Kategória */
@@ -863,7 +985,7 @@
     var done = all.filter(function (t) { return t.status === 'Kész'; });
     var isReal = S.data.categories.indexOf(name) >= 0;
     var h = topline(backBtn(), isReal ? '<button class="icon-btn" data-act="catmenu" data-name="' + esc(name) + '" aria-label="Kategória műveletek">' + I.more + '</button>' : '');
-    h += '<h1>' + esc(catLabel(name)) + '</h1><p class="sub">' + open.length + ' nyitott szál · ' + done.length + ' kész</p>';
+    h += '<h1 class="cat-h">' + catBadge(name, 'l') + '<span>' + esc(catLabel(name)) + '</span></h1><p class="sub">' + open.length + ' nyitott szál · ' + done.length + ' kész</p>';
     h += '<div class="seg" role="tablist" aria-label="Szűrés"><button role="tab" data-act="cattab" data-v="open" aria-selected="' + (S.catTab === 'open') + '">Nyitott · ' + open.length + '</button><button role="tab" data-act="cattab" data-v="done" aria-selected="' + (S.catTab === 'done') + '">Kész · ' + done.length + '</button></div>';
     if (S.catTab === 'done') {
       done.sort(function (a, b) { return (b.closed || 0) - (a.closed || 0); });
@@ -874,7 +996,7 @@
     }
     if (!open.length) h += '<section class="sec"><div class="card"><p class="quiet">Nincs nyitott szál ebben a kategóriában.</p></div></section>';
     OPEN.forEach(function (st) {
-      var list = open.filter(function (t) { return t.status === st; }).sort(byTouchedDesc);
+      var list = open.filter(function (t) { return t.status === st; }).sort(byReview);
       if (!list.length) return;
       h += '<section class="sec"><h2 class="sec-h fg' + sn(st) + '"><i class="dot s' + sn(st) + 'd"></i>' + esc(st) + ' · ' + list.length + '</h2><div class="tlist">' + list.map(tcard).join('') + '</div></section>';
     });
@@ -901,7 +1023,7 @@
     var t = byId(id);
     if (!t) return topline(backBtn()) + '<div class="center-msg"><h1>Ez a szál már nincs meg</h1><p>Lehet, hogy közben törölted a táblázatból.</p></div>';
     var h = topline(backBtn(), '<button class="icon-btn" data-act="tmenu" aria-label="Szál műveletek">' + I.more + '</button>');
-    h += '<p class="kicker"><button data-act="cat" data-name="' + esc(catKey(t)) + '">' + esc(catLabel(catKey(t))) + '</button></p>';
+    h += '<p class="kicker"><button data-act="cat" data-name="' + esc(catKey(t)) + '">' + catBadge(catKey(t), 'xs') + esc(catLabel(catKey(t))) + '</button></p>';
     h += '<h1 style="margin-top:4px">' + esc(t.title) + '</h1>';
     var r = reviewInfo(t);
     h += '<div class="strow"><button class="status-btn s' + sn(t.status) + '" data-act="status" aria-label="Státusz: ' + esc(t.status) + '. Módosítás"><i></i>' + esc(t.status) + I.down + '</button>';
@@ -934,44 +1056,55 @@
     return h;
   }
 
-  /* Tábla */
+  /* Szálak: státusz szerint, azon belül kategória szerint szűrhető lista, ránézés szerint rendezve */
   function viewBoard() {
     var h = topline('<span class="logo">' + I.logo + 'Fonal</span>');
-    h += '<h1>Tábla</h1>';
-    var cats = catList();
-    h += '<div class="chips-scroll" role="group" aria-label="Kategória szűrő"><button class="chip' + (!S.boardCat ? ' on' : '') + '" data-act="boardcat" data-name="" aria-pressed="' + !S.boardCat + '">Mind</button>' +
-      cats.map(function (n) {
-        var on = S.boardCat === n;
-        return '<button class="chip' + (on ? ' on' : '') + '" data-act="boardcat" data-name="' + esc(n) + '" aria-pressed="' + on + '">' + esc(catLabel(n)) + '</button>';
-      }).join('') + '</div>';
-    var list = S.data.threads.filter(function (t) { return !S.boardCat || catKey(t) === S.boardCat; });
-    var limit = Date.now() - 30 * 86400000;
-    h += '<div class="board" id="board">' + BOARD.map(function (st) {
-      var items = list.filter(function (t) { return t.status === st; });
-      var note = '';
-      if (st === 'Kész') {
-        items = items.filter(function (t) { return (t.closed || t.touched) >= limit; }).sort(function (a, b) { return (b.closed || 0) - (a.closed || 0); });
-        note = '<small>utolsó 30 nap</small>';
-      } else items.sort(byTouchedDesc);
-      return '<section class="bcol" id="col-' + sn(st) + '" aria-label="' + esc(st) + ', ' + items.length + ' szál"><div class="bcol-h">' + pill(st) + '<b>' + items.length + '</b>' + note + '</div>' +
-        (items.length ? items.map(bcard).join('') : '<div class="bempty">Üres</div>') + '</section>';
+    h += '<h1>Szálak</h1>';
+    var st = BOARD.indexOf(S.boardStatus) >= 0 ? S.boardStatus : 'Folyamatban';
+    var cnt = countBy(S.data.threads);
+    h += '<div class="chips-scroll stchips" role="group" aria-label="Státusz">' + BOARD.map(function (x) {
+      var on = x === st;
+      return '<button class="chip' + (on ? ' on' : '') + '" data-act="boardst" data-st="' + esc(x) + '" aria-pressed="' + on + '"><i class="s' + sn(x) + 'd"></i>' + esc(x) + ' <b>' + cnt[x] + '</b></button>';
     }).join('') + '</div>';
+    var inSt = S.data.threads.filter(function (t) { return t.status === st; });
+    var present = [];
+    catList().concat(S.data.categories).forEach(function (n) {
+      if (present.indexOf(n) < 0 && inSt.some(function (t) { return catKey(t) === n; })) present.push(n);
+    });
+    inSt.forEach(function (t) { if (present.indexOf(catKey(t)) < 0) present.push(catKey(t)); });
+    var cat = present.indexOf(S.boardCat) >= 0 ? S.boardCat : '';
+    if (present.length > 1) {
+      h += '<div class="chips-scroll catchips" role="group" aria-label="Kategória"><button class="chip' + (!cat ? ' on' : '') + '" data-act="boardcat" data-name="" aria-pressed="' + !cat + '">Mind <b>' + inSt.length + '</b></button>' +
+        present.map(function (n) {
+          var on = cat === n, c = inSt.filter(function (t) { return catKey(t) === n; }).length;
+          return '<button class="chip' + (on ? ' on' : '') + '" data-act="boardcat" data-name="' + esc(n) + '" aria-pressed="' + on + '">' + catBadge(n, 'xs') + esc(catLabel(n)) + ' <b>' + c + '</b></button>';
+        }).join('') + '</div>';
+    }
+    var list = inSt.filter(function (t) { return !cat || catKey(t) === cat; });
+    if (st === 'Kész') list.sort(function (a, b) { return (b.closed || 0) - (a.closed || 0); });
+    else list.sort(byReview);
+    var more = 0;
+    if (st === 'Kész' && list.length > 50) { more = list.length - 50; list = list.slice(0, 50); }
+    if (!list.length) return h + '<div class="card lempty"><p class="quiet">Nincs ilyen státuszú szál.</p></div>';
+    h += '<div class="llist">' + list.map(lcard).join('') + '</div>';
+    if (more) h += '<p class="sub" style="margin-top:12px">…és még ' + more + ' régebbi lezárt szál.</p>';
     return h;
   }
 
-  function bcard(t) {
-    var h = '<button class="bcard" data-act="open" data-id="' + esc(t.id) + '"><span class="bt">' + esc(t.title) + '</span>';
+  function lcard(t) {
+    var h = '<button class="lcard" data-act="open" data-id="' + esc(t.id) + '">' + catBadge(catKey(t)) + '<span class="lc"><span class="bt">' + esc(t.title) + '</span>';
     if (t.status === 'Vár valamire' && t.waitingFor) h += '<span class="bn w">Vár: ' + esc(t.waitingFor) + '</span>';
     else if (t.next) { var bl = stepsOf(t); h += '<span class="bn">→ ' + esc(bl[0]) + moreBadge(bl.length - 1) + '</span>'; }
     else if (t.status === 'Folyamatban') h += '<span class="bn none">Nincs következő lépés</span>';
-    var s = staleDays(t), r = reviewInfo(t);
-    var meta = esc(catLabel(catKey(t))) + ' · ', warn = false;
-    if (t.status === 'Kész') meta += 'lezárva ' + esc(ago(t.closed || t.touched));
-    else if (r && r.due) { meta += 'ránézés ' + esc(r.txt); warn = true; }
-    else if (!t.review) { meta += 'nincs ránézési dátum'; warn = true; }
-    else if (s) { meta += s + ' napja nem nyúltál hozzá'; warn = true; }
-    else meta += esc(ago(t.touched));
-    return h + '<span class="meta' + (warn ? ' warn' : '') + '">' + meta + '</span></button>';
+    var r = reviewInfo(t), s = staleDays(t), meta, warn = false;
+    if (t.status === 'Kész') meta = 'Lezárva ' + (t.closed ? fmtDay(dstr(new Date(t.closed))) : ago(t.touched));
+    else if (!r) { meta = 'Nincs ránézési dátum'; warn = true; }
+    else {
+      meta = 'Ránézés: ' + (r.due || r.txt === 'holnap' ? r.txt : fmtDay(t.review, true));
+      if (r.due) warn = true;
+      if (s) meta += ' · ' + s + ' napja nem nyúltál hozzá';
+    }
+    return h + '<span class="meta' + (warn ? ' warn' : '') + '">' + esc(meta) + ' · ' + esc(catLabel(catKey(t))) + '</span></span></button>';
   }
 
   /* Kategóriák */
@@ -985,10 +1118,10 @@
       return h + sheetLine();
     }
     var real = S.data.categories;
-    h += '<p class="sub">Koppints a névre az átnevezéshez. Törölni csak olyan kategóriát lehet, amelyben nincs nyitott szál.</p>';
+    h += '<p class="sub">Koppints egy kategóriára a nevéhez, színéhez és ikonjához. Törölni csak olyan kategóriát lehet, amelyben nincs nyitott szál.</p>';
     h += '<section class="sec"><div class="card">' + real.map(function (n, i) {
       var openN = inCat(n).filter(function (t) { return t.status !== 'Kész'; }).length;
-      return '<div class="erow"><button class="name" data-act="catrename" data-name="' + esc(n) + '">' + esc(n) + '</button>' +
+      return '<div class="erow">' + catBadge(n) + '<button class="name" data-act="catedit" data-name="' + esc(n) + '">' + esc(n) + '</button>' +
         '<button class="icon-btn" data-act="catmove" data-name="' + esc(n) + '" data-dir="-1" aria-label="' + esc(n) + ' feljebb"' + (i === 0 ? ' disabled' : '') + '>' + I.up + '</button>' +
         '<button class="icon-btn" data-act="catmove" data-name="' + esc(n) + '" data-dir="1" aria-label="' + esc(n) + ' lejjebb"' + (i === real.length - 1 ? ' disabled' : '') + '>' + I.dn + '</button>' +
         '<button class="icon-btn del" data-act="catdel" data-name="' + esc(n) + '" aria-label="' + esc(n) + ' törlése"' + (openN ? ' disabled' : '') + '>' + I.minus + '</button></div>';
@@ -1082,7 +1215,7 @@
     var s = staleDays(t), r = reviewInfo(t);
     var meta = s ? s + ' napja nem nyúltál hozzá' : 'Utoljára ' + ago(t.touched);
     if (r) meta += ' · ránézés ' + r.txt;
-    h += '<article class="rcard"><div class="rtop"><span class="kicker" style="margin:0">' + esc(catLabel(catKey(t))) + '</span>' + pill(t.status) + '</div>' +
+    h += '<article class="rcard"><div class="rtop"><span class="kicker" style="margin:0">' + catBadge(catKey(t), 'xs') + esc(catLabel(catKey(t))) + '</span>' + pill(t.status) + '</div>' +
       '<h2>' + esc(t.title) + '</h2><div class="meta' + (s || (r && r.due) ? ' warn' : '') + '">' + esc(meta) + '</div>';
     if (t.status === 'Vár valamire') h += '<div class="rnext"><span>Mire vár</span><b' + (t.waitingFor ? '' : ' class="none"') + '>' + esc(t.waitingFor || 'Nincs megadva') + '</b></div>';
     var rs = stepsOf(t);
@@ -1291,7 +1424,7 @@
     if (sh.cat && cats.indexOf(sh.cat) < 0 && !sh.newCat) cats.push(sh.cat);
     $('cat-chips').innerHTML = cats.map(function (n) {
       var on = !sh.newCat && sh.cat === n;
-      return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="new-cat" data-name="' + esc(n) + '" aria-pressed="' + on + '">' + (on ? I.check : '') + esc(n) + '</button>';
+      return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="new-cat" data-name="' + esc(n) + '" aria-pressed="' + on + '">' + catBadge(n, 'xs') + esc(n) + '</button>';
     }).join('') + '<button type="button" class="chip dashed' + (sh.newCat ? ' on' : '') + '" data-act="new-catnew" aria-pressed="' + sh.newCat + '">' + I.plus + 'Új kategória</button>';
     $('in-newcat').hidden = !sh.newCat;
     $('st-chips').innerHTML = ['Ötlet', 'Folyamatban', 'Vár valamire'].map(function (s) {
@@ -1351,7 +1484,7 @@
     if (sh.cat && cats.indexOf(sh.cat) < 0) cats.push(sh.cat);
     $('cat-chips').innerHTML = cats.map(function (n) {
       var on = sh.cat === n;
-      return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="ed-cat" data-name="' + esc(n) + '" aria-pressed="' + on + '">' + (on ? I.check : '') + esc(n) + '</button>';
+      return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="ed-cat" data-name="' + esc(n) + '" aria-pressed="' + on + '">' + catBadge(n, 'xs') + esc(n) + '</button>';
     }).join('') + '<button type="button" class="chip' + (!sh.cat ? ' on' : '') + '" data-act="ed-cat" data-name="" aria-pressed="' + !sh.cat + '">' + (!sh.cat ? I.check : '') + 'Kategória nélkül</button>';
   }
   function delBox() {
@@ -1365,34 +1498,78 @@
     var openN = inCat(name).filter(function (t) { return t.status !== 'Kész'; }).length;
     S.sheet = { type: 'catmenu', name: name, confirm: false };
     var h = head(name, null);
-    h += '<div class="menu"><button data-act="catrename" data-name="' + esc(name) + '">' + I.pencil + 'Átnevezés</button>' +
+    h += '<div class="menu"><button data-act="catedit" data-name="' + esc(name) + '">' + I.pencil + 'Név, szín és ikon</button>' +
       '<button data-act="new" data-cat="' + esc(name) + '">' + I.plus + 'Új szál ebbe a kategóriába</button>' +
       '<button class="danger" data-act="catdel" data-name="' + esc(name) + '"' + (openN ? ' disabled' : '') + '>' + I.trash + 'Kategória törlése</button></div>';
     if (openN) h += '<p class="hint" style="margin-top:10px">Törölni csak olyan kategóriát lehet, amelyben nincs nyitott szál (most ' + openN + ' van benne).</p>';
     openSheet(h, false);
   }
-  function openCatName(mode, name) {
-    S.sheet = { type: 'catname', mode: mode, name: name || '' };
-    var h = head(mode === 'new' ? 'Új kategória' : 'Átnevezés', 'cn-save');
-    h += '<form id="f-catname" autocomplete="off"><div class="field" style="margin-top:8px"><label for="in-cat">Név</label><input class="inp" id="in-cat" value="' + esc(name || '') + '" enterkeyhint="done"><p class="hint" id="cn-hint"></p></div></form>';
-    h += '<button class="btn-primary wide" style="margin-top:20px" data-act="cn-save">Mentés</button>';
-    openSheet(h, false);
-    var i = $('in-cat'); i.focus(); i.select();
+  /** Kategória neve, színe és ikonja (új kategóriánál is ez). */
+  function openCatEdit(name) {
+    var isNew = !name;
+    var st = catStyle(name || ('új' + S.data.categories.length));
+    S.sheet = { type: 'catedit', name: name || '', color: st.color, icon: st.icon, orig: isNew ? null : st, picked: {} };
+    var h = head(isNew ? 'Új kategória' : 'Kategória', 'ce-save');
+    h += '<form id="f-catedit" autocomplete="off"><div class="ce-prev"><span id="ce-badge"></span><label for="in-cat" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Név</label><input class="inp" id="in-cat" value="' + esc(name || '') + '" placeholder="A kategória neve" enterkeyhint="done"></div><p class="hint" id="cn-hint"></p></form>';
+    h += '<fieldset class="field"><legend>Szín</legend><div class="swatches" id="ce-colors">' + PALETTE.map(function (c) {
+      return '<button type="button" class="sw cc-' + c[0] + '" data-act="ce-color" data-c="' + c[0] + '" aria-label="' + esc(c[1]) + '"></button>';
+    }).join('') + '</div></fieldset>';
+    h += '<fieldset class="field"><legend>Ikon</legend><div class="icongrid" id="ce-icons">' + CAT_ICON_KEYS.map(function (k) {
+      return '<button type="button" class="icb" data-act="ce-icon" data-k="' + k + '" aria-label="' + k + '">' + iconSvg(k) + '</button>';
+    }).join('') + '</div></fieldset>';
+    if ((S.data.verzio || 0) < 4) h += '<p class="hint err" style="margin-top:14px">A szín és az ikon mentéséhez frissítsd a Code.gs-t (Telepítés › Új verzió). Addig csak a név változik.</p>';
+    h += '<button class="btn-primary wide" style="margin-top:24px" data-act="ce-save">Mentés</button>';
+    openSheet(h, true);
+    ceUpdate();
+    if (isNew) $('in-cat').focus();
   }
-  function saveCatName() {
+  function ceUpdate() {
+    var sh = S.sheet;
+    $('ce-badge').innerHTML = '<span class="cb l cc-' + sh.color + '" aria-hidden="true">' + iconSvg(sh.icon) + '</span>';
+    Array.prototype.forEach.call($('ce-colors').children, function (b) {
+      var on = b.getAttribute('data-c') === sh.color;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.innerHTML = on ? I.check : '';
+    });
+    Array.prototype.forEach.call($('ce-icons').children, function (b) {
+      b.className = 'icb cc-' + sh.color;
+      b.setAttribute('aria-pressed', b.getAttribute('data-k') === sh.icon ? 'true' : 'false');
+    });
+  }
+  /** Új kategóriánál a név begépelése közben az előnézet a névhez illő alapértelmezést mutatja. */
+  function ceNameInput() {
+    var sh = S.sheet;
+    if (!sh || sh.type !== 'catedit' || sh.name) return;
+    var n = $('in-cat').value.trim();
+    if (!n) return;
+    var def = catStyle(n);
+    if (!sh.picked.color) sh.color = def.color;
+    if (!sh.picked.icon) sh.icon = def.icon;
+    ceUpdate();
+  }
+  function saveCatEdit() {
     var sh = S.sheet;
     var n = $('in-cat').value.trim().replace(/\s+/g, ' ');
     var hint = $('cn-hint');
-    if (!n) { hint.textContent = 'Adj nevet a kategóriának.'; hint.className = 'hint err'; return; }
+    if (!n) { hint.textContent = 'Adj nevet a kategóriának.'; hint.className = 'hint err'; $('in-cat').focus(); return; }
     if (n !== sh.name && S.data.categories.indexOf(n) >= 0) { hint.textContent = 'Már van ilyen nevű kategória.'; hint.className = 'hint err'; return; }
+    if (!sh.name) {
+      // új kategóriánál, amit nem választottál ki, a névhez illő alapértelmezés legyen
+      var def = catStyle(n);
+      if (!sh.picked.color) sh.color = def.color;
+      if (!sh.picked.icon) sh.icon = def.icon;
+    }
+    var styleChanged = !sh.orig || sh.orig.color !== sh.color || sh.orig.icon !== sh.icon;
     closeSheet();
-    if (sh.mode === 'new') mutate('addCategory', [n]);
+    if (!sh.name) mutate('addCategory', [n]);
     else if (n !== sh.name) {
       mutate('renameCategory', [sh.name, n]);
-      if (S.view.name === 'cat' && S.view.name2 === sh.name) { S.view.name2 = n; render(); }
+      if (S.view.name === 'cat' && S.view.name2 === sh.name) S.view.name2 = n;
       S.stack.forEach(function (e) { if (e.view.name === 'cat' && e.view.name2 === sh.name) e.view.name2 = n; });
       if (S.boardCat === sh.name) S.boardCat = n;
     }
+    if (styleChanged && (S.data.verzio || 0) >= 4) mutate('setCategoryStyle', [n, sh.color, sh.icon]);
+    render();
   }
   function openCatDelete(name) {
     S.sheet = { type: 'catdel', name: name };
@@ -1422,7 +1599,7 @@
     });
     if (!hits.length) { box.innerHTML = '<p class="hint">Nincs találat.</p>'; return; }
     box.innerHTML = '<div class="card">' + hits.slice(0, 40).map(function (t) {
-      return '<button class="row" data-act="open" data-id="' + esc(t.id) + '"><span class="row-top"><span class="row-title">' + esc(t.title) + '</span>' + pill(t.status) + '</span>' + nextLine(t) + '<span class="meta">' + esc(catLabel(catKey(t))) + ' · ' + esc(ago(t.touched)) + '</span></button>';
+      return '<button class="row wb" data-act="open" data-id="' + esc(t.id) + '">' + catBadge(catKey(t)) + '<span class="rc"><span class="row-top"><span class="row-title">' + esc(t.title) + '</span>' + pill(t.status) + '</span>' + nextLine(t) + '<span class="meta">' + esc(catLabel(catKey(t))) + ' · ' + esc(ago(t.touched)) + '</span></span></button>';
     }).join('') + '</div>';
   }
 
@@ -1484,11 +1661,15 @@
       go({ name: 'cat', name2: n });
     },
     'cattab': function (el) { S.catTab = el.getAttribute('data-v'); render(); },
-    'boardto': function (el) { S.boardFocus = el.getAttribute('data-st'); S.boardCat = ''; tabTo('board'); },
+    'boardto': function (el) { S.boardStatus = el.getAttribute('data-st'); S.boardCat = ''; tabTo('board'); },
+    'boardst': function (el) { S.boardStatus = el.getAttribute('data-st'); render(); window.scrollTo(0, 0); },
     'boardcat': function (el) { S.boardCat = el.getAttribute('data-name'); render(); },
     'catsedit': function () { S.catsEdit = !S.catsEdit; render(); },
-    'catnew': function () { openCatName('new'); },
-    'catrename': function (el) { openCatName('rename', el.getAttribute('data-name')); },
+    'catnew': function () { openCatEdit(null); },
+    'catedit': function (el) { var n = el.getAttribute('data-name'); if (S.sheet) closeSheet(); openCatEdit(n); },
+    'ce-color': function (el) { S.sheet.color = el.getAttribute('data-c'); S.sheet.picked.color = true; ceUpdate(); },
+    'ce-icon': function (el) { S.sheet.icon = el.getAttribute('data-k'); S.sheet.picked.icon = true; ceUpdate(); },
+    'ce-save': saveCatEdit,
     'catmove': function (el) { mutate('moveCategory', [el.getAttribute('data-name'), +el.getAttribute('data-dir')]); },
     'catdel': function (el) { openCatDelete(el.getAttribute('data-name')); },
     'catdelyes': function () {
@@ -1509,17 +1690,30 @@
     'new-save': function () { saveNew(false); },
     'new-more': function () { saveNew(true); },
     'rev': function (el) { S.sheet.review = el.getAttribute('data-date'); updateRev(); },
-    'sheet-close': closeSheet,
+    'sheet-close': function () { if (S.sheet && S.sheet.type === 'laststep') lastStepMore(false); else closeSheet(); },
     'status': function () { var id = S.sheet && S.sheet.id || S.view.id; if (S.sheet) closeSheet(); openStatus(id, 'status'); },
     'step-done': function (el) {
       var t = byId(S.view.id);
       if (!t) return;
-      var i = +el.getAttribute('data-i'), txt = stepsOf(t)[i];
+      var i = +el.getAttribute('data-i'), steps = stepsOf(t), txt = steps[i];
       if (!txt) return;
-      var id = t.id;
+      var id = t.id, prev = { status: t.status, waitingFor: t.waitingFor, review: t.review };
       mutate('stepDone', [id, i, txt]);
-      showToast('Kész: ' + (txt.length > 40 ? txt.slice(0, 39) + '…' : txt), false, { label: 'Visszavonás', fn: function () { mutate('restoreStep', [id, i, txt]); } });
+      // az utolsó lépésnél rákérdez, hogy kész-e a szál
+      if (steps.length === 1) { openLastStep(id, i, txt, prev); return; }
+      // van még lépés: a szálon dolgozol, tehát Folyamatban
+      var auto = toProgress(id, prev);
+      showToast('Kész: ' + shortTxt(txt) + (auto ? ' · a szál Folyamatban lett' : ''), false, { label: 'Visszavonás', fn: function () { undoTick(id, i, txt, prev, auto); } });
     },
+    'ls-done': function () {
+      var sh = S.sheet, t = byId(sh.id);
+      closeSheet();
+      if (!t) return;
+      mutate('changeStatus', [sh.id, { status: 'Kész', next: '', waitingFor: '', review: '' }]);
+      showToast('A szál Kész: ' + shortTxt(t.title), false, { label: 'Visszavonás', fn: function () { undoTick(sh.id, sh.i, sh.txt, sh.prev, true); } });
+    },
+    'ls-more': function () { lastStepMore(true); },
+    'ls-undo': function () { var sh = S.sheet; closeSheet(); mutate('restoreStep', [sh.id, sh.i, sh.txt]); },
     'editnext': function () { openStatus(S.view.id, 'edit'); },
     'st-save': saveStatus,
     'revpick': function () { openRevPick(S.view.id); },
@@ -1545,7 +1739,6 @@
       if (S.view.name === 'thread' && S.view.id === id) { S.stack.length ? back() : tabTo(S.tab); }
       mutate('deleteThread', [id]);
     },
-    'cn-save': saveCatName,
     'rv-exit': function () { if (S.review && S.review.step === 4) S.review = null; tabTo('home'); },
     'rv-step2': function () { buildQueues(); S.review.step = 2; render(); window.scrollTo(0, 0); },
     'rv-ok': function () {
@@ -1588,6 +1781,7 @@
 
   document.addEventListener('input', function (e) {
     if (e.target.id === 'in-q') searchResults();
+    if (e.target.id === 'in-cat') ceNameInput();
     if (e.target.hasAttribute && e.target.hasAttribute('data-rev-input')) revFromInput(e.target);
     if (e.target.classList && e.target.classList.contains('err') && e.target.value.trim()) e.target.classList.remove('err');
   });
@@ -1596,13 +1790,13 @@
     e.preventDefault();
     var f = e.target;
     if (f.id === 'f-new') saveNew(false);
-    else if (f.id === 'f-catname') saveCatName();
+    else if (f.id === 'f-catedit') saveCatEdit();
     else if (f.id === 'qadd') quickAdd();
     else if (f.id === 'f-step') addStepFromCard();
   });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && S.sheet) closeSheet();
+    if (e.key === 'Escape' && S.sheet) { if (S.sheet.type === 'laststep') lastStepMore(false); else closeSheet(); }
   });
 
   document.addEventListener('focusout', function () {
@@ -1633,6 +1827,43 @@
     window.scrollTo(0, y);
     var again = $('qa-title');
     if (again) again.focus();
+  }
+
+  /* ---------------- Automatikus státuszváltás lépés kipipálásakor ---------------- */
+
+  function shortTxt(x) { return x.length > 40 ? x.slice(0, 39) + '…' : x; }
+
+  /** Ha a szál nem Folyamatban (és nem Kész), Folyamatban lesz. Igazat ad, ha váltott. */
+  function toProgress(id, prev) {
+    if (prev.status === 'Folyamatban' || prev.status === 'Kész') return false;
+    var t = byId(id);
+    if (!t) return false;
+    mutate('changeStatus', [id, { status: 'Folyamatban', next: t.next, waitingFor: '', review: t.review }]);
+    return true;
+  }
+  /** Kipipálás visszavonása: a lépés visszakerül, és ha a státusz is változott, az is. */
+  function undoTick(id, i, txt, prev, statusChanged) {
+    mutate('restoreStep', [id, i, txt]);
+    var t = byId(id);
+    if (statusChanged && t) mutate('changeStatus', [id, { status: prev.status, next: t.next, waitingFor: prev.waitingFor, review: prev.review }]);
+  }
+  function openLastStep(id, i, txt, prev) {
+    S.sheet = { type: 'laststep', id: id, i: i, txt: txt, prev: prev };
+    var h = '<div class="sh-head"><span></span><h2 id="sh-t">Ez volt az utolsó lépés</h2><span></span></div>' +
+      '<p class="sh-sub">„' + esc(txt) + '” kész.</p>' +
+      '<p class="q" style="margin-top:16px">Készre állítod a szálat?</p>' +
+      '<div class="menu"><button data-act="ls-done"><span class="pill s5"><i></i>Kész</span>Igen, kész a szál</button>' +
+      '<button data-act="ls-more">' + I.plus + 'Még nem, jön a következő lépés</button></div>' +
+      '<button class="skip" data-act="ls-undo">Mégsem pipálom ki</button>';
+    openSheet(h, false);
+  }
+  /** „Még nem kész”: a szálon dolgozol, tehát Folyamatban; a következő lépés mezőjére ugrik. */
+  function lastStepMore(focus) {
+    var sh = S.sheet;
+    closeSheet();
+    var auto = toProgress(sh.id, sh.prev);
+    showToast('Kész: ' + shortTxt(sh.txt) + (auto ? ' · a szál Folyamatban lett' : ''), false, { label: 'Visszavonás', fn: function () { undoTick(sh.id, sh.i, sh.txt, sh.prev, auto); } });
+    if (focus) { var inp = $('in-step'); if (inp) inp.focus(); }
   }
 
   /** Új lépés a szál adatlapjáról; a mezőben maradunk, hogy jöhessen a következő. */
