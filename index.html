@@ -147,7 +147,6 @@
   .rchip { height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 19px; background: var(--surface); color: var(--ink2); display: inline-flex; align-items: center; gap: 6px; font-size: 15px; }
   .rchip svg { width: 16px; height: 16px; }
   .rchip.due { border-color: var(--s3-dot); color: var(--warn); font-weight: 600; }
-  .rchip.ok { border-color: var(--accent); color: var(--accent); font-weight: 600; }
   .waitline { margin: 12px 0 0; font-size: 15px; line-height: 21px; color: var(--ink2); overflow-wrap: anywhere; }
   .waitline b { font-weight: 700; }
   .nextcard { margin-top: 16px; padding: 16px; border-radius: 18px; background: var(--accent-fill); color: var(--on-accent); display: grid; gap: 10px; }
@@ -300,6 +299,7 @@
   .upnext b { color: var(--ink); }
   .qadd { margin-top: 12px; display: grid; gap: 8px; }
   .qadd .rowf { display: flex; gap: 8px; }
+  .qadd .btn-secondary { width: 100%; }
   .qadd select { min-height: 48px; flex: 1; min-width: 0; padding: 0 12px; border: 1.5px solid var(--field-line); border-radius: 12px; background: var(--field); color: var(--ink); font-size: 16px; }
   .added { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
   .added li { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--ink2); }
@@ -578,15 +578,16 @@
   function catOrder(name) { var i = S.data.categories.indexOf(name); return i < 0 ? 999 : i; }
   function byTouchedDesc(a, b) { return (b.touched || 0) - (a.touched || 0); }
 
-  /** Amire ma érdemes ránézni: lejárt ránézés, következő lépés nélküli folyamatban lévő, régóta érintetlen. */
+  /** Amire ma érdemes ránézni: lejárt vagy hiányzó ránézés, következő lépés nélküli folyamatban lévő, régóta érintetlen. */
   function attention() {
     var out = [];
     openThreads().forEach(function (t) {
       var r = reviewInfo(t);
       if (r && r.due) { out.push({ t: t, k: 0, o: t.review, why: 'ránézés ' + r.txt, warn: r.txt !== 'ma' }); return; }
-      if (t.status === 'Folyamatban' && !t.next) { out.push({ t: t, k: 1, o: '', why: 'Nincs következő lépés', warn: true }); return; }
+      if (!t.review) { out.push({ t: t, k: 1, o: '', why: 'Nincs ránézési dátum', warn: true }); return; }
+      if (t.status === 'Folyamatban' && !t.next) { out.push({ t: t, k: 2, o: '', why: 'Nincs következő lépés', warn: true }); return; }
       var s = staleDays(t);
-      if (s) out.push({ t: t, k: 2, o: -s, why: s + ' napja nem nyúltál hozzá', warn: true });
+      if (s) out.push({ t: t, k: 3, o: -s, why: s + ' napja nem nyúltál hozzá', warn: true });
     });
     out.sort(function (a, b) { return a.k - b.k || (a.o < b.o ? -1 : a.o > b.o ? 1 : 0); });
     return out;
@@ -891,6 +892,7 @@
     var meta = 'Frissítve ' + ago(t.touched), warn = false;
     if (s) { meta = s + ' napja nem nyúltál hozzá'; warn = true; }
     if (r) { meta += ' · ránézés ' + r.txt; if (r.due) warn = true; }
+    else if (t.status !== 'Kész') { meta += ' · nincs ránézési dátum'; warn = true; }
     return h + '<span class="meta' + (warn ? ' warn' : '') + '">' + esc(meta) + '</span></button>';
   }
 
@@ -904,8 +906,7 @@
     var r = reviewInfo(t);
     h += '<div class="strow"><button class="status-btn s' + sn(t.status) + '" data-act="status" aria-label="Státusz: ' + esc(t.status) + '. Módosítás"><i></i>' + esc(t.status) + I.down + '</button>';
     if (t.status !== 'Kész') {
-      h += '<button class="rchip' + (r && r.due ? ' due' : '') + '" data-act="status">' + I.clock + (r ? 'Ránézés: ' + esc(r.txt) : 'Ránézés megadása') + '</button>';
-      if (r && r.due) h += '<button class="rchip ok" data-act="seen">' + I.check + 'Megnéztem</button>';
+      h += '<button class="rchip' + (!r || r.due ? ' due' : '') + '" data-act="revpick">' + I.clock + (r ? 'Ránézés: ' + esc(r.txt) : 'Ránézés megadása') + '</button>';
     }
     h += '</div>';
     if (t.status === 'Vár valamire' && t.waitingFor) h += '<p class="waitline"><b>Mire vár:</b> ' + esc(t.waitingFor) + '</p>';
@@ -967,6 +968,7 @@
     var meta = esc(catLabel(catKey(t))) + ' · ', warn = false;
     if (t.status === 'Kész') meta += 'lezárva ' + esc(ago(t.closed || t.touched));
     else if (r && r.due) { meta += 'ránézés ' + esc(r.txt); warn = true; }
+    else if (!t.review) { meta += 'nincs ránézési dátum'; warn = true; }
     else if (s) { meta += s + ' napja nem nyúltál hozzá'; warn = true; }
     else meta += esc(ago(t.touched));
     return h + '<span class="meta' + (warn ? ' warn' : '') + '">' + meta + '</span></button>';
@@ -1066,7 +1068,9 @@
       h += '<div class="rcard"><h2>Mi jár a fejedben?</h2><p class="rlast" style="font-size:15px;line-height:21px">Írj ki mindent, ami az elmúlt héten eszedbe jutott, és még nincs itt. Egyesével, rendszerezni ráérsz.</p>' +
         '<form class="qadd" id="qadd" autocomplete="off"><label for="qa-title" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Új szál</label><input class="inp" id="qa-title" placeholder="pl. Biciklik tavaszi szervize" enterkeyhint="done">' +
         '<div class="rowf"><label for="qa-cat" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Kategória</label><select id="qa-cat">' + cats.map(function (n) { return '<option' + (n === last ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '<option value="">Kategória nélkül</option></select>' +
-        '<button class="btn-secondary" type="submit">' + I.plus + 'Felvesz</button></div></form>';
+        '<label for="qa-rev" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Mikor nézzek rá?</label><select id="qa-rev"><option value=""' + (R.qaRev ? '' : ' selected') + ' disabled>Ránézés…</option>' +
+        revPresets().map(function (p) { return '<option value="' + p[1] + '"' + (R.qaRev === p[1] ? ' selected' : '') + '>' + esc(p[0]) + '</option>'; }).join('') + '</select></div>' +
+        '<button class="btn-secondary" type="submit">' + I.plus + 'Felvesz</button><p class="hint err" id="qa-hint" hidden></p></form>';
       if (R.added.length) {
         h += '<ul class="added">' + R.added.map(function (id) { var t = byId(id); return t ? '<li>' + I.check + '<span>' + esc(t.title) + ' <span class="meta">· ' + esc(catLabel(catKey(t))) + '</span></span></li>' : ''; }).join('') + '</ul>';
       }
@@ -1134,7 +1138,7 @@
    * (és a megnyitott iOS-dátumválasztó) ne cserélődjön le választás közben. */
   function revPresets() {
     var t0 = today();
-    var p = [['Holnap', addDays(t0, 1)]];
+    var p = [['Ma', t0], ['Holnap', addDays(t0, 1)]];
     var mon = nextMonday(t0);
     if (mon !== addDays(t0, 1)) p.push(['Hétfő', mon]);
     p.push(['1 hét', addDays(t0, 7)], ['1 hónap', addMonth(t0)]);
@@ -1143,14 +1147,11 @@
   function buildRev() {
     var box = $('rev-chips');
     if (!box) return;
-    var isStatus = S.sheet.type === 'status';
-    var none = '<button type="button" class="chip" data-act="rev" data-date=""><span class="ck"></span>' + (isStatus ? 'Nem kell' : 'Majd átnézéskor') + '</button>';
-    var h = isStatus ? '' : none;
+    var h = '';
     revPresets().forEach(function (p) {
       h += '<button type="button" class="chip" data-act="rev" data-date="' + p[1] + '"><span class="ck"></span>' + esc(p[0]) + '</button>';
     });
     h += '<label class="chip" id="rev-custom"><span class="ck"></span><span id="rev-custom-l">Dátum…</span><input type="date" data-rev-input min="' + today() + '" aria-label="Dátum választása"></label>';
-    if (isStatus) h += none;
     box.innerHTML = h;
     updateRev();
   }
@@ -1175,9 +1176,42 @@
     if (document.activeElement !== inp) inp.value = custom ? sel : '';
     var hint = $('rev-hint');
     if (hint) {
-      hint.textContent = sel ? 'Ránézés: ' + fmtDay(sel, true) + '. Ekkor felkerül a „Ma ránézni” listára.' : 'Nem kerül külön a „Ma ránézni” listára, csak a heti átnézésben jön elő.';
+      hint.textContent = sel ? 'Ránézés: ' + fmtDay(sel, true) + '. Aznap felkerül a „Ma ránézni” listára.' : 'Kötelező: válaszd ki, mikor nézz rá újra.';
+      hint.className = 'hint';
     }
   }
+  /** A ránézés kötelező: ha nincs kiválasztva, jelez, és igazat ad vissza. */
+  function revMissing() {
+    if (S.sheet.review) return false;
+    var hint = $('rev-hint');
+    if (hint) { hint.textContent = 'Adj meg ránézési dátumot: mikor nézz rá újra?'; hint.className = 'hint err'; }
+    var box = $('rev-chips');
+    if (box && box.scrollIntoView) box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    return true;
+  }
+
+  /* Csak a ránézés dátuma (a szál adatlapjáról és az átnézésből) */
+  function openRevPick(id, after) {
+    var t = byId(id);
+    if (!t) return;
+    var keep = t.review && dayDiff(today(), t.review) > 0 ? t.review : '';
+    S.sheet = { type: 'revpick', id: id, review: keep, after: after || '' };
+    var h = head('Mikor nézzek rá?', 'rp-save') + '<p class="sh-sub">' + esc(t.title) + (t.review ? ' · most: ' + esc(fmtDay(t.review)) : '') + '</p>';
+    h += '<fieldset class="field"><legend style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Mikor nézzek rá?</legend><div class="chips" id="rev-chips"></div><p class="hint" id="rev-hint"></p></fieldset>';
+    h += '<button class="btn-primary wide" style="margin-top:24px" data-act="rp-save">Mentés</button>';
+    openSheet(h, false);
+    buildRev();
+  }
+  function saveRevPick() {
+    var sh = S.sheet, t = byId(sh.id);
+    if (!t) { closeSheet(); return; }
+    if (revMissing()) return;
+    var after = sh.after;
+    closeSheet();
+    mutate('changeStatus', [t.id, { status: t.status, next: t.next, waitingFor: t.waitingFor, review: sh.review }]);
+    if (after === 'review') reviewAdvance();
+  }
+
   function revFromInput(el) {
     if (!S.sheet || !el.value || el.value === S.sheet.review) return;
     S.sheet.review = el.value;
@@ -1219,6 +1253,7 @@
   function saveStatus() {
     var sh = S.sheet, t = byId(sh.id);
     if (!t) { closeSheet(); return; }
+    if (sh.status !== 'Kész' && revMissing()) return;
     var c = {
       status: sh.status,
       next: cleanSteps($('in-next').value),
@@ -1274,6 +1309,7 @@
       $('in-title').focus();
       return;
     }
+    if (revMissing()) return;
     var cat = sh.cat;
     if (sh.newCat) {
       cat = $('in-newcat').value.trim().replace(/\s+/g, ' ');
@@ -1290,7 +1326,7 @@
     sh.newCat = false; sh.cat = cat;
     $('in-title').value = ''; $('in-next').value = ''; $('in-wait').value = ''; $('in-newcat').value = '';
     $('in-title').classList.remove('err');
-    var hint2 = $('new-hint'); hint2.textContent = 'Elmentve: ' + title + '. Jöhet a következő.'; hint2.className = 'hint ok';
+    var hint2 = $('new-hint'); hint2.textContent = 'Elmentve: ' + title + '. Jöhet a következő (a ránézés ugyanaz marad, ha nem változtatod).'; hint2.className = 'hint ok';
     newChips();
     $('in-title').focus();
   }
@@ -1480,7 +1516,8 @@
     },
     'editnext': function () { openStatus(S.view.id, 'edit'); },
     'st-save': saveStatus,
-    'seen': function () { mutate('touchThread', [S.view.id, true]); },
+    'revpick': function () { openRevPick(S.view.id); },
+    'rp-save': saveRevPick,
     'tmenu': function () { openThreadMenu(S.view.id); },
     'edit': function () { var id = S.sheet ? S.sheet.id : S.view.id; closeSheet(); openEdit(id); },
     'ed-cat': function (el) { S.sheet.cat = el.getAttribute('data-name'); editChips(); },
@@ -1502,11 +1539,17 @@
     'cn-save': saveCatName,
     'rv-exit': function () { if (S.review && S.review.step === 4) S.review = null; tabTo('home'); },
     'rv-step2': function () { buildQueues(); S.review.step = 2; render(); window.scrollTo(0, 0); },
-    'rv-ok': function () { var t = reviewCurrent(); if (!t) return; var r = reviewInfo(t); mutate('touchThread', [t.id, !!(r && r.due)]); reviewAdvance(); },
+    'rv-ok': function () {
+      var t = reviewCurrent();
+      if (!t) return;
+      // ha van még előttünk álló ránézés, marad; ha lejárt vagy hiányzik, újat kell adni
+      if (t.review && dayDiff(today(), t.review) > 0) { mutate('touchThread', [t.id, false]); reviewAdvance(); }
+      else openRevPick(t.id, 'review');
+    },
     'rv-skip': function () { var R = S.review; if (R.step === 2) R.i2++; else R.i3++; render(); window.scrollTo(0, 0); },
     'rv-next': function () { var t = reviewCurrent(); if (t) openStatus(t.id, 'edit', null, 'review'); },
     'rv-start': function () { var t = reviewCurrent(); if (t) openStatus(t.id, 'status', 'Folyamatban', 'review'); },
-    'rv-park': function () { var t = reviewCurrent(); if (!t) return; mutate('changeStatus', [t.id, { status: 'Parkol', next: t.next, waitingFor: '', review: '' }]); reviewAdvance(); },
+    'rv-park': function () { var t = reviewCurrent(); if (t) openStatus(t.id, 'status', 'Parkol', 'review'); },
     'rv-done': function () { var t = reviewCurrent(); if (!t) return; mutate('changeStatus', [t.id, { status: 'Kész', next: '', waitingFor: '', review: '' }]); reviewAdvance(); }
   };
 
@@ -1562,11 +1605,18 @@
     var title = inp.value.trim();
     if (!title) { inp.focus(); return; }
     var cat = $('qa-cat').value;
+    var rev = $('qa-rev').value;
+    if (!rev) {
+      var qh = $('qa-hint'); qh.textContent = 'Válaszd ki, mikor nézz rá.'; qh.hidden = false;
+      $('qa-rev').focus();
+      return;
+    }
     var id = newId('t');
     P.lastCat = cat; savePrefs();
     S.review.added.push(id);
+    S.review.qaRev = rev;
     inp.value = '';
-    mutate('addThread', [{ id: id, category: cat, title: title, status: 'Ötlet', next: '', waitingFor: '', review: '' }]);
+    mutate('addThread', [{ id: id, category: cat, title: title, status: 'Ötlet', next: '', waitingFor: '', review: rev }]);
     S.dirty = false;
     // a mezőben maradunk, hogy jöhessen a következő
     var y = window.scrollY;
