@@ -239,6 +239,10 @@
   .lcard .bn.none { color: var(--muted2); font-style: italic; }
   .lempty { margin-top: 16px; }
   .ldone { margin-top: 24px; }
+  .lgrp { margin-top: 22px; }
+  .lgrp:first-of-type { margin-top: 16px; }
+  .lgrp .llist { margin-top: 0; }
+  .sec-h.warn { color: var(--warn); }
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .rv { white-space: nowrap; }
   .rv svg { display: inline-block; width: 14px; height: 14px; margin-right: 4px; vertical-align: -3px; }
@@ -725,6 +729,41 @@
     if (ra !== rb) return ra < rb ? -1 : 1;
     return a.title.localeCompare(b.title, 'hu');
   }
+  /** A Szálak lista időcsoportja: nyitott szálnál a ránézés, elvarrtnál a lezárás ideje szerint. */
+  function timeGroup(t) {
+    var td = today(), wd = parseD(td).getDay();
+    if (t.status === 'Kész') {
+      var cd = dstr(new Date(t.closed || t.touched || Date.now()));
+      var monday = addDays(td, -((wd + 6) % 7));
+      if (cd >= td) return { k: 'c0', l: 'Ma' };
+      if (cd >= monday) return { k: 'c1', l: 'Ezen a héten' };
+      if (cd.slice(0, 7) === td.slice(0, 7)) return { k: 'c2', l: 'Ebben a hónapban' };
+      return { k: 'c3', l: 'Korábban' };
+    }
+    if (!t.review) return { k: 'r0', l: 'Nincs dátum', warn: true };
+    var n = dayDiff(td, t.review), sunday = addDays(td, (7 - wd) % 7);
+    if (n < 0) return { k: 'r1', l: 'Lejárt', warn: true };
+    if (n === 0) return { k: 'r2', l: 'Ma' };
+    if (n === 1) return { k: 'r3', l: 'Holnap' };
+    if (t.review <= sunday) return { k: 'r4', l: 'Ezen a héten' };
+    if (t.review <= addDays(sunday, 7)) return { k: 'r5', l: 'Jövő héten' };
+    return { k: 'r6', l: 'Később' };
+  }
+  /** Rendezett kártyalista csoportcímekkel (a sorrend már a csoportok sorrendje). */
+  function groupedCards(list) {
+    var h = '', cur = null, buf = [];
+    function flush() {
+      if (!cur) return;
+      h += '<section class="lgrp"><h2 class="sec-h' + (cur.warn ? ' warn' : '') + '">' + esc(cur.l) + ' · ' + buf.length + '</h2><div class="llist">' + buf.join('') + '</div></section>';
+    }
+    list.forEach(function (t) {
+      var g = timeGroup(t);
+      if (!cur || cur.k !== g.k) { flush(); cur = g; buf = []; }
+      buf.push(lcard(t));
+    });
+    flush();
+    return h;
+  }
   function catOrder(name) { var i = S.data.categories.indexOf(name); return i < 0 ? 999 : i; }
   function byTouchedDesc(a, b) { return (b.touched || 0) - (a.touched || 0); }
 
@@ -1115,12 +1154,11 @@
     var doneAll = done.length, more = 0;
     if (done.length > 50) { more = done.length - 50; done = done.slice(0, 50); }
     if (!open.length && !done.length) return h + '<div class="card lempty"><p class="quiet">' + (isAll ? 'Még nincs egy szál sem.' : 'Nincs ilyen státuszú szál.') + '</p></div>';
-    // az elvarrtak a lista végére kerülnek
-    if (open.length) h += '<div class="llist">' + open.map(function (t) { return lcard(t); }).join('') + '</div>';
+    // nyitottak a ránézés ideje szerint csoportosítva; az elvarrtak a végére kerülnek
+    if (open.length) h += groupedCards(open);
     if (done.length) {
-      if (open.length) h += '<section class="ldone"><h2 class="sec-h fg' + sn('Kész') + '"><i class="dot s' + sn('Kész') + 'd"></i>' + esc(stName('Kész')) + ' · ' + doneAll + '</h2>';
-      h += '<div class="llist"' + (open.length ? ' style="margin-top:0"' : '') + '>' + done.map(function (t) { return lcard(t); }).join('') + '</div>';
-      if (open.length) h += '</section>';
+      if (open.length) h += '<section class="ldone"><h2 class="sec-h fg' + sn('Kész') + '"><i class="dot s' + sn('Kész') + 'd"></i>' + esc(stName('Kész')) + ' · ' + doneAll + '</h2><div class="llist" style="margin-top:0">' + done.map(function (t) { return lcard(t); }).join('') + '</div></section>';
+      else h += groupedCards(done);
     }
     if (more) h += '<p class="sub" style="margin-top:12px">…és még ' + more + ' régebbi elvarrt szál.</p>';
     return h;
