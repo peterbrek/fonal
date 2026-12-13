@@ -231,13 +231,22 @@
   .stchips { margin-top: 12px; }
   .catchips { margin-top: 8px; }
   .llist { margin-top: 16px; display: grid; gap: 8px; }
-  .lcard { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 12px; align-items: start; text-align: left; color: var(--ink); }
-  .lcard .lc { display: grid; gap: 4px; min-width: 0; }
+  .lcard { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); display: block; text-align: left; color: var(--ink); }
+  .lcard .lc { display: grid; gap: 5px; min-width: 0; }
   .lcard .bt { font-size: 16px; line-height: 21px; font-weight: 650; overflow-wrap: anywhere; }
   .lcard .bn { font-size: 14px; line-height: 19px; color: var(--ink2); overflow-wrap: anywhere; }
   .lcard .bn.w { color: var(--warn); }
   .lcard .bn.none { color: var(--muted2); font-style: italic; }
   .lempty { margin-top: 16px; }
+  .ldone { margin-top: 24px; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .rv { white-space: nowrap; }
+  .rv svg { display: inline-block; width: 14px; height: 14px; margin-right: 4px; vertical-align: -3px; }
+  .tfoot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 2px; }
+  .tfoot .meta { min-width: 0; }
+  .ctag { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; max-width: 100%; height: 24px; padding: 0 9px 0 6px; border-radius: 8px; background: var(--cb); color: var(--cf); font-size: 12px; line-height: 16px; font-weight: 700; }
+  .ctag svg { width: 15px; height: 15px; flex-shrink: 0; }
+  .ctag span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* Kategória szerkesztése: szín és ikon */
   .ce-prev { margin-top: 8px; display: flex; align-items: center; gap: 12px; }
@@ -448,6 +457,7 @@
   var STATUSES = ['Ötlet', 'Folyamatban', 'Vár valamire', 'Parkol', 'Kész'];
   var OPEN = ['Folyamatban', 'Vár valamire', 'Ötlet', 'Parkol'];
   var BOARD = ['Folyamatban', 'Vár valamire', 'Ötlet', 'Parkol', 'Kész'];
+  var ALL_ST = 'Összes';
   var ST = {
     'Ötlet': { n: 1, d: 'még nem kezdtem el' },
     'Folyamatban': { n: 2, d: 'dolgozom rajta' },
@@ -613,7 +623,7 @@
     catTab: 'open',
     catsEdit: false,
     boardCat: '',
-    boardStatus: 'Folyamatban',
+    boardStatus: 'Összes',
     review: null,
     sheet: null,
     dirty: false
@@ -692,6 +702,17 @@
     var st = catStyle(name);
     return '<span class="cb cc-' + st.color + (size ? ' ' + size : '') + '" aria-hidden="true">' + iconSvg(st.icon) + '</span>';
   }
+  /** Kategória a kártya láblécében: ikon és név egy címkében. */
+  function catTag(name) {
+    var st = catStyle(name);
+    return '<span class="ctag cc-' + st.color + '">' + iconSvg(st.icon) + '<span>' + esc(catLabel(name)) + '</span></span>';
+  }
+  /** Ránézés ideje óra ikonnal (a „Ránézés” szó csak a felolvasónak). */
+  function revHtml(txt) { return '<span class="rv">' + I.clock + '<span class="vh">Ránézés: </span>' + esc(txt) + '</span>'; }
+  /** Szálkártya lábléce: balra az idő/infó (kész HTML), jobbra a kategóriacímke. */
+  function tfoot(metaHtml, warn, cat) {
+    return '<span class="tfoot"><span class="meta' + (warn ? ' warn' : '') + '">' + metaHtml + '</span>' + catTag(cat) + '</span>';
+  }
   /** Ránézési dátum szerint: elöl a dátum nélküliek, aztán a legkorábbi. */
   function byReview(a, b) {
     var ra = a.review || '', rb = b.review || '';
@@ -706,11 +727,11 @@
     var out = [];
     openThreads().forEach(function (t) {
       var r = reviewInfo(t);
-      if (r && r.due) { out.push({ t: t, k: 0, o: t.review, why: 'ránézés ' + r.txt, warn: r.txt !== 'ma' }); return; }
-      if (!t.review) { out.push({ t: t, k: 1, o: '', why: 'Nincs ránézési dátum', warn: true }); return; }
-      if (t.status === 'Folyamatban' && !t.next) { out.push({ t: t, k: 2, o: '', why: 'Nincs következő lépés', warn: true }); return; }
+      if (r && r.due) { out.push({ t: t, k: 0, o: t.review, why: revHtml(r.txt), warn: r.txt !== 'ma' }); return; }
+      if (!t.review) { out.push({ t: t, k: 1, o: '', why: revHtml('nincs dátum'), warn: true }); return; }
+      if (t.status === 'Folyamatban' && !t.next) { out.push({ t: t, k: 2, o: '', why: esc('Nincs következő lépés'), warn: true }); return; }
       var s = staleDays(t);
-      if (s) out.push({ t: t, k: 3, o: -s, why: s + ' napja nem nyúltál hozzá', warn: true });
+      if (s) out.push({ t: t, k: 3, o: -s, why: esc(s + ' napja nem nyúltál hozzá'), warn: true });
     });
     out.sort(function (a, b) { return a.k - b.k || (a.o < b.o ? -1 : a.o > b.o ? 1 : 0); });
     return out;
@@ -952,8 +973,8 @@
     else {
       h += '<div class="card">' + att.map(function (x) {
         var t = x.t;
-        return '<button class="row wb" data-act="open" data-id="' + esc(t.id) + '">' + catBadge(catKey(t)) + '<span class="rc"><span class="row-top"><span class="row-title">' + esc(t.title) + '</span>' + pill(t.status) + '</span>' +
-          nextLine(t) + '<span class="meta' + (x.warn ? ' warn' : '') + '">' + esc(catLabel(catKey(t))) + ' · ' + esc(x.why) + '</span></span></button>';
+        return '<button class="row" data-act="open" data-id="' + esc(t.id) + '"><span class="row-top"><span class="row-title">' + esc(t.title) + '</span>' + pill(t.status) + '</span>' +
+          nextLine(t) + tfoot(x.why, x.warn, catKey(t)) + '</button>';
       }).join('') + '</div>';
     }
     h += '</section>';
@@ -1010,12 +1031,12 @@
     var l = stepsOf(t);
     if (l.length) h += '<span class="next">' + I.arrow + '<span>' + esc(l[0]) + moreBadge(l.length - 1) + '</span></span>';
     else if (t.status !== 'Parkol') h += '<span class="next none">Nincs következő lépés</span>';
-    var r = reviewInfo(t), s = staleDays(t);
-    var meta = 'Frissítve ' + ago(t.touched), warn = false;
-    if (s) { meta = s + ' napja nem nyúltál hozzá'; warn = true; }
-    if (r) { meta += ' · ránézés ' + r.txt; if (r.due) warn = true; }
-    else if (t.status !== 'Kész') { meta += ' · nincs ránézési dátum'; warn = true; }
-    return h + '<span class="meta' + (warn ? ' warn' : '') + '">' + esc(meta) + '</span></button>';
+    var r = reviewInfo(t), s = staleDays(t), warn = false, parts = [];
+    if (r) { parts.push(revHtml(r.txt)); if (r.due) warn = true; }
+    else if (t.status !== 'Kész') { parts.push(revHtml('nincs dátum')); warn = true; }
+    if (s) { parts.push(esc(s + ' napja nem nyúltál hozzá')); warn = true; }
+    else parts.push(esc('Frissítve ' + ago(t.touched)));
+    return h + '<span class="meta' + (warn ? ' warn' : '') + '">' + parts.join(' · ') + '</span></button>';
   }
 
   /* Szál adatlapja */
@@ -1060,13 +1081,15 @@
   function viewBoard() {
     var h = topline('<span class="logo">' + I.logo + 'Fonal</span>');
     h += '<h1>Szálak</h1>';
-    var st = BOARD.indexOf(S.boardStatus) >= 0 ? S.boardStatus : 'Folyamatban';
+    var st = S.boardStatus === ALL_ST || BOARD.indexOf(S.boardStatus) >= 0 ? S.boardStatus : ALL_ST;
+    var isAll = st === ALL_ST;
     var cnt = countBy(S.data.threads);
-    h += '<div class="chips-scroll stchips" role="group" aria-label="Státusz">' + BOARD.map(function (x) {
+    h += '<div class="chips-scroll stchips" role="group" aria-label="Státusz">' + [ALL_ST].concat(BOARD).map(function (x) {
       var on = x === st;
-      return '<button class="chip' + (on ? ' on' : '') + '" data-act="boardst" data-st="' + esc(x) + '" aria-pressed="' + on + '"><i class="s' + sn(x) + 'd"></i>' + esc(x) + ' <b>' + cnt[x] + '</b></button>';
+      var n = x === ALL_ST ? S.data.threads.length : cnt[x];
+      return '<button class="chip' + (on ? ' on' : '') + '" data-act="boardst" data-st="' + esc(x) + '" aria-pressed="' + on + '">' + (x === ALL_ST ? '' : '<i class="s' + sn(x) + 'd"></i>') + esc(x) + ' <b>' + n + '</b></button>';
     }).join('') + '</div>';
-    var inSt = S.data.threads.filter(function (t) { return t.status === st; });
+    var inSt = S.data.threads.filter(function (t) { return isAll || t.status === st; });
     var present = [];
     catList().concat(S.data.categories).forEach(function (n) {
       if (present.indexOf(n) < 0 && inSt.some(function (t) { return catKey(t) === n; })) present.push(n);
@@ -1081,30 +1104,37 @@
         }).join('') + '</div>';
     }
     var list = inSt.filter(function (t) { return !cat || catKey(t) === cat; });
-    if (st === 'Kész') list.sort(function (a, b) { return (b.closed || 0) - (a.closed || 0); });
-    else list.sort(byReview);
-    var more = 0;
-    if (st === 'Kész' && list.length > 50) { more = list.length - 50; list = list.slice(0, 50); }
-    if (!list.length) return h + '<div class="card lempty"><p class="quiet">Nincs ilyen státuszú szál.</p></div>';
-    h += '<div class="llist">' + list.map(lcard).join('') + '</div>';
+    var open = list.filter(function (t) { return t.status !== 'Kész'; }).sort(byReview);
+    var done = list.filter(function (t) { return t.status === 'Kész'; }).sort(function (a, b) { return (b.closed || 0) - (a.closed || 0); });
+    var doneAll = done.length, more = 0;
+    if (done.length > 50) { more = done.length - 50; done = done.slice(0, 50); }
+    if (!open.length && !done.length) return h + '<div class="card lempty"><p class="quiet">' + (isAll ? 'Még nincs egy szál sem.' : 'Nincs ilyen státuszú szál.') + '</p></div>';
+    // „Összes” nézetben a kártyán a státusz is látszik; a lezártak a lista végére kerülnek
+    if (open.length) h += '<div class="llist">' + open.map(function (t) { return lcard(t, isAll); }).join('') + '</div>';
+    if (done.length) {
+      if (open.length) h += '<section class="ldone"><h2 class="sec-h fg' + sn('Kész') + '"><i class="dot s' + sn('Kész') + 'd"></i>Kész · ' + doneAll + '</h2>';
+      h += '<div class="llist"' + (open.length ? ' style="margin-top:0"' : '') + '>' + done.map(function (t) { return lcard(t, false); }).join('') + '</div>';
+      if (open.length) h += '</section>';
+    }
     if (more) h += '<p class="sub" style="margin-top:12px">…és még ' + more + ' régebbi lezárt szál.</p>';
     return h;
   }
 
-  function lcard(t) {
-    var h = '<button class="lcard" data-act="open" data-id="' + esc(t.id) + '">' + catBadge(catKey(t)) + '<span class="lc"><span class="bt">' + esc(t.title) + '</span>';
+  function lcard(t, withStatus) {
+    var title = '<span class="bt">' + esc(t.title) + '</span>';
+    var h = '<button class="lcard" data-act="open" data-id="' + esc(t.id) + '"><span class="lc">' + (withStatus ? '<span class="row-top">' + title + pill(t.status) + '</span>' : title);
     if (t.status === 'Vár valamire' && t.waitingFor) h += '<span class="bn w">Vár: ' + esc(t.waitingFor) + '</span>';
     else if (t.next) { var bl = stepsOf(t); h += '<span class="bn">→ ' + esc(bl[0]) + moreBadge(bl.length - 1) + '</span>'; }
     else if (t.status === 'Folyamatban') h += '<span class="bn none">Nincs következő lépés</span>';
     var r = reviewInfo(t), s = staleDays(t), meta, warn = false;
-    if (t.status === 'Kész') meta = 'Lezárva ' + (t.closed ? fmtDay(dstr(new Date(t.closed))) : ago(t.touched));
-    else if (!r) { meta = 'Nincs ránézési dátum'; warn = true; }
+    if (t.status === 'Kész') meta = esc('Lezárva ' + (t.closed ? fmtDay(dstr(new Date(t.closed))) : ago(t.touched)));
+    else if (!r) { meta = revHtml('nincs dátum'); warn = true; }
     else {
-      meta = 'Ránézés: ' + (r.due || r.txt === 'holnap' ? r.txt : fmtDay(t.review, true));
+      meta = revHtml(r.due || r.txt === 'holnap' ? r.txt : fmtDay(t.review, true));
       if (r.due) warn = true;
-      if (s) meta += ' · ' + s + ' napja nem nyúltál hozzá';
+      if (s) meta += ' · ' + esc(s + ' napja nem nyúltál hozzá');
     }
-    return h + '<span class="meta' + (warn ? ' warn' : '') + '">' + esc(meta) + ' · ' + esc(catLabel(catKey(t))) + '</span></span></button>';
+    return h + tfoot(meta, warn, catKey(t)) + '</span></button>';
   }
 
   /* Kategóriák */
@@ -1213,10 +1243,10 @@
     if (!cur) return h;
     var t = cur;
     var s = staleDays(t), r = reviewInfo(t);
-    var meta = s ? s + ' napja nem nyúltál hozzá' : 'Utoljára ' + ago(t.touched);
-    if (r) meta += ' · ránézés ' + r.txt;
+    var meta = esc(s ? s + ' napja nem nyúltál hozzá' : 'Utoljára ' + ago(t.touched));
+    if (r) meta += ' · ' + revHtml(r.txt);
     h += '<article class="rcard"><div class="rtop"><span class="kicker" style="margin:0">' + catBadge(catKey(t), 'xs') + esc(catLabel(catKey(t))) + '</span>' + pill(t.status) + '</div>' +
-      '<h2>' + esc(t.title) + '</h2><div class="meta' + (s || (r && r.due) ? ' warn' : '') + '">' + esc(meta) + '</div>';
+      '<h2>' + esc(t.title) + '</h2><div class="meta' + (s || (r && r.due) ? ' warn' : '') + '">' + meta + '</div>';
     if (t.status === 'Vár valamire') h += '<div class="rnext"><span>Mire vár</span><b' + (t.waitingFor ? '' : ' class="none"') + '>' + esc(t.waitingFor || 'Nincs megadva') + '</b></div>';
     var rs = stepsOf(t);
     if (t.status !== 'Vár valamire' || rs.length) {
@@ -1599,7 +1629,7 @@
     });
     if (!hits.length) { box.innerHTML = '<p class="hint">Nincs találat.</p>'; return; }
     box.innerHTML = '<div class="card">' + hits.slice(0, 40).map(function (t) {
-      return '<button class="row wb" data-act="open" data-id="' + esc(t.id) + '">' + catBadge(catKey(t)) + '<span class="rc"><span class="row-top"><span class="row-title">' + esc(t.title) + '</span>' + pill(t.status) + '</span>' + nextLine(t) + '<span class="meta">' + esc(catLabel(catKey(t))) + ' · ' + esc(ago(t.touched)) + '</span></span></button>';
+      return '<button class="row" data-act="open" data-id="' + esc(t.id) + '"><span class="row-top"><span class="row-title">' + esc(t.title) + '</span>' + pill(t.status) + '</span>' + nextLine(t) + tfoot(esc('Frissítve ' + ago(t.touched)), false, catKey(t)) + '</button>';
     }).join('') + '</div>';
   }
 
