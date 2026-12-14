@@ -149,26 +149,26 @@
   .rchip.due { border-color: var(--s3-dot); color: var(--warn); font-weight: 600; }
   .waitline { margin: 12px 0 0; font-size: 15px; line-height: 21px; color: var(--ink2); overflow-wrap: anywhere; }
   .waitline b { font-weight: 700; }
-  .nextcard { margin-top: 16px; padding: 16px; border-radius: 18px; background: var(--accent-fill); color: var(--on-accent); display: grid; gap: 10px; }
-  .nextcard h2 { margin: 0; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-sub); }
+  .nextcard { margin-top: 16px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .nextcard h2 { margin: 0; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .nextcard p { margin: 0; font-size: 20px; line-height: 26px; font-weight: 650; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .nextcard p.none { font-size: 16px; font-weight: 500; color: var(--accent-sub); }
+  .nextcard p.none { font-size: 16px; font-weight: 500; color: var(--muted); }
   .tmeta { margin: 14px 4px 0; font-size: 13px; line-height: 18px; color: var(--muted); }
   .nc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
-  .nc-head .nc-editlink { min-height: 36px; margin: -6px -6px -6px 0; padding: 0 8px; border: 0; border-radius: 10px; background: transparent; color: var(--accent-sub); display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+  .nc-head .nc-editlink { min-height: 36px; margin: -6px -6px -6px 0; padding: 0 8px; border: 0; border-radius: 10px; background: transparent; color: var(--accent); display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
   .nc-head .nc-editlink svg { width: 16px; height: 16px; }
   .steplist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   .steplist li { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: start; gap: 8px; }
-  .stepchk { width: 44px; height: 44px; margin: -8px 0 -8px -8px; padding: 0; border: 0; background: transparent; color: var(--on-accent); display: grid; place-items: center; }
-  .stepchk i { width: 24px; height: 24px; border: 2px solid rgba(255, 255, 255, 0.75); border-radius: 12px; display: block; }
-  .stepchk:active i { background: rgba(255, 255, 255, 0.35); }
-  .steplist .st { padding-top: 2px; font-size: 16px; line-height: 22px; color: var(--accent-sub); white-space: pre-wrap; overflow-wrap: anywhere; }
-  .steplist li.first .st { padding-top: 0; font-size: 19px; line-height: 25px; font-weight: 650; color: var(--on-accent); }
+  .stepchk { width: 44px; height: 44px; margin: -8px 0 -8px -8px; padding: 0; border: 0; background: transparent; color: var(--ink); display: grid; place-items: center; }
+  .stepchk i { width: 24px; height: 24px; border: 2px solid var(--muted2); border-radius: 12px; display: block; opacity: 0.75; }
+  .stepchk:active i { background: var(--accent-soft); border-color: var(--accent); opacity: 1; }
+  .steplist .st { padding-top: 2px; font-size: 16px; line-height: 22px; color: var(--ink2); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .steplist li.first .st { padding-top: 0; font-size: 19px; line-height: 25px; font-weight: 650; color: var(--ink); }
   .stepadd { margin-top: 4px; display: flex; gap: 8px; }
-  .stepadd input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 12px; background: rgba(255, 255, 255, 0.12); color: #FFFFFF; font-size: 16px; -webkit-appearance: none; appearance: none; }
-  .stepadd input::placeholder { color: rgba(255, 255, 255, 0.75); }
-  .stepadd input:focus { outline: none; border-color: #FFFFFF; background: rgba(255, 255, 255, 0.18); }
-  .stepadd button { width: 44px; height: 44px; border: 0; border-radius: 12px; background: #FFFFFF; color: #1F4E5F; display: grid; place-items: center; flex-shrink: 0; }
+  .stepadd input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--field-line); border-radius: 12px; background: var(--field); color: var(--ink); font-size: 16px; -webkit-appearance: none; appearance: none; }
+  .stepadd input::placeholder { color: var(--muted2); }
+  .stepadd input:focus { outline: none; border-color: var(--accent); }
+  .stepadd button { width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--accent-fill); color: var(--on-accent); display: grid; place-items: center; flex-shrink: 0; }
   .stepadd button svg { width: 20px; height: 20px; }
   .more { margin-left: 6px; padding: 0 6px; border-radius: 8px; background: var(--divider); color: var(--muted); font-size: 12px; font-weight: 700; font-style: normal; white-space: nowrap; }
   .rsteps { margin: 0; padding: 0 0 0 18px; display: grid; gap: 4px; }
@@ -914,6 +914,28 @@
     return !!(a && app.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
   }
 
+  /* Félbehagyott szöveg (pl. új lépés): ha a háttérfrissítés miatt újrarajzolódik a képernyő,
+     vagy elkoppintasz a mezőből, a begépelt szöveg nem vész el. Nézetenként és mezőnként tároljuk. */
+  var DRAFT_KEY = 'fonal_vazlatok';
+  var DRAFTS = {};
+  try { DRAFTS = JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}') || {}; } catch (e) { DRAFTS = {}; }
+  function draftKey(id) { var v = S.view; return v.name + '|' + (v.id || v.name2 || '') + '|' + id; }
+  function setDraft(id, val) {
+    var k = draftKey(id);
+    if (val && val.trim()) DRAFTS[k] = val; else delete DRAFTS[k];
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(DRAFTS)); } catch (e) {}
+  }
+  function restoreDrafts() {
+    Array.prototype.forEach.call(app.querySelectorAll('[data-draft]'), function (el) {
+      var d = DRAFTS[draftKey(el.id)];
+      if (d && !el.value) el.value = d;
+    });
+  }
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (el && el.hasAttribute && el.hasAttribute('data-draft') && app.contains(el)) setDraft(el.id, el.value);
+  });
+
   function render(force) {
     if (!force && isTyping()) { S.dirty = true; updateSync(); return; }
     S.dirty = false;
@@ -927,6 +949,7 @@
     else if (v.name === 'review') html = viewReview();
     else html = viewHome();
     app.innerHTML = html;
+    restoreDrafts();
     var showTabs = CONN.ok && !!S.data && v.name !== 'review';
     app.className = 'wrap' + (v.name === 'board' ? ' is-wide' : '') + (!showTabs ? ' no-tabs' : '');
     tabsEl.hidden = !showTabs;
@@ -1103,7 +1126,7 @@
         h += '<p class="none">Még nincs megadva. Mi az a konkrét, kicsi lépés, amivel tovább tudsz menni?</p>';
       }
       h += '<form class="stepadd" id="f-step" autocomplete="off"><label for="in-step" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Új lépés</label>' +
-        '<input id="in-step" placeholder="' + (steps.length ? 'Újabb lépés…' : 'Első lépés…') + '" enterkeyhint="done"><button type="submit" aria-label="Lépés hozzáadása">' + I.plus + '</button></form>';
+        '<input id="in-step" data-draft placeholder="' + (steps.length ? 'Újabb lépés…' : 'Első lépés…') + '" enterkeyhint="done"><button type="submit" aria-label="Lépés hozzáadása">' + I.plus + '</button></form>';
       h += '</section>';
     }
     var tm = [];
@@ -1263,7 +1286,7 @@
       var cats = S.data.categories;
       var last = cats.indexOf(P.lastCat) >= 0 ? P.lastCat : (cats[0] || '');
       h += '<div class="rcard"><h2>Mi jár a fejedben?</h2><p class="rlast" style="font-size:15px;line-height:21px">Írj ki mindent, ami az elmúlt héten eszedbe jutott, és még nincs itt. Egyesével, rendszerezni ráérsz.</p>' +
-        '<form class="qadd" id="qadd" autocomplete="off"><label for="qa-title" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Új szál</label><input class="inp" id="qa-title" placeholder="pl. Biciklik tavaszi szervize" enterkeyhint="done">' +
+        '<form class="qadd" id="qadd" autocomplete="off"><label for="qa-title" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Új szál</label><input class="inp" id="qa-title" data-draft placeholder="pl. Biciklik tavaszi szervize" enterkeyhint="done">' +
         '<div class="rowf"><label for="qa-cat" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Kategória</label><select id="qa-cat">' + cats.map(function (n) { return '<option' + (n === last ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '<option value="">Kategória nélkül</option></select>' +
         '<label for="qa-rev" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Mikor nézzek rá?</label><select id="qa-rev"><option value=""' + (R.qaRev ? '' : ' selected') + ' disabled>Ránézés…</option>' +
         revPresets().map(function (p) { return '<option value="' + p[1] + '"' + (R.qaRev === p[1] ? ' selected' : '') + '>' + esc(p[0]) + '</option>'; }).join('') + '</select></div>' +
@@ -1675,26 +1698,68 @@
 
   /* ---------------- Navigáció ---------------- */
 
+  /* Minden továbblépés (szál, kategória megnyitása) bekerül a böngésző előzményei közé, így az iPhone-on
+     a képernyő bal széléről jobbra húzva is vissza lehet lépni – Safariban és a kezdőképernyős appban is.
+     Az előzmény mélysége (history.state.fonal) mindig a nézetverem hosszával egyezik. */
+  S.fwd = [];
+  var ignorePop = 0;
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  try { history.replaceState({ fonal: 0 }, ''); } catch (e) {}
+  function histDepth() { return history.state && typeof history.state.fonal === 'number' ? history.state.fonal : -1; }
+
   function go(view) {
     S.stack.push({ view: S.view, y: window.scrollY });
+    S.fwd = [];
     S.view = view;
+    try { history.pushState({ fonal: S.stack.length }, ''); } catch (e) {}
     render();
     window.scrollTo(0, 0);
   }
+  /** A Vissza gomb: ha van hozzá előzmény, azt léptetjük vissza (a popstate végzi a többit). */
   function back() {
-    var prev = S.stack.pop();
-    S.view = prev ? prev.view : { name: S.tab };
+    if (S.stack.length && histDepth() === S.stack.length) { history.back(); return; }
+    stepBack(1);
+  }
+  function stepBack(n) {
+    var prev = null;
+    while (n-- > 0 && S.stack.length) {
+      prev = S.stack.pop();
+      S.fwd.push({ view: S.view, y: window.scrollY });
+      S.view = prev.view;
+    }
+    if (!prev) S.view = { name: S.tab };
     render();
     window.scrollTo(0, prev ? prev.y : 0);
   }
   function tabTo(name) {
     if (name === 'review' && (!S.review || Date.now() - S.review.started > 12 * 3600000)) startReview();
+    // a fülváltás a fül gyökerére visz: a hozzá tartozó előzményeket is visszatekerjük
+    if (S.stack.length && histDepth() === S.stack.length) { ignorePop++; history.go(-S.stack.length); }
     S.tab = name;
     S.stack = [];
+    S.fwd = [];
     S.view = { name: name };
     render();
     window.scrollTo(0, 0);
   }
+  window.addEventListener('popstate', function (e) {
+    if (ignorePop) { ignorePop--; return; }
+    var d = e.state && typeof e.state.fonal === 'number' ? e.state.fonal : 0;
+    if (S.sheet) { if (S.sheet.type === 'laststep') lastStepMore(false); else closeSheet(); }
+    if (d < S.stack.length) { stepBack(S.stack.length - d); return; }
+    if (d > S.stack.length) {
+      // előre húzás: visszahozzuk, amit korábban elhagytunk
+      var moved = false;
+      while (S.stack.length < d && S.fwd.length) {
+        var nx = S.fwd.pop();
+        S.stack.push({ view: S.view, y: window.scrollY });
+        S.view = nx.view;
+        moved = true;
+      }
+      if (S.stack.length !== d) { try { history.replaceState({ fonal: S.stack.length }, ''); } catch (err) {} }
+      if (moved) { render(); window.scrollTo(0, 0); }
+    }
+  });
 
   /* ---------------- Események ---------------- */
 
@@ -1873,6 +1938,7 @@
     S.review.added.push(id);
     S.review.qaRev = rev;
     inp.value = '';
+    setDraft('qa-title', '');
     mutate('addThread', [{ id: id, category: cat, title: title, status: 'Ötlet', next: '', waitingFor: '', review: rev }]);
     S.dirty = false;
     // a mezőben maradunk, hogy jöhessen a következő
@@ -1927,9 +1993,10 @@
     if (!txt || S.view.name !== 'thread') { inp.focus(); return; }
     var id = S.view.id;
     inp.value = '';
+    setDraft('in-step', '');
     mutate('addStep', [id, txt], function () {
       var again = $('in-step');
-      if (S.view.name === 'thread' && S.view.id === id && again && !again.value) again.value = txt;
+      if (S.view.name === 'thread' && S.view.id === id && again && !again.value) { again.value = txt; setDraft('in-step', txt); }
     });
     var y = window.scrollY;
     render(true);
