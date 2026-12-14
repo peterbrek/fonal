@@ -61,6 +61,10 @@
   /* A fejléc a bevásárló apphoz hasonlóan: 16 px + az iOS felső sávja, alatta egy 44 px-es sor. */
   .wrap { max-width: 560px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 20px calc(116px + env(safe-area-inset-bottom)); }
   .wrap.is-wide { max-width: 1400px; }
+  /* Háttér az Áttekintésen: elmosott, színes szálak a tartalom mögött */
+  .wrap { position: relative; isolation: isolate; }
+  .fonat-bg { position: absolute; left: 0; right: 0; top: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .fonat-bg svg { display: block; filter: blur(3px); -webkit-filter: blur(3px); }
   .wrap.no-tabs { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
   .topline { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .tl-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -1031,6 +1035,7 @@
     tabsEl.hidden = !showTabs;
     if (showTabs) renderTabs();
     sizeSteps(app);
+    if (v.name === 'home') drawFonat();
     updateSync();
     if (S.review && S.review.markPending) { S.review.markPending = false; mutate('markReviewed', []); }
   }
@@ -1090,7 +1095,8 @@
   /* Áttekintés */
   function viewHome() {
     var d = S.data;
-    var h = topline('<span class="logo">' + I.logo + 'Fonal</span>', '<button class="icon-btn" data-act="search" aria-label="Keresés">' + I.search + '</button>');
+    var h = '<div class="fonat-bg" id="fonat-bg" aria-hidden="true"></div>';
+    h += topline('<span class="logo">' + I.logo + 'Fonal</span>', '<button class="icon-btn" data-act="search" aria-label="Keresés">' + I.search + '</button>');
     h += '<h1>Mi van a fejemben?</h1>';
     if (!d.threads.length) {
       return h + '<div class="card empty" style="margin-top:20px"><p class="big">Még egy szál sincs</p><p class="small">Írd ki egyesével, ami a fejedben jár: minden projekt, ügy, félbehagyott dolog egy-egy szál. Mindegyikhez egy kategória, egy státusz és a következő lépés tartozik.</p><button class="btn-primary" data-act="new">' + I.plus + 'Első szál felvétele</button></div>';
@@ -2102,6 +2108,76 @@
     var auto = toProgress(sh.id, sh.prev);
     showToast('Kipipálva: ' + shortTxt(sh.txt) + (auto ? ' · a szál Folyamatban lett' : ''), false, { label: 'Visszavonás', fn: function () { undoTick(sh.id, sh.prev); } });
     if (focus) { var inp = $('in-step'); if (inp) inp.focus(); }
+  }
+
+  /* ---------------- Háttér: egymásba fonódó szálak (8d terv) ----------------
+     Minden nyitott szálból egy szál a státusza színével; 12 fölött a 12 szálat a státuszok arányában osztja el
+     (minden előforduló státusznak jut legalább egy). Jobbról, a cím mellől indul, és átlósan fut lefelé balra;
+     elmosva, mintha a háttér kívül esne a fókuszon. Az elvarrt szálak nem jelennek meg. */
+  var FONAT = { key: '', svg: '' };
+  var FONAT_ST = [['Folyamatban', '--s2-dot'], ['Vár valamire', '--s3-dot'], ['Ötlet', '--s1-dot'], ['Parkol', '--s4-dot']];
+  function fonatColors(c) {
+    var alloc = FONAT_ST.map(function (s) { return c[s[0]] || 0; }), total = alloc.reduce(function (a, b) { return a + b; }, 0), MAX = 12;
+    if (total > MAX) {
+      var share = alloc.map(function (n) { return n * MAX / total; });
+      var got = share.map(function (r, i) { return alloc[i] ? Math.max(1, Math.floor(r)) : 0; });
+      var left = MAX - got.reduce(function (a, b) { return a + b; }, 0);
+      var order = share.map(function (r, i) { return [r - Math.floor(r), i]; }).sort(function (a, b) { return b[0] - a[0]; });
+      for (var q = 0; left > 0 && q < 12; q++) { var k = order[q % order.length][1]; if (alloc[k]) { got[k]++; left--; } }
+      while (left < 0) { var big = got.indexOf(Math.max.apply(null, got)); got[big]--; left++; }
+      alloc = got;
+    }
+    // a színek összefésülve, hogy a fonatban keveredjenek
+    var out = [], rest = alloc.slice();
+    while (rest.some(function (x) { return x > 0; })) rest.forEach(function (x, i) { if (x > 0) { out.push(FONAT_ST[i][1]); rest[i]--; } });
+    return out;
+  }
+  function mixHex(hex, bg, t) {
+    var a = [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); }), b = [1, 3, 5].map(function (i) { return parseInt(bg.substr(i, 2), 16); });
+    if (a.concat(b).some(isNaN)) return hex;
+    return '#' + a.map(function (v, i) { return ('0' + Math.round(b[i] + (v - b[i]) * t).toString(16)).slice(-2); }).join('');
+  }
+  function fonatSvg(vars, bg, W, H, dx, dy) {
+    var n = vars.length;
+    if (!n) return '';
+    function hs(k, s) { var x = Math.sin(k * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); }
+    // a terv számai (390 pont széles képernyő, cím: felül 60, jobb széle 300); dx, dy ehhez tolja el
+    var BASE = 400, ROT = 18 * Math.PI / 180, cs = Math.cos(ROT), sn = Math.sin(ROT);
+    var paths = vars.map(function (c, k) {
+      var A = 40 * (0.7 + 0.5 * hs(k, 1)), L = 330 * (0.85 + 0.35 * hs(k, 2)), ph = 2 * Math.PI * (k / n) + hs(k, 3), off = (k - (n - 1) / 2) * 14 * (0.6 + 0.8 * hs(k, 4));
+      var d = '';
+      for (var u = -400; u <= 1300; u += 8) {
+        var x = BASE + off + A * Math.sin(2 * Math.PI * u / L + ph) + 26 * Math.sin(2 * Math.PI * u / 1100) - BASE, y = u;
+        var px = BASE + x * cs - y * sn + dx, py = x * sn + y * cs + dy;
+        d += (d ? 'L' : 'M') + px.toFixed(1) + ' ' + py.toFixed(1);
+      }
+      return '<path d="' + d + '" fill="none" stroke="' + mixHex(c, bg, 0.5) + '" stroke-width="6" stroke-linecap="round"/>';
+    });
+    return '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" focusable="false">' + paths.join('') + '</svg>';
+  }
+  function drawFonat() {
+    var box = $('fonat-bg'), h1 = app.querySelector('h1');
+    if (!box || !h1) return;
+    var wr = app.getBoundingClientRect(), hr = h1.getBoundingClientRect(), rg = document.createRange();
+    rg.selectNodeContents(h1);
+    var textRight = rg.getBoundingClientRect().right - wr.left, h1Top = hr.top - wr.top;
+    var W = Math.round(app.clientWidth), H = Math.min(Math.round(app.scrollHeight), 1700);
+    var css = getComputedStyle(document.documentElement), cv = function (n) { return css.getPropertyValue(n).trim(); };
+    var cnt = countBy(openThreads()), bg = cv('--ground');
+    var vars = fonatColors(cnt).map(cv);
+    var dx = Math.round(textRight + 100 - 400), dy = Math.round(h1Top - 60);
+    var key = [vars.join(','), bg, W, H, dx, dy].join('|');
+    if (key !== FONAT.key) { FONAT.key = key; FONAT.svg = fonatSvg(vars, bg, W, H, dx, dy); }
+    box.style.height = H + 'px';
+    box.innerHTML = FONAT.svg;
+  }
+  // elforgatás, ablakméret- vagy színséma-váltás után újrarajzolja
+  var fonatTimer = null;
+  window.addEventListener('resize', function () { clearTimeout(fonatTimer); fonatTimer = setTimeout(function () { if (S.view.name === 'home') drawFonat(); }, 150); });
+  if (window.matchMedia) {
+    var mqDark = window.matchMedia('(prefers-color-scheme: dark)');
+    var onScheme = function () { if (S.view && S.view.name === 'home') drawFonat(); };
+    if (mqDark.addEventListener) mqDark.addEventListener('change', onScheme); else if (mqDark.addListener) mqDark.addListener(onScheme);
   }
 
   /* ---------------- Lépések szerkesztése helyben ---------------- */
