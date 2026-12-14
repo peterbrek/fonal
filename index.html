@@ -116,8 +116,6 @@
   .catrow .name { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
   .catrow .cnt { min-width: 22px; text-align: right; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .catrow > svg { width: 16px; height: 16px; color: var(--muted2); }
-  .catrow.tagrow { min-height: 48px; }
-  .catrow.tagrow .name { display: flex; }
   .bar { width: 84px; height: 8px; border-radius: 4px; overflow: hidden; display: flex; gap: 2px; background: var(--divider); }
   .bar i { display: block; }
 
@@ -1110,19 +1108,17 @@
       h += '<div class="llist" style="margin-top:0">' + att.map(function (x) { return lcard(x.t, { meta: x.why, warn: x.warn }); }).join('') + '</div>';
     }
     h += '</section>';
-    h += '<section class="sec"><h2 class="sec-h">Kategóriák</h2><div class="card">' + catList().map(function (n) { return catRow(n, true); }).join('') + '</div></section>';
+    h += '<section class="sec"><h2 class="sec-h">Kategóriák</h2><div class="card">' + catList().map(catRow).join('') + '</div></section>';
     return h;
   }
 
-  /** Kategóriasor. asTag: az Áttekintésen a kategória ugyanolyan címke, mint a kártyák láblécében. */
-  function catRow(name, asTag) {
+  function catRow(name) {
     var list = inCat(name).filter(function (t) { return t.status !== 'Kész'; });
     var c = countBy(list);
     var bar = list.length ? ['Folyamatban', 'Vár valamire', 'Ötlet', 'Parkol'].filter(function (s) { return c[s]; }).map(function (s) {
       return '<i class="s' + sn(s) + 'd" style="flex:' + c[s] + '"></i>';
     }).join('') : '';
-    var label = asTag === true ? '<span class="name">' + catTag(name) + '</span>' : catBadge(name) + '<span class="name">' + esc(catLabel(name)) + '</span>';
-    return '<button class="catrow' + (asTag === true ? ' tagrow' : '') + '" data-act="cat" data-name="' + esc(name) + '">' + label + '<span class="bar" aria-hidden="true">' + bar + '</span><span class="cnt" aria-label="' + list.length + ' nyitott szál">' + list.length + '</span>' + I.chev + '</button>';
+    return '<button class="catrow" data-act="cat" data-name="' + esc(name) + '">' + catBadge(name) + '<span class="name">' + esc(catLabel(name)) + '</span><span class="bar" aria-hidden="true">' + bar + '</span><span class="cnt" aria-label="' + list.length + ' nyitott szál">' + list.length + '</span>' + I.chev + '</button>';
   }
 
   /* Kategória */
