@@ -257,6 +257,8 @@
   .row.wb > .rc { display: grid; gap: 5px; min-width: 0; }
   .cat-h { display: flex; align-items: center; gap: 12px; }
   .kicker .cb { vertical-align: -6px; margin-right: 6px; }
+  .kicker.tagk { margin-top: 6px; text-transform: none; letter-spacing: normal; }
+  .kicker.tagk button { display: inline-flex; padding: 10px 0; margin: -10px 0; }
 
   /* Szálak (státusz szerinti lista) */
   .stchips { margin-top: 12px; }
@@ -1147,8 +1149,9 @@
     var t = byId(id);
     if (!t) return topline(backBtn()) + '<div class="center-msg"><h1>Ez a szál már nincs meg</h1><p>Lehet, hogy közben törölted a táblázatból.</p></div>';
     var h = topline(backBtn(), '<button class="icon-btn" data-act="tmenu" aria-label="Szál műveletek">' + I.more + '</button>');
-    h += '<p class="kicker"><button data-act="cat" data-name="' + esc(catKey(t)) + '">' + catBadge(catKey(t), 'xs') + esc(catLabel(catKey(t))) + '</button></p>';
-    h += '<h1 style="margin-top:4px">' + esc(t.title) + '</h1>';
+    // a kategória ugyanolyan címke, mint a kártyák láblécében; koppintva a kategóriaoldalra visz
+    h += '<p class="kicker tagk"><button data-act="cat" data-name="' + esc(catKey(t)) + '" aria-label="Kategória: ' + esc(catLabel(catKey(t))) + '">' + catTag(catKey(t)) + '</button></p>';
+    h += '<h1 style="margin-top:8px">' + esc(t.title) + '</h1>';
     var r = reviewInfo(t), isDone = t.status === 'Kész';
     h += '<div class="strow"><button class="status-btn s' + sn(t.status) + '" data-act="status" aria-label="Státusz: ' + esc(stName(t.status)) + '. Módosítás"><i></i>' + esc(stName(t.status)) + I.down + '</button>';
     if (!isDone) {
