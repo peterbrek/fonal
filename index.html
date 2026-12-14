@@ -1135,7 +1135,7 @@
     var open = all.filter(function (t) { return t.status !== 'Kész'; });
     var done = all.filter(function (t) { return t.status === 'Kész'; });
     var isReal = S.data.categories.indexOf(name) >= 0;
-    var h = topline(backBtn(), isReal ? '<button class="icon-btn" data-act="catmenu" data-name="' + esc(name) + '" aria-label="Kategória műveletek">' + I.more + '</button>' : '');
+    var h = '<div class="fonat-bg" id="fonat-bg" aria-hidden="true"></div>' + topline(backBtn(), isReal ? '<button class="icon-btn" data-act="catmenu" data-name="' + esc(name) + '" aria-label="Kategória műveletek">' + I.more + '</button>' : '');
     h += '<h1 class="cat-h">' + catBadge(name, 'l') + '<span>' + esc(catLabel(name)) + '</span></h1><p class="sub">' + open.length + ' nyitott szál · ' + done.length + ' elvarrva</p>';
     h += '<div class="seg" role="tablist" aria-label="Szűrés"><button role="tab" data-act="cattab" data-v="open" aria-selected="' + (S.catTab === 'open') + '">Nyitott · ' + open.length + '</button><button role="tab" data-act="cattab" data-v="done" aria-selected="' + (S.catTab === 'done') + '">Elvarrva · ' + done.length + '</button></div>';
     // ugyanazok a kártyák és időcsoportok, mint a Szálak oldalon; a kategóriacímke itt felesleges
@@ -1154,7 +1154,7 @@
   function viewThread(id) {
     var t = byId(id);
     if (!t) return topline(backBtn()) + '<div class="center-msg"><h1>Ez a szál már nincs meg</h1><p>Lehet, hogy közben törölted a táblázatból.</p></div>';
-    var h = topline(backBtn(), '<button class="icon-btn" data-act="tmenu" aria-label="Szál műveletek">' + I.more + '</button>');
+    var h = '<div class="fonat-bg" id="fonat-bg" aria-hidden="true"></div>' + topline(backBtn(), '<button class="icon-btn" data-act="tmenu" aria-label="Szál műveletek">' + I.more + '</button>');
     // a kategória ugyanolyan címke, mint a kártyák láblécében; koppintva a kategóriaoldalra visz
     h += '<p class="kicker tagk"><button data-act="cat" data-name="' + esc(catKey(t)) + '" aria-label="Kategória: ' + esc(catLabel(catKey(t))) + '">' + catTag(catKey(t)) + '</button></p>';
     h += '<h1 style="margin-top:8px">' + esc(t.title) + '</h1>';
@@ -2115,7 +2115,7 @@
      (minden előforduló státusznak jut legalább egy). Jobbról, a cím mellől indul, és átlósan fut lefelé balra;
      elmosva, mintha a háttér kívül esne a fókuszon. Az elvarrt szálak nem jelennek meg. */
   var FONAT = { key: '', svg: '' };
-  var FONAT_VIEWS = ['home', 'board', 'cats', 'review'];   // a fő fülek
+  var FONAT_VIEWS = ['home', 'board', 'cats', 'review', 'cat', 'thread'];   // minden oldal
   var FONAT_ST = [['Folyamatban', '--s2-dot'], ['Vár valamire', '--s3-dot'], ['Ötlet', '--s1-dot'], ['Parkol', '--s4-dot']];
   function fonatColors(c) {
     var alloc = FONAT_ST.map(function (s) { return c[s[0]] || 0; }), total = alloc.reduce(function (a, b) { return a + b; }, 0), MAX = 12;
@@ -2138,22 +2138,32 @@
     if (a.concat(b).some(isNaN)) return hex;
     return '#' + a.map(function (v, i) { return ('0' + Math.round(b[i] + (v - b[i]) * t).toString(16)).slice(-2); }).join('');
   }
-  function fonatSvg(vars, bg, W, H, dx, dy) {
+  /** boxes: a kikerülendő feliratok dobozai; ha egy szál beléjük érne, a fonat jobbra csúszik, amíg szabad nem lesz. */
+  function fonatSvg(vars, bg, W, H, dx, dy, boxes) {
     var n = vars.length;
     if (!n) return '';
     function hs(k, s) { var x = Math.sin(k * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); }
     // a terv számai (390 pont széles képernyő, cím: felül 60, jobb széle 300); dx, dy ehhez tolja el
     var BASE = 400, ROT = 18 * Math.PI / 180, cs = Math.cos(ROT), sn = Math.sin(ROT);
-    var paths = vars.map(function (c, k) {
-      var A = 40 * (0.7 + 0.5 * hs(k, 1)), L = 330 * (0.85 + 0.35 * hs(k, 2)), ph = 2 * Math.PI * (k / n) + hs(k, 3), off = (k - (n - 1) / 2) * 14 * (0.6 + 0.8 * hs(k, 4));
-      var d = '';
-      for (var u = -400; u <= 1300; u += 8) {
-        var x = BASE + off + A * Math.sin(2 * Math.PI * u / L + ph) + 26 * Math.sin(2 * Math.PI * u / 1100) - BASE, y = u;
-        var px = BASE + x * cs - y * sn + dx, py = x * sn + y * cs + dy;
-        d += (d ? 'L' : 'M') + px.toFixed(1) + ' ' + py.toFixed(1);
-      }
-      return '<path d="' + d + '" fill="none" stroke="' + mixHex(c, bg, 0.5) + '" stroke-width="6" stroke-linecap="round"/>';
-    });
+    var M = 10;   // fél vonalvastagság + elmosás
+    function build(shift) {
+      var hit = false;
+      var paths = vars.map(function (c, k) {
+        var A = 40 * (0.7 + 0.5 * hs(k, 1)), L = 330 * (0.85 + 0.35 * hs(k, 2)), ph = 2 * Math.PI * (k / n) + hs(k, 3), off = (k - (n - 1) / 2) * 14 * (0.6 + 0.8 * hs(k, 4));
+        var d = '';
+        for (var u = -400; u <= 1300; u += 6) {
+          var x = BASE + off + A * Math.sin(2 * Math.PI * u / L + ph) + 26 * Math.sin(2 * Math.PI * u / 1100) - BASE, y = u;
+          var px = BASE + x * cs - y * sn + dx + shift, py = x * sn + y * cs + dy;
+          if (!hit) for (var b = 0; b < boxes.length; b++) { var q = boxes[b]; if (px > q[0] - M && px < q[2] + M && py > q[1] - M && py < q[3] + M) { hit = true; break; } }
+          d += (d ? 'L' : 'M') + px.toFixed(1) + ' ' + py.toFixed(1);
+        }
+        return '<path d="' + d + '" fill="none" stroke="' + mixHex(c, bg, 0.5) + '" stroke-width="6" stroke-linecap="round"/>';
+      });
+      return hit ? null : paths;
+    }
+    var paths = null;
+    for (var t = 0; t <= 20 && !paths; t++) paths = build(t * 10);
+    if (!paths) return '';
     return '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" focusable="false">' + paths.join('') + '</svg>';
   }
   function drawFonat() {
@@ -2163,12 +2173,15 @@
     var wr = app.getBoundingClientRect(), hr = h1.getBoundingClientRect(), h1Top = hr.top - wr.top;
     // A terv szerint a szálak a cím szövegétől jobbra 100 ponttal indulnak; lejjebb ennyivel balrább futnak (18°).
     // A cím alatti szövegeket (pl. a Bogozás alcíme és lépéssora) is kikerüli: ott annyival tolja jobbra, amennyit kell.
-    var need = 0;
-    Array.prototype.forEach.call(app.querySelectorAll('h1, h1 + .sub, .steps, .topline .link-btn, .topline .sync'), function (el) {
+    var need = 0, boxes = [];
+    // elkerüli: cím, alcím, logó, a fejléc szöveges gombjai, a szál kategóriacímkéje és „Mitől függ” sora, a Bogozás lépéssora
+    Array.prototype.forEach.call(app.querySelectorAll('h1, h1 + .sub, .steps, .topline .link-btn, .topline .sync, .topline .logo, .kicker, .waitline'), function (el) {
       var r;
-      if (!el.matches('h1, .sub')) r = el.getBoundingClientRect();
+      if (el.matches('.steps')) r = el.getBoundingClientRect();
       else { var rg = document.createRange(); rg.selectNodeContents(el); r = rg.getBoundingClientRect(); }
-      need = Math.max(need, r.right - wr.left + 100 + Math.max(0, r.bottom - hr.top - 35) * 0.325);
+      if (!r.width) return;
+      boxes.push([r.left - wr.left, r.top - wr.top, r.right - wr.left, r.bottom - wr.top]);
+      if (!el.matches('.logo')) need = Math.max(need, r.right - wr.left + 100 + Math.max(0, r.bottom - hr.top - 35) * 0.325);
     });
     var textRight = need - 100;
     var W = Math.round(app.clientWidth), H = Math.min(Math.round(app.offsetHeight), 1700);
@@ -2176,8 +2189,8 @@
     var cnt = countBy(openThreads()), bg = cv('--ground');
     var vars = fonatColors(cnt).map(cv);
     var dx = Math.round(textRight + 100 - 400), dy = Math.round(h1Top - 60);
-    var key = [vars.join(','), bg, W, H, dx, dy].join('|');
-    if (key !== FONAT.key) { FONAT.key = key; FONAT.svg = fonatSvg(vars, bg, W, H, dx, dy); }
+    var key = [vars.join(','), bg, W, H, dx, dy, boxes.map(function (b) { return b.map(Math.round).join(','); }).join(';')].join('|');
+    if (key !== FONAT.key) { FONAT.key = key; FONAT.svg = fonatSvg(vars, bg, W, H, dx, dy, boxes); }
     box.style.height = H + 'px';
     box.innerHTML = FONAT.svg;
   }
