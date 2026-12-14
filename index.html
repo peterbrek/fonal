@@ -162,8 +162,7 @@
   .stepchk { width: 44px; height: 44px; margin: -8px 0 -8px -8px; padding: 0; border: 0; background: transparent; color: var(--ink); display: grid; place-items: center; }
   .stepchk i { width: 24px; height: 24px; border: 2px solid var(--muted2); border-radius: 12px; display: block; opacity: 0.75; }
   .stepchk:active i { background: var(--accent-soft); border-color: var(--accent); opacity: 1; }
-  .steplist .st { padding-top: 2px; font-size: 16px; line-height: 22px; color: var(--ink2); white-space: pre-wrap; overflow-wrap: anywhere; }
-  .steplist li.first .st { padding-top: 0; font-size: 19px; line-height: 25px; font-weight: 650; color: var(--ink); }
+  .steplist .st { padding-top: 2px; font-size: 17px; line-height: 22px; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
   .stepadd { margin-top: 4px; display: flex; gap: 8px; }
   .stepadd input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--field-line); border-radius: 12px; background: var(--field); color: var(--ink); font-size: 16px; -webkit-appearance: none; appearance: none; }
   .stepadd input::placeholder { color: var(--muted2); }
@@ -173,7 +172,6 @@
   .more { margin-left: 6px; padding: 0 6px; border-radius: 8px; background: var(--divider); color: var(--muted); font-size: 12px; font-weight: 700; font-style: normal; white-space: nowrap; }
   .rsteps { margin: 0; padding: 0 0 0 18px; display: grid; gap: 4px; }
   .rsteps li { font-size: 15px; line-height: 21px; color: var(--ink2); overflow-wrap: anywhere; }
-  .rsteps li:first-child { font-size: 17px; line-height: 23px; font-weight: 650; color: var(--ink); }
   .donecard { margin-top: 16px; padding: 16px; border-radius: 18px; background: var(--s5-bg); color: var(--s5-fg); display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; font-weight: 600; }
   .donecard button { height: 40px; padding: 0 14px; border: 1.5px solid currentColor; border-radius: 12px; background: transparent; color: inherit; font-weight: 700; }
   /* Chipek */
@@ -1120,7 +1118,7 @@
         (steps.length ? '<button class="nc-editlink" data-act="editnext">' + I.pencil + 'Szerkesztés</button>' : '') + '</div>';
       if (steps.length) {
         h += '<ol class="steplist">' + steps.map(function (st, i) {
-          return '<li' + (i === 0 ? ' class="first"' : '') + '><button class="stepchk" data-act="step-done" data-i="' + i + '" aria-label="Kipipálom: ' + esc(st) + '"><i></i></button><span class="st">' + esc(st) + '</span></li>';
+          return '<li><button class="stepchk" data-act="step-done" data-i="' + i + '" aria-label="Kipipálom: ' + esc(st) + '"><i></i></button><span class="st">' + esc(st) + '</span></li>';
         }).join('') + '</ol>';
       } else {
         h += '<p class="none">Még nincs megadva. Mi az a konkrét, kicsi lépés, amivel tovább tudsz menni?</p>';
