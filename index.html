@@ -105,6 +105,11 @@
   .stat b { display: flex; align-items: center; gap: 6px; font-size: 22px; line-height: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
   .stat b i { width: 8px; height: 8px; border-radius: 4px; }
   .stat span { font-size: 12px; line-height: 15px; color: var(--muted); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .donetoday { grid-column: 1 / -1; min-height: 44px; margin: 8px 4px 0; padding: 10px 2px 2px; border: 0; border-top: 1px solid var(--divider); background: transparent; color: var(--s5-fg); display: flex; align-items: center; gap: 10px; text-align: left; font-size: 15px; line-height: 20px; }
+  .donetoday .ok { flex: none; width: 26px; height: 26px; border-radius: 13px; background: var(--s5-bg); display: grid; place-items: center; }
+  .donetoday .ok svg { width: 15px; height: 15px; }
+  .donetoday .t { flex: 1; min-width: 0; }
+  .donetoday > svg { flex: none; width: 16px; height: 16px; color: var(--muted2); }
   .banner { margin-top: 12px; width: 100%; padding: 12px 14px; border: 0; border-radius: 14px; background: var(--accent-fill); color: var(--on-accent); display: flex; align-items: center; gap: 12px; text-align: left; }
   .banner svg { width: 22px; height: 22px; }
   .banner .t { flex: 1; display: grid; }
@@ -455,7 +460,7 @@
   .seg { border-radius: 14px; }
   .seg button { border-radius: 11px; }
   .seg button[aria-selected="true"] { background: var(--glass-strong); box-shadow: 0 2px 8px rgba(35, 45, 60, 0.10), inset 0 1px 0 var(--glass-hi); }
-  .row, .catrow, .erow, .steplist.ed li { border-top-color: var(--glass-div); }
+  .row, .catrow, .erow, .steplist.ed li, .donetoday { border-top-color: var(--glass-div); }
   .bar { background: var(--glass-div); }
   .steplist.ed li { background: transparent; }
   .steplist.ed li.drag { background: var(--glass-strong); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
@@ -479,7 +484,10 @@
   .toast { bottom: calc(max(env(safe-area-inset-bottom), 20px) + 70px); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 20px; background: var(--toast-glass); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); }
   .toast.is-error { background: rgba(143, 29, 18, 0.9); }
   /* felugró lapok: dús, csak kicsit áttetsző üveg */
-  .panel { border-radius: 28px 28px 0 0; background: var(--glass-strong); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); box-shadow: inset 0 1px 0 var(--glass-hi), 0 -6px 30px rgba(0, 0, 0, 0.12); }
+  /* A sötétítés a lap köré vetett árnyék (box-shadow), nem színes háttér: az iOS 26 Safari a képernyő tetejét érintő
+     rögzített elem háttérszínével festi az állapotsort, és bezárás után is úgy hagyja (fekete csík). A lap tömör. */
+  .overlay { background: transparent; }
+  .panel { border-radius: 28px 28px 0 0; background: var(--surface); box-shadow: 0 0 0 200vmax var(--overlay), inset 0 1px 0 var(--glass-hi), 0 -6px 30px rgba(0, 0, 0, 0.12); }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -896,6 +904,10 @@
     out.sort(function (a, b) { return stRank(a.t.status) - stRank(b.t.status) || a.k - b.k || (a.o < b.o ? -1 : a.o > b.o ? 1 : 0); });
     return out;
   }
+  /** Hány szálat varrtál el ma (ugyanaz, mint a Szálak Elvarrva fülén a Ma csoport). */
+  function doneToday() {
+    return S.data.threads.filter(function (t) { return t.status === 'Kész' && timeGroup(t).k === 'c0'; }).length;
+  }
   function reviewDue() {
     if (!S.data || !S.data.threads.length) return null;
     var last = S.data.lastReview || 0;
@@ -1181,7 +1193,11 @@
     var c = countBy(openThreads());
     h += '<div class="card stats">' + ['Folyamatban', 'Vár valamire', 'Ötlet', 'Parkol'].map(function (st) {
       return '<button class="stat" data-act="boardto" data-st="' + esc(st) + '" aria-label="' + esc(stName(st)) + ': ' + c[st] + '"><b><i class="s' + sn(st) + 'd"></i>' + c[st] + '</b><span>' + esc(stName(st)) + '</span></button>';
-    }).join('') + '</div>';
+    }).join('');
+    // ha ma legalább egy szálat elvarrtál, az is látsszon (a Szálak Elvarrva fülére visz, ahol a Mai csoport van elöl)
+    var nd = doneToday();
+    if (nd) h += '<button class="donetoday" data-act="boardto" data-st="Kész"><span class="ok">' + I.check + '</span><span class="t">Ma már <b>' + nd + ' szálat</b> elvarrtál</span>' + I.chev + '</button>';
+    h += '</div>';
     var due = reviewDue();
     if (due) {
       h += '<button class="banner" data-act="tab" data-tab="review">' + I.review + '<span class="t"><b>Ideje kibogozni a szálakat</b><span>' + esc(due) + ' · kb. 10 perc</span></span>' + I.chev + '</button>';
