@@ -418,6 +418,68 @@
   .center-msg { margin-top: 48px; display: grid; gap: 10px; }
   .center-msg p { margin: 0; font-size: 16px; line-height: 23px; color: var(--muted); }
   .center-msg .btn-primary { justify-self: start; margin-top: 8px; }
+
+  /* Üveg (Liquid Glass): áttetsző, homályosító felületek a fonatos háttér fölött. A háttér maradt: felül látszik, lefelé elhalványul. */
+  :root {
+    --glass: rgba(255, 255, 255, 0.58); --glass-bar: rgba(255, 255, 255, 0.72); --glass-strong: rgba(255, 255, 255, 0.88);
+    --glass-line: rgba(255, 255, 255, 0.85); --glass-hi: rgba(255, 255, 255, 0.95); --glass-div: rgba(29, 28, 26, 0.07); --glass-tint: rgba(29, 28, 26, 0.05);
+    --glass-shadow: 0 10px 30px rgba(35, 45, 60, 0.10), 0 1px 2px rgba(35, 45, 60, 0.05);
+    --accent-glass: rgba(31, 78, 95, 0.86); --toast-glass: rgba(42, 40, 38, 0.84);
+    --overlay: rgba(29, 28, 26, 0.32);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --glass: rgba(48, 45, 43, 0.55); --glass-bar: rgba(40, 38, 36, 0.74); --glass-strong: rgba(36, 34, 32, 0.9);
+      --glass-line: rgba(255, 255, 255, 0.12); --glass-hi: rgba(255, 255, 255, 0.10); --glass-div: rgba(255, 255, 255, 0.08); --glass-tint: rgba(255, 255, 255, 0.07);
+      --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --accent-glass: rgba(42, 106, 128, 0.88); --toast-glass: rgba(58, 55, 51, 0.86);
+      --overlay: rgba(0, 0, 0, 0.5);
+    }
+  }
+  /* ha a telefonon csökkentett átlátszóság van beállítva, tömör felületek */
+  @media (prefers-reduced-transparency: reduce) {
+    :root { --glass: var(--surface); --glass-bar: var(--surface); --glass-strong: var(--surface); --accent-glass: var(--accent-fill); }
+  }
+  .card, .lcard, .tcard, .nextcard, .rcard, .rchip, .chip, .seg, .topline .icon-btn, .ractions .o, .ractions .g {
+    background: var(--glass); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-hi);
+  }
+  .card { border-radius: 22px; }
+  .lcard, .tcard { border-radius: 20px; }
+  .nextcard { border-radius: 24px; }
+  .rcard { border-radius: 26px; }
+  .chip { box-shadow: 0 2px 8px rgba(35, 45, 60, 0.06), inset 0 1px 0 var(--glass-hi); }
+  .chip.on { border-color: var(--accent-fill); background: var(--accent-fill); }
+  .chip.dashed { border: 1.5px dashed var(--field-line); }
+  .chip.dashed.on { border: 1.5px solid var(--accent-fill); }
+  .seg { border-radius: 14px; }
+  .seg button { border-radius: 11px; }
+  .seg button[aria-selected="true"] { background: var(--glass-strong); box-shadow: 0 2px 8px rgba(35, 45, 60, 0.10), inset 0 1px 0 var(--glass-hi); }
+  .row, .catrow, .erow, .steplist.ed li { border-top-color: var(--glass-div); }
+  .bar { background: var(--glass-div); }
+  .steplist.ed li { background: transparent; }
+  .steplist.ed li.drag { background: var(--glass-strong); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+  .steplist .stx:focus { background: var(--glass-tint); }
+  .stepadd input { border-radius: 22px; padding: 0 16px; }
+  .stepadd button { border-radius: 22px; }
+  .banner { border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 22px; background: var(--accent-glass); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); box-shadow: 0 10px 28px rgba(31, 78, 95, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+  .topline .icon-btn { margin-right: 0; border-radius: 22px; box-shadow: 0 4px 14px rgba(35, 45, 60, 0.08), inset 0 1px 0 var(--glass-hi); }
+  .ractions button { border-radius: 20px; }
+  .btn-primary, .btn-secondary, .btn-danger { border-radius: 25px; }
+  .opt { border-radius: 16px; }
+  .inp { border-radius: 14px; }
+  .donecard { border-radius: 22px; }
+  .upnext, .add-line { border-radius: 20px; }
+  .menu button { border-radius: 18px; }
+  /* lebegő üvegkapszula a képernyő alján */
+  .tabs { left: 14px; right: 14px; bottom: calc(max(env(safe-area-inset-bottom), 20px) - 8px); max-width: 532px; margin: 0 auto; padding: 6px; border: 1px solid var(--glass-line); border-radius: 36px;
+    background: var(--glass-bar); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-hi); align-items: center; }
+  .tab { flex: 1 1 0; width: auto; max-width: 76px; min-width: 0; border-radius: 26px; }
+  .fab { margin: 0 4px; flex-shrink: 0; }
+  .toast { bottom: calc(max(env(safe-area-inset-bottom), 20px) + 70px); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 20px; background: var(--toast-glass); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); }
+  .toast.is-error { background: rgba(143, 29, 18, 0.9); }
+  /* felugró lapok: dús, csak kicsit áttetsző üveg */
+  .panel { border-radius: 28px 28px 0 0; background: var(--glass-strong); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); box-shadow: inset 0 1px 0 var(--glass-hi), 0 -6px 30px rgba(0, 0, 0, 0.12); }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
