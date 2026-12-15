@@ -835,11 +835,13 @@
   /** Státuszok sorrendje a listákban, fentről lefelé: Folyamatban, Függőben, Ötlet, Félretéve, Elvarrva. */
   var ST_RANK = { 'Folyamatban': 0, 'Vár valamire': 1, 'Ötlet': 2, 'Parkol': 3, 'Kész': 4 };
   function stRank(st) { return ST_RANK.hasOwnProperty(st) ? ST_RANK[st] : 5; }
-  /** Szálak fül: időcsoportonként, azon belül státusz, majd ránézés szerint. */
+  /** Szálak fül: időcsoportonként, azon belül a ránézés napja szerint; ugyanazon a napon státusz szerint. */
   function byGroupStatus(a, b) {
     var ga = timeGroup(a).k, gb = timeGroup(b).k;
     if (ga !== gb) return ga < gb ? -1 : 1;
-    return stRank(a.status) - stRank(b.status) || byReview(a, b);
+    var ra = a.review || '', rb = b.review || '';
+    if (ra !== rb) return ra < rb ? -1 : 1;
+    return stRank(a.status) - stRank(b.status) || a.title.localeCompare(b.title, 'hu');
   }
   /** A Szálak lista időcsoportja: nyitott szálnál a ránézés, elvarrtnál a lezárás ideje szerint. */
   function timeGroup(t) {
