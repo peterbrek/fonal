@@ -27,11 +27,11 @@
     --accent: #1F4E5F; --accent-fill: #1F4E5F; --on-accent: #FFFFFF; --accent-soft: #EEF4F5; --accent-sub: #D3E3E8;
     --warn: #84460C; --warn-soft: #FBF1E4; --error: #B42318; --error-soft: #FDF1EF;
     --overlay: rgba(29, 28, 26, 0.5); --shadow: 0 1px 2px rgba(29, 28, 26, 0.06);
-    --s1-bg: #ECEAE5; --s1-fg: #55524C; --s1-dot: #9A958C;
-    --s2-bg: #DCE7F6; --s2-fg: #1F4E8C; --s2-dot: #2F6FC4;
-    --s3-bg: #FAE6CE; --s3-fg: #84460C; --s3-dot: #D9822B;
+    --s1-bg: #D3F1F5; --s1-fg: #0B5863; --s1-dot: #16B3C8;
+    --s2-bg: #E1E6FC; --s2-fg: #2A3CA0; --s2-dot: #4363EE;
+    --s3-bg: #FCE8D2; --s3-fg: #874406; --s3-dot: #F28C28;
     --s4-bg: #E8E3F2; --s4-fg: #56467F; --s4-dot: #8A78B8;
-    --s5-bg: #DCEEE1; --s5-fg: #2B663B; --s5-dot: #3F9A5A;
+    --s5-bg: #DAF1E1; --s5-fg: #1C6535; --s5-dot: #2EA557;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -41,11 +41,11 @@
       --accent: #86C5D6; --accent-fill: #2A6A80; --on-accent: #FFFFFF; --accent-soft: #1C2A2F; --accent-sub: #CFE3E9;
       --warn: #F2C08A; --warn-soft: #3A2A1C; --error: #F28B80; --error-soft: #3A1E1B;
       --overlay: rgba(0, 0, 0, 0.6); --shadow: none;
-      --s1-bg: #35332F; --s1-fg: #D3CEC5; --s1-dot: #A39E94;
-      --s2-bg: #1F2F46; --s2-fg: #AFCBF1; --s2-dot: #5B95E0;
-      --s3-bg: #3D2A17; --s3-fg: #F2C08A; --s3-dot: #E39A4C;
+      --s1-bg: #12363C; --s1-fg: #A6E9F1; --s1-dot: #3CCFE0;
+      --s2-bg: #222A52; --s2-fg: #C6CDFF; --s2-dot: #7A8CFF;
+      --s3-bg: #3D2A15; --s3-fg: #F6C894; --s3-dot: #F5A04F;
       --s4-bg: #2F2941; --s4-fg: #CDC1EC; --s4-dot: #A492D6;
-      --s5-bg: #1D3325; --s5-fg: #9AD6AC; --s5-dot: #57B575;
+      --s5-bg: #183623; --s5-fg: #A2E0B6; --s5-dot: #4CC274;
     }
   }
   * { box-sizing: border-box; }
@@ -572,19 +572,22 @@
 
   /* ---------------- Állandók és ikonok ---------------- */
 
-  var STATUSES = ['Ötlet', 'Folyamatban', 'Vár valamire', 'Parkol', 'Kész'];
-  var OPEN = ['Folyamatban', 'Vár valamire', 'Ötlet', 'Parkol'];
-  var BOARD = ['Folyamatban', 'Vár valamire', 'Ötlet', 'Parkol', 'Kész'];
+  /* Jira-logika: Várólista (Backlog) – Folyamatban (In progress) – Függőben (Waiting) – Kész (Done).
+     A táblázatban a régi értékek maradnak: Ötlet = Várólista, Vár valamire = Függőben. A Parkol (Félretéve) megszűnt:
+     az ilyen szálak Várólistára kerülnek (lásd normStatuses). */
+  var STATUSES = ['Ötlet', 'Folyamatban', 'Vár valamire', 'Kész'];
+  var OPEN = ['Folyamatban', 'Vár valamire', 'Ötlet'];
+  var BOARD = ['Folyamatban', 'Vár valamire', 'Ötlet', 'Kész'];
   var ALL_ST = 'Összes';
   /* A táblázatban a régi értékek maradnak (Vár valamire, Parkol, Kész); az app az l nevet mutatja. */
   var ST = {
-    'Ötlet': { n: 1, l: 'Ötlet', d: 'még nem kezdtem el' },
+    'Ötlet': { n: 1, l: 'Várólista', d: 'még nem kezdtem el, később veszem elő' },
     'Folyamatban': { n: 2, l: 'Folyamatban', d: 'dolgozom rajta' },
     'Vár valamire': { n: 3, l: 'Függőben', d: 'valakin vagy valamin múlik' },
-    'Parkol': { n: 4, l: 'Félretéve', d: 'tudatosan félreteszem' },
-    'Kész': { n: 5, l: 'Elvarrva', d: 'lezárom' }
+    'Parkol': { n: 1, l: 'Várólista', d: 'még nem kezdtem el, később veszem elő' },
+    'Kész': { n: 5, l: 'Kész', d: 'lezárom' }
   };
-  var STALE = { 'Folyamatban': 14, 'Vár valamire': 14, 'Ötlet': 30, 'Parkol': 30 };
+  var STALE = { 'Folyamatban': 14, 'Vár valamire': 14, 'Ötlet': 30 };
   var NOCAT = '~nincs~';   // a kategória nélküli szálak belső neve
   var MONTHS = ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'];
   var DAYS = ['vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat'];
@@ -769,16 +772,24 @@
   function loadSavedData() {
     try {
       var v = JSON.parse(localStorage.getItem(DATA_KEY) || 'null');
-      if (v && v.owner === owner() && v.data && Array.isArray(v.data.threads)) return v.data;
+      if (v && v.owner === owner() && v.data && Array.isArray(v.data.threads)) { normStatuses(v.data); return v.data; }
     } catch (e) {}
     return null;
   }
   function saveData() {
     try { localStorage.setItem(DATA_KEY, JSON.stringify({ owner: owner(), at: Date.now(), data: S.data })); } catch (e) {}
   }
+  /** A megszűnt Félretéve (Parkol) státuszú szálak Várólistára (Ötlet) kerülnek. Visszaadja az átállított szálak azonosítóit. */
+  function normStatuses(d) {
+    var ids = [];
+    (d && Array.isArray(d.threads) ? d.threads : []).forEach(function (t) { if (t.status === 'Parkol') { t.status = 'Ötlet'; ids.push(t.id); } });
+    return ids;
+  }
   function setData(d) {
     if (!d || !Array.isArray(d.threads) || !Array.isArray(d.categories)) throw new Error('Hibás válasz a táblázattól.');
     d.log = Array.isArray(d.log) ? d.log : [];
+    var moved = normStatuses(d);
+    if (moved.length) S.toMigrate = moved;
     S.data = d;
     S.confirmed = JSON.stringify(d);
     saveData();
@@ -808,7 +819,7 @@
   function inCat(name) { return S.data.threads.filter(function (t) { return catKey(t) === name; }); }
   function openThreads() { return S.data.threads.filter(function (t) { return t.status !== 'Kész'; }); }
   function countBy(list) {
-    var c = { 'Ötlet': 0, 'Folyamatban': 0, 'Vár valamire': 0, 'Parkol': 0, 'Kész': 0 };
+    var c = { 'Ötlet': 0, 'Folyamatban': 0, 'Vár valamire': 0, 'Kész': 0 };
     list.forEach(function (t) { c[t.status] = (c[t.status] || 0) + 1; });
     return c;
   }
@@ -848,7 +859,7 @@
     return a.title.localeCompare(b.title, 'hu');
   }
   /** Státuszok sorrendje a listákban, fentről lefelé: Folyamatban, Függőben, Ötlet, Félretéve, Elvarrva. */
-  var ST_RANK = { 'Folyamatban': 0, 'Vár valamire': 1, 'Ötlet': 2, 'Parkol': 3, 'Kész': 4 };
+  var ST_RANK = { 'Folyamatban': 0, 'Vár valamire': 1, 'Ötlet': 2, 'Kész': 3 };
   function stRank(st) { return ST_RANK.hasOwnProperty(st) ? ST_RANK[st] : 5; }
   /** Szálak fül: időcsoportonként, azon belül a ránézés napja szerint; ugyanazon a napon státusz szerint. */
   function byGroupStatus(a, b) {
@@ -1116,12 +1127,23 @@
       S.fresh = true;
       S.loadError = '';
       render();
+      migrateParked();
     }).catch(function (err) {
       var first = S.loadError !== (err.message || 'Hiba');
       S.loadError = err.message || 'Hiba';
       if (!S.data) render(); else updateSync();
       if (first && /Code\.gs/.test(S.loadError)) showToast('Az app újabb, mint a szkript: cseréld le a Code.gs-t, és csinálj Új verziót a telepítésnél.', true);
     });
+  }
+
+  /** A táblázatban még Parkol státuszú szálakat egyszer átírja Ötletre (az appban: Várólista). */
+  var migrated = {};
+  function migrateParked() {
+    var ids = (S.toMigrate || []).filter(function (id) { return !migrated[id] && byId(id); });
+    S.toMigrate = [];
+    if (!ids.length) return;
+    ids.forEach(function (id) { migrated[id] = true; mutate('updateThread', [id, { status: 'Ötlet' }], null, true); });
+    showToast(ids.length === 1 ? '1 félretett szál a Várólistára került.' : ids.length + ' félretett szál a Várólistára került.');
   }
 
   /* ---------------- Megjelenítés ---------------- */
@@ -1240,13 +1262,13 @@
     if (!d.threads.length) {
       return h + '<div class="card empty" style="margin-top:20px"><p class="big">Még egy szál sincs</p><p class="small">Írd ki egyesével, ami a fejedben jár: minden projekt, ügy, félbehagyott dolog egy-egy szál. Mindegyikhez egy kategória, egy státusz és a következő lépés tartozik.</p><button class="btn-primary" data-act="new">' + I.plus + 'Első szál felvétele</button></div>';
     }
-    var c = countBy(openThreads());
-    h += '<div class="card stats">' + ['Folyamatban', 'Vár valamire', 'Ötlet', 'Parkol'].map(function (st) {
+    var c = countBy(d.threads);   // a nyitottak státuszonként, és az összes kész
+    h += '<div class="card stats">' + ['Folyamatban', 'Vár valamire', 'Ötlet', 'Kész'].map(function (st) {
       return '<button class="stat" data-act="boardto" data-st="' + esc(st) + '" aria-label="' + esc(stName(st)) + ': ' + c[st] + '"><b><i class="s' + sn(st) + 'd"></i>' + c[st] + '</b><span>' + esc(stName(st)) + '</span></button>';
     }).join('');
-    // ha ma legalább egy szálat elvarrtál, az is látsszon (a Szálak Elvarrva fülére visz, ahol a Mai csoport van elöl)
+    // ha ma legalább egy szálat lezártál, az is látsszon (a Szálak Kész fülére visz, ahol a Mai csoport van elöl)
     var nd = doneToday();
-    if (nd) h += '<button class="donetoday" data-act="boardto" data-st="Kész"><span class="ok">' + I.check + '</span><span class="t">Ma már <b>' + nd + ' szálat</b> elvarrtál</span>' + I.chev + '</button>';
+    if (nd) h += '<button class="donetoday" data-act="boardto" data-st="Kész"><span class="ok">' + I.check + '</span><span class="t">Ma már <b>' + nd + ' szálat</b> lezártál</span>' + I.chev + '</button>';
     h += '</div>';
     var due = reviewDue();
     if (due) {
@@ -1266,7 +1288,7 @@
   function catRow(name) {
     var list = inCat(name).filter(function (t) { return t.status !== 'Kész'; });
     var c = countBy(list);
-    var bar = list.length ? ['Folyamatban', 'Vár valamire', 'Ötlet', 'Parkol'].filter(function (s) { return c[s]; }).map(function (s) {
+    var bar = list.length ? ['Folyamatban', 'Vár valamire', 'Ötlet'].filter(function (s) { return c[s]; }).map(function (s) {
       return '<i class="s' + sn(s) + 'd" style="flex:' + c[s] + '"></i>';
     }).join('') : '';
     return '<button class="catrow" data-act="cat" data-name="' + esc(name) + '">' + catBadge(name) + '<span class="name">' + esc(catLabel(name)) + '</span><span class="bar" aria-hidden="true">' + bar + '</span><span class="cnt" aria-label="' + list.length + ' nyitott szál">' + list.length + '</span>' + I.chev + '</button>';
@@ -1279,12 +1301,12 @@
     var done = all.filter(function (t) { return t.status === 'Kész'; });
     var isReal = S.data.categories.indexOf(name) >= 0;
     var h = topline(backBtn(), isReal ? '<button class="icon-btn" data-act="catmenu" data-name="' + esc(name) + '" aria-label="Kategória műveletek">' + I.more + '</button>' : '');
-    h += '<h1 class="cat-h">' + catBadge(name, 'l') + '<span>' + esc(catLabel(name)) + '</span></h1><p class="sub">' + open.length + ' nyitott szál · ' + done.length + ' elvarrva</p>';
-    h += '<div class="seg" role="tablist" aria-label="Szűrés"><button role="tab" data-act="cattab" data-v="open" aria-selected="' + (S.catTab === 'open') + '">Nyitott · ' + open.length + '</button><button role="tab" data-act="cattab" data-v="done" aria-selected="' + (S.catTab === 'done') + '">Elvarrva · ' + done.length + '</button></div>';
+    h += '<h1 class="cat-h">' + catBadge(name, 'l') + '<span>' + esc(catLabel(name)) + '</span></h1><p class="sub">' + open.length + ' nyitott szál · ' + done.length + ' kész</p>';
+    h += '<div class="seg" role="tablist" aria-label="Szűrés"><button role="tab" data-act="cattab" data-v="open" aria-selected="' + (S.catTab === 'open') + '">Nyitott · ' + open.length + '</button><button role="tab" data-act="cattab" data-v="done" aria-selected="' + (S.catTab === 'done') + '">Kész · ' + done.length + '</button></div>';
     // ugyanazok a kártyák és időcsoportok, mint a Szálak oldalon; a kategóriacímke itt felesleges
     if (S.catTab === 'done') {
       done.sort(function (a, b) { return (b.closed || 0) - (a.closed || 0); });
-      h += done.length ? groupedCards(done, { noCat: true }) : '<section class="sec"><div class="card"><p class="quiet">Még nincs elvarrt szál ebben a kategóriában.</p></div></section>';
+      h += done.length ? groupedCards(done, { noCat: true }) : '<section class="sec"><div class="card"><p class="quiet">Még nincs lezárt szál ebben a kategóriában.</p></div></section>';
       return h;
     }
     if (!open.length) h += '<section class="sec"><div class="card"><p class="quiet">Nincs nyitott szál ebben a kategóriában.</p></div></section>';
@@ -1311,7 +1333,7 @@
     var steps = stepsOf(t), nDone = steps.filter(isDoneStep).length;
     var count = steps.length ? '<span class="nc-count">' + nDone + ' / ' + steps.length + ' kész</span>' : '';
     if (isDone) {
-      h += '<div class="donecard"><span>Elvarrva' + (t.closed ? ': ' + esc(fmtDay(dstr(new Date(t.closed)))) : '') + '</span><button data-act="reopen">Újra előveszem</button></div>';
+      h += '<div class="donecard"><span>Lezárva' + (t.closed ? ': ' + esc(fmtDay(dstr(new Date(t.closed)))) : '') + '</span><button data-act="reopen">Újra előveszem</button></div>';
       // elvarrt szálon a lépések megmaradnak, de csak olvashatók
       if (steps.length) {
         h += '<section class="nextcard" aria-labelledby="nc-h"><div class="nc-head"><h2 id="nc-h">Lépések</h2>' + count + '</div><ol class="steplist ro">' + steps.map(function (st) {
@@ -1330,7 +1352,7 @@
             '<button class="sdel" data-act="step-del" data-i="' + i + '" aria-label="Törlés: ' + esc(tx) + '">' + I.x + '</button>' +
             '<button type="button" class="sgrip" data-grip="' + i + '" aria-label="Áthelyezés: ' + esc(tx) + ' (húzd, vagy a nyilakkal)">' + I.grip + '</button></li>';
         }).join('') + '</ol>';
-        if (nDone === steps.length && t.status !== 'Parkol') h += '<p class="alldone">Minden lépés kész. Mi a következő?</p>';
+        if (nDone === steps.length) h += '<p class="alldone">Minden lépés kész. Mi a következő?</p>';
       } else {
         h += '<p class="none">Még nincs lépés. Mi az első?</p>';
       }
@@ -1340,7 +1362,7 @@
     }
     var tm = [];
     if (t.created) tm.push('Felvéve ' + fmtDay(dstr(new Date(t.created))));
-    if (t.status === 'Kész') { if (t.closed) tm.push('elvarrva ' + fmtDay(dstr(new Date(t.closed)))); }
+    if (t.status === 'Kész') { if (t.closed) tm.push('lezárva ' + fmtDay(dstr(new Date(t.closed)))); }
     else if (t.touched) tm.push('módosítva ' + ago(t.touched));
     if (tm.length) h += '<p class="tmeta">' + esc(tm.join(' · ')) + '</p>';
     return h;
@@ -1384,7 +1406,7 @@
       if (open.length) h += '<section class="ldone"><h2 class="sec-h fg' + sn('Kész') + '"><i class="dot s' + sn('Kész') + 'd"></i>' + esc(stName('Kész')) + ' · ' + doneAll + '</h2><div class="llist" style="margin-top:0">' + done.map(function (t) { return lcard(t); }).join('') + '</div></section>';
       else h += groupedCards(done);
     }
-    if (more) h += '<p class="sub" style="margin-top:12px">…és még ' + more + ' régebbi elvarrt szál.</p>';
+    if (more) h += '<p class="sub" style="margin-top:12px">…és még ' + more + ' régebbi lezárt szál.</p>';
     return h;
   }
 
@@ -1398,7 +1420,7 @@
     else if (t.status === 'Folyamatban') h += '<span class="bn none">Lóg a szál: nincs következő lépés</span>';
     if (o.meta !== undefined) return h + tfoot(t, o.meta, o.warn, o.noCat) + '</span></button>';
     var r = reviewInfo(t), s = staleDays(t), meta, warn = false;
-    if (t.status === 'Kész') meta = '<span class="rv">' + I.check + '<span class="vh">Elvarrva: </span>' + esc(t.closed ? fmtDay(dstr(new Date(t.closed))) : ago(t.touched)) + '</span>';
+    if (t.status === 'Kész') meta = '<span class="rv">' + I.check + '<span class="vh">Lezárva: </span>' + esc(t.closed ? fmtDay(dstr(new Date(t.closed))) : ago(t.touched)) + '</span>';
     else if (!r) { meta = revHtml('nincs dátum'); warn = true; }
     else {
       meta = revHtml(r.due || r.txt === 'holnap' ? r.txt : fmtDay(t.review, true));
@@ -1452,7 +1474,7 @@
         .map(function (t) { return t.id; });
     }
     R.q2 = sorted(['Folyamatban', 'Ötlet']);
-    R.q3 = sorted(['Vár valamire', 'Parkol']);
+    R.q3 = sorted(['Vár valamire']);
     R.i2 = 0; R.i3 = 0;
   }
   function reviewCurrent() {
@@ -1494,7 +1516,7 @@
       var fill = R.step > n ? 100 : R.step < n ? 0 : (n === 1 ? 50 : Math.round(100 * ((n === 2 ? R.i2 : R.i3) / Math.max(1, (n === 2 ? R.q2.length : R.q3.length)))));
       return '<li class="' + (R.step === n ? 'on' : '') + '"' + (R.step === n ? ' aria-current="step"' : '') + '><span class="track"><i style="width:' + fill + '%"></i></span>' + n + '. ' + label + (R.step > n ? ' ✓' : '') + '</li>';
     }
-    h += '<ol class="steps" aria-label="Lépések">' + stepLi(1, 'Fejkiürítés') + stepLi(2, 'Futó szálak') + stepLi(3, 'Függők, félretettek') + '</ol>';
+    h += '<ol class="steps" aria-label="Lépések">' + stepLi(1, 'Fejkiürítés') + stepLi(2, 'Futó szálak') + stepLi(3, 'Függő szálak') + '</ol>';
 
     if (R.step === 1) {
       var cats = S.data.categories;
@@ -1521,22 +1543,21 @@
     if (t.status === 'Vár valamire') h += '<div class="rnext"><span>Mitől függ</span><b' + (t.waitingFor ? '' : ' class="none"') + '>' + esc(t.waitingFor || 'Nincs megadva') + '</b></div>';
     var rs = openSteps(t);
     if (t.status !== 'Vár valamire' || rs.length) {
-      h += '<div class="rnext"><span>' + (t.status === 'Parkol' ? 'Ha előveszed, ezekkel kezdd' : (rs.length > 1 ? 'Következő lépések' : 'Következő lépés')) + '</span>' +
+      h += '<div class="rnext"><span>' + (rs.length > 1 ? 'Következő lépések' : 'Következő lépés') + '</span>' +
         (rs.length ? '<ol class="rsteps">' + rs.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '<b class="none">Nincs megadva</b>') + '</div>';
     }
     h += '</article>';
     var Q, A;
-    var park = '<button class="g" data-act="rv-park"><i class="s4d"></i>Félreteszem</button>';
-    var done = '<button class="g" data-act="rv-done"><i class="s5d"></i>Elvarrom</button>';
+    var park = '<button class="g" data-act="rv-park"><i class="s1d"></i>Várólistára</button>';
+    var done = '<button class="g" data-act="rv-done"><i class="s5d"></i>Lezárom</button>';
     if (t.status === 'Folyamatban') {
       if (rs.length) { Q = rs.length > 1 ? 'Még mindig ezek a következő lépések?' : 'Még mindig ez a következő lépés?'; A = '<button class="p" data-act="rv-ok">' + I.check + 'Igen, rendben</button><button class="o" data-act="rv-next">' + I.pencil + 'Módosítom</button>' + park + done; }
       else { Q = 'Mi a következő lépés?'; A = '<button class="p" data-act="rv-next">' + I.pencil + 'Megadom</button><button class="o" data-act="rv-ok">Később</button>' + park + done; }
     } else if (t.status === 'Ötlet') {
-      Q = 'Mi legyen vele?'; A = '<button class="p" data-act="rv-ok">Marad ötlet</button><button class="o" data-act="rv-start">Belevágok</button>' + park + '<button class="g" data-act="rv-done"><i class="s5d"></i>Elengedem</button>';
+      Q = 'Mi legyen vele?'; A = '<button class="p" data-act="rv-ok">Marad a várólistán</button><button class="o" data-act="rv-start">Belevágok</button><button class="g" data-act="rv-done" style="grid-column:1 / -1"><i class="s5d"></i>Lezárom</button>';
     } else if (t.status === 'Vár valamire') {
       Q = 'Megjött, amire vártál?'; A = '<button class="p" data-act="rv-ok">Még várok</button><button class="o" data-act="rv-start">Megjött, tovább</button>' + park + done;
-    } else {
-      Q = 'Maradjon félretéve?'; A = '<button class="p" data-act="rv-ok">Maradjon</button><button class="o" data-act="rv-start">Előveszem</button>' + '<button class="g" data-act="rv-done" style="grid-column:1 / -1"><i class="s5d"></i>Elvarrom</button>';
+
     }
     h += '<p class="q">' + Q + '</p><div class="ractions">' + A + '</div><button class="skip" data-act="rv-skip">Most kihagyom</button>';
     var R2 = S.review, nextId = null;
@@ -1670,8 +1691,8 @@
     }).join('') + '</div></fieldset>';
     h += '<div class="field" id="f-wait"><label for="in-wait">Mitől vagy kitől függ?</label><input class="inp" id="in-wait" value="' + esc(t.waitingFor) + '" placeholder="pl. a szerelő időpontjától" autocomplete="off"></div>';
     h += '<fieldset class="field" id="f-rev"><legend>Mikor nézzek rá?</legend><div class="chips" id="rev-chips"></div><p class="hint" id="rev-hint"></p></fieldset>';
-    h += '<p class="donenote" id="f-closed">' + ((S.data.verzio || 0) >= 5 ? 'Elvarrás után a lépések megmaradnak, és bármikor újra előveheted.' :
-      'Bármikor újra előveheted. A lépések elvarrás után csak az új Code.gs-sel maradnak meg (Telepítés › Új verzió).') + '</p>';
+    h += '<p class="donenote" id="f-closed">' + ((S.data.verzio || 0) >= 5 ? 'Lezárás után a lépések megmaradnak, és bármikor újra előveheted.' :
+      'Bármikor újra előveheted. A lépések lezárás után csak az új Code.gs-sel maradnak meg (Telepítés › Új verzió).') + '</p>';
     h += '<button class="btn-primary wide" style="margin-top:24px" data-act="st-save">Mentés</button>';
     openSheet(h, true);
     statusChips();
@@ -1715,7 +1736,7 @@
     var after = sh.after, wasDone = t.status === 'Kész';
     closeSheet();
     mutate('updateThread', [t.id, u]);
-    if (u.status === 'Kész' && !wasDone) showToast('Elvarrva: ' + shortTxt(title));
+    if (u.status === 'Kész' && !wasDone) showToast('Kész: ' + shortTxt(title));
     if (after === 'review') reviewAdvance();
   }
 
@@ -1865,7 +1886,7 @@
   function openCatDelete(name) {
     S.sheet = { type: 'catdel', name: name };
     var h = head('Kategória törlése', null);
-    h += '<div class="confirm"><p>Törlöd a(z) „' + esc(name) + '” kategóriát? Az elvarrt szálai megmaradnak a táblázatban.</p><div><button class="no" data-act="sheet-close">Mégse</button><button class="yes" data-act="catdelyes">Törlés</button></div></div>';
+    h += '<div class="confirm"><p>Törlöd a(z) „' + esc(name) + '” kategóriát? A lezárt szálai megmaradnak a táblázatban.</p><div><button class="no" data-act="sheet-close">Mégse</button><button class="yes" data-act="catdelyes">Törlés</button></div></div>';
     openSheet(h, false);
   }
 
@@ -2075,7 +2096,7 @@
       closeSheet();
       if (!t) return;
       mutate('updateThread', [sh.id, { status: 'Kész' }]);
-      showToast('Elvarrva: ' + shortTxt(t.title), false, { label: 'Visszavonás', fn: function () { undoTick(sh.id, sh.prev); } });
+      showToast('Kész: ' + shortTxt(t.title), false, { label: 'Visszavonás', fn: function () { undoTick(sh.id, sh.prev); } });
     },
     'ls-more': function () { lastStepMore(true); },
     'ls-undo': function () { var sh = S.sheet; closeSheet(); undoTick(sh.id, sh.prev); },
@@ -2105,7 +2126,7 @@
     // a lépéseket az adatlapon szerkeszted; a Vissza gomb visszahoz ide, ugyanehhez a szálhoz
     'rv-next': function () { var t = reviewCurrent(); if (t) go({ name: 'thread', id: t.id }); },
     'rv-start': function () { var t = reviewCurrent(); if (t) openStatus(t.id, 'Folyamatban', 'review'); },
-    'rv-park': function () { var t = reviewCurrent(); if (t) openStatus(t.id, 'Parkol', 'review'); },
+    'rv-park': function () { var t = reviewCurrent(); if (t) openStatus(t.id, 'Ötlet', 'review'); },
     'rv-done': function () { var t = reviewCurrent(); if (!t) return; mutate('updateThread', [t.id, { status: 'Kész' }]); reviewAdvance(); }
   };
 
@@ -2238,8 +2259,8 @@
     S.sheet = { type: 'laststep', id: id, txt: txt, prev: prev };
     var h = '<div class="sh-head"><span></span><h2 id="sh-t">Ez volt az utolsó lépés</h2><span></span></div>' +
       '<p class="sh-sub">„' + esc(txt) + '” kipipálva.</p>' +
-      '<p class="q" style="margin-top:16px">Elvarrod a szálat?</p>' +
-      '<div class="menu"><button data-act="ls-done">' + pill('Kész') + 'Igen, elvarrom</button>' +
+      '<p class="q" style="margin-top:16px">Lezárod a szálat?</p>' +
+      '<div class="menu"><button data-act="ls-done">' + pill('Kész') + 'Igen, lezárom</button>' +
       '<button data-act="ls-more">' + I.plus + 'Még nem, jön a következő lépés</button></div>' +
       '<button class="skip" data-act="ls-undo">Mégsem pipálom ki</button>';
     openSheet(h, false);
@@ -2259,7 +2280,7 @@
      Élesek, eltérő vastagságúak; a képernyő felső negyedében teljesen látszanak, a közepére elhalványulnak.
      Az elvarrt szálak nem jelennek meg. */
   var FONAT = { key: '', svg: '' };
-  var FONAT_ST = [['Folyamatban', '--s2-dot'], ['Vár valamire', '--s3-dot'], ['Ötlet', '--s1-dot'], ['Parkol', '--s4-dot']];
+  var FONAT_ST = [['Folyamatban', '--s2-dot'], ['Vár valamire', '--s3-dot'], ['Ötlet', '--s1-dot']];
   function fonatColors(c) {
     var alloc = FONAT_ST.map(function (s) { return c[s[0]] || 0; }), total = alloc.reduce(function (a, b) { return a + b; }, 0), MAX = 12;
     if (total > MAX) {
@@ -2302,7 +2323,7 @@
           if (!hit) for (var b = 0; b < boxes.length; b++) { var q = boxes[b]; if (px > q[0] - M && px < q[2] + M && py > q[1] - M && py < q[3] + M) { hit = true; break; } }
           d += (d ? 'L' : 'M') + px.toFixed(1) + ' ' + py.toFixed(1);
         }
-        return '<path d="' + d + '" fill="none" stroke="' + mixHex(c, bg, 0.6) + '" stroke-width="' + WIDTHS[k % WIDTHS.length] + '" stroke-linecap="round"/>';
+        return '<path d="' + d + '" fill="none" stroke="' + mixHex(c, bg, 0.85) + '" stroke-width="' + WIDTHS[k % WIDTHS.length] + '" stroke-linecap="round"/>';
       });
       return hit ? null : paths;
     }
