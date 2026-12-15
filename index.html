@@ -832,6 +832,15 @@
     if (ra !== rb) return ra < rb ? -1 : 1;
     return a.title.localeCompare(b.title, 'hu');
   }
+  /** Státuszok sorrendje a listákban, fentről lefelé: Folyamatban, Függőben, Ötlet, Félretéve, Elvarrva. */
+  var ST_RANK = { 'Folyamatban': 0, 'Vár valamire': 1, 'Ötlet': 2, 'Parkol': 3, 'Kész': 4 };
+  function stRank(st) { return ST_RANK.hasOwnProperty(st) ? ST_RANK[st] : 5; }
+  /** Szálak fül: időcsoportonként, azon belül státusz, majd ránézés szerint. */
+  function byGroupStatus(a, b) {
+    var ga = timeGroup(a).k, gb = timeGroup(b).k;
+    if (ga !== gb) return ga < gb ? -1 : 1;
+    return stRank(a.status) - stRank(b.status) || byReview(a, b);
+  }
   /** A Szálak lista időcsoportja: nyitott szálnál a ránézés, elvarrtnál a lezárás ideje szerint. */
   function timeGroup(t) {
     var td = today(), wd = parseD(td).getDay();
@@ -881,7 +890,8 @@
       var s = staleDays(t);
       if (s) out.push({ t: t, k: 3, o: -s, why: esc(s + ' napja érintetlen'), warn: true });
     });
-    out.sort(function (a, b) { return a.k - b.k || (a.o < b.o ? -1 : a.o > b.o ? 1 : 0); });
+    // státusz szerint (Folyamatban, Függőben, Ötlet, Félretéve), azon belül a sürgősség szerint
+    out.sort(function (a, b) { return stRank(a.t.status) - stRank(b.t.status) || a.k - b.k || (a.o < b.o ? -1 : a.o > b.o ? 1 : 0); });
     return out;
   }
   function reviewDue() {
@@ -1295,7 +1305,7 @@
         }).join('') + '</div>';
     }
     var list = inSt.filter(function (t) { return !cat || catKey(t) === cat; });
-    var open = list.filter(function (t) { return t.status !== 'Kész'; }).sort(byReview);
+    var open = list.filter(function (t) { return t.status !== 'Kész'; }).sort(byGroupStatus);
     var done = list.filter(function (t) { return t.status === 'Kész'; }).sort(function (a, b) { return (b.closed || 0) - (a.closed || 0); });
     var doneAll = done.length, more = 0;
     if (done.length > 50) { more = done.length - 50; done = done.slice(0, 50); }
