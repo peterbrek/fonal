@@ -957,6 +957,12 @@
     flush();
     return out;
   }
+  /** Egy húzási hatókör teljes listája a közös sorrendben, szűrés nélkül: az Áttekintés listája, vagy egy nap nyitott szálai. */
+  function scopeFull(scope) {
+    if (scope === 'home') return attention().map(function (x) { return x.t; });
+    var day = scope.slice(2) === '-' ? '' : scope.slice(2);
+    return manualOrder(openThreads().filter(function (t) { return (t.review || '') === day; }).sort(byGroupStatus));
+  }
   /**
    * Számok az új sorrendhez. Ha a lista minden kártyájának van száma, és azok növekvők, csak az áthelyezett kap újat
    * a két szomszédja közé; különben (első átrendezés, vagy nincs köztük hely) az egész lista 10, 20, 30…
@@ -1370,7 +1376,7 @@
       return h;
     }
     if (!open.length) h += '<section class="sec"><div class="card"><p class="quiet">Nincs nyitott szál ebben a kategóriában.</p></div></section>';
-    else h += groupedCards(open.sort(byReview), { noCat: true });
+    else h += groupedCards(manualByDay(open.sort(byGroupStatus)), { noCat: true, dayScope: canReorder() });
     h += '<button class="add-line" data-act="new" data-cat="' + esc(name) + '">' + I.plus + 'Új szál ide</button>';
     return h;
   }
@@ -2578,7 +2584,14 @@
     if (cancel || ids.join() === D.start) { render(); return; }
     var L = ids.map(byId).filter(Boolean), m = byId(D.card.getAttribute('data-id'));
     if (!m || L.length !== ids.length) { render(); return; }
-    var ch = orderNumbers(L, m);
+    // a közös sorrendben közvetlenül a fölötte látszó kártya után (vagy az alatta látszó elé) kerül,
+    // így a szűrés miatt nem látszó kártyákhoz képest csak annyit mozdul, amennyit muszáj
+    var i = L.indexOf(m), up = L[i - 1], down = L[i + 1];
+    var full = scopeFull(D.scope).filter(function (t) { return t !== m; });
+    var at = up ? full.indexOf(up) + 1 : (down ? full.indexOf(down) : 0);
+    if ((up && at === 0) || (!up && down && at < 0)) full = L.filter(function (t) { return t !== m; }), at = i;   // nem várt eset: csak a látható lista
+    full.splice(at, 0, m);
+    var ch = orderNumbers(full, m);
     if (ch.length) mutate('setOrder', [ch]); else render();
   }
   document.addEventListener('pointerdown', function (e) {
