@@ -279,6 +279,13 @@
   .llist { margin-top: 16px; display: grid; gap: 8px; }
   .lcard { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); display: block; text-align: left; color: var(--ink); }
   .lcard .lc { display: grid; gap: 5px; min-width: 0; }
+  /* kézi sorrend: hosszú nyomás + húzás */
+  .lcard[data-scope] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .lcard.cd-slot { border: 1.5px dashed rgba(31, 78, 95, 0.38) !important; background: rgba(31, 78, 95, 0.06) !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .lcard.cd-slot > * { visibility: hidden; }
+  .lcard.cd-lift { transform: scale(1.035); background: var(--glass-strong) !important; box-shadow: 0 22px 44px rgba(35, 45, 60, 0.24), 0 4px 10px rgba(35, 45, 60, 0.10), inset 0 1px 0 var(--glass-hi) !important; transition: transform 0.12s ease; }
+  .lcard.cd-dim { opacity: 0.35; transition: opacity 0.15s ease; }
+  @media (prefers-color-scheme: dark) { .lcard.cd-slot { border-color: rgba(255, 255, 255, 0.28) !important; background: rgba(255, 255, 255, 0.05) !important; } }
   .lcard .bt { font-size: 16px; line-height: 21px; font-weight: 650; overflow-wrap: anywhere; }
   .lcard .bn { font-size: 14px; line-height: 19px; color: var(--ink2); overflow-wrap: anywhere; }
   .lcard .bn.w { color: var(--warn); }
@@ -918,10 +925,56 @@
       var s = staleDays(t);
       if (s) out.push({ t: t, k: 3, o: -s, why: esc(s + ' napja érintetlen'), warn: true });
     });
-    // státusz szerint (Folyamatban, Függőben, Ötlet, Félretéve), azon belül a sürgősség szerint
+    // státusz szerint (Folyamatban, Függőben, Várólista), azon belül a sürgősség szerint; a kézzel rendezettek a Sorrend szerint
     out.sort(function (a, b) { return stRank(a.t.status) - stRank(b.t.status) || a.k - b.k || (a.o < b.o ? -1 : a.o > b.o ? 1 : 0); });
+    return manualOrder(out, function (x) { return x.t; });
+  }
+  /* ---------------- Kézi sorrend (Sorrend oszlop, 6-os Code.gs) ---------------- */
+  function canReorder() { return !!(S.data && S.data.verzio >= 6); }
+  function hasOrder(t) { return typeof t.order === 'number' && isFinite(t.order); }
+  /**
+   * A kézzel rendezett szálak a Sorrend szerint állnak, de csak azokon a helyeken, amelyeket az alap rendben is elfoglalnának;
+   * a szám nélküliek (pl. új szál) az alap rend szerinti helyükön maradnak.
+   */
+  function manualOrder(list, get) {
+    get = get || function (x) { return x; };
+    var num = list.filter(function (x) { return hasOrder(get(x)); });
+    if (!num.length) return list;
+    var pos = new Map(list.map(function (x, i) { return [x, i]; }));
+    num.sort(function (a, b) { return get(a).order - get(b).order || pos.get(a) - pos.get(b); });
+    var k = 0;
+    return list.map(function (x) { return hasOrder(get(x)) ? num[k++] : x; });
+  }
+  /** Szálak fül: napon belül a kézi sorrend (a rendezett lista azonos napra eső szakaszain). */
+  function manualByDay(list) {
+    var out = [], run = [], key = null;
+    function flush() { if (run.length) out = out.concat(manualOrder(run)); run = []; }
+    list.forEach(function (t) {
+      var k = timeGroup(t).k + '|' + (t.review || '');
+      if (k !== key) { flush(); key = k; }
+      run.push(t);
+    });
+    flush();
     return out;
   }
+  /**
+   * Számok az új sorrendhez. Ha a lista minden kártyájának van száma, és azok növekvők, csak az áthelyezett kap újat
+   * a két szomszédja közé; különben (első átrendezés, vagy nincs köztük hely) az egész lista 10, 20, 30…
+   */
+  function orderNumbers(L, m) {
+    var rest = L.filter(function (t) { return t !== m; });
+    var ok = rest.every(function (t, j) { return hasOrder(t) && (!j || rest[j - 1].order < t.order); });
+    if (ok) {
+      var i = L.indexOf(m), lo = i > 0 ? L[i - 1].order : null, hi = i < L.length - 1 ? L[i + 1].order : null, v;
+      if (lo === null && hi === null) v = 10;
+      else if (lo === null) v = Math.floor(hi) - 10;
+      else if (hi === null) v = Math.floor(lo) + 10;
+      else v = Math.floor((lo + hi) / 2);
+      if ((lo === null || v > lo) && (hi === null || v < hi)) return [{ id: m.id, order: v }];
+    }
+    return L.map(function (t, j) { return { id: t.id, order: (j + 1) * 10 }; }).filter(function (x, j) { return L[j].order !== x.order; });
+  }
+
   /** Hány szálat varrtál el ma (ugyanaz, mint a Szálak Elvarrva fülén a Ma csoport). */
   function doneToday() {
     return S.data.threads.filter(function (t) { return t.status === 'Kész' && timeGroup(t).k === 'c0'; }).length;
@@ -955,7 +1008,9 @@
         t.status = c.status;
         t.next = c.status === 'Kész' ? '' : (c.next || '');
         t.waitingFor = c.status === 'Vár valamire' ? (c.waitingFor || '') : '';
+        var oldRv = t.review;
         t.review = c.status === 'Kész' ? '' : (c.review || '');
+        if (t.review !== oldRv) t.order = null;   // másik napon a státusza szerinti helyre kerül (mint a Code.gs-ben)
         t.touched = now;
         break;
       case 'editThread':
@@ -973,12 +1028,17 @@
         t.status = ust;
         if (u.next !== undefined) t.next = cleanSteps(u.next);
         if (ust !== 'Vár valamire') t.waitingFor = ''; else if (u.waitingFor !== undefined) t.waitingFor = u.waitingFor;
+        var oldRev = t.review;
         if (ust === 'Kész') t.review = ''; else if (u.review !== undefined) t.review = u.review;
+        if (t.review !== oldRev) t.order = null;
         t.touched = now;
         break;
       case 'touchThread':
         t = byId(a[0]); if (!t) break;
-        t.touched = now; if (a[1]) t.review = '';
+        t.touched = now; if (a[1] && t.review) { t.review = ''; t.order = null; }
+        break;
+      case 'setOrder':
+        (a[0] || []).forEach(function (x) { var th = byId(x.id); if (th) th.order = x.order === null || x.order === undefined ? null : x.order; });
         break;
       case 'deleteThread':
         d.threads = d.threads.filter(function (x) { return x.id !== a[0]; });
@@ -1176,7 +1236,7 @@
   });
 
   function render(force) {
-    if (!force && (isTyping() || S.drag)) { S.dirty = true; updateSync(); return; }
+    if (!force && (isTyping() || S.drag || S.cardDrag)) { S.dirty = true; updateSync(); return; }
     S.dirty = false;
     var v = S.view, html;
     if (!CONN.ok) html = viewNoConn();
@@ -1278,7 +1338,7 @@
     h += '<section class="sec"><h2 class="sec-h">Ma vedd fel a fonalat' + (att.length ? ' · ' + att.length : '') + '</h2>';
     if (!att.length) h += '<div class="card"><p class="quiet">Ma minden szál a helyén.</p></div>';
     else {
-      h += '<div class="llist" style="margin-top:0">' + att.map(function (x) { return lcard(x.t, { meta: x.why, warn: x.warn }); }).join('') + '</div>';
+      h += '<div class="llist" style="margin-top:0">' + att.map(function (x) { return lcard(x.t, { meta: x.why, warn: x.warn, scope: canReorder() ? 'home' : '' }); }).join('') + '</div>';
     }
     h += '</section>';
     h += '<section class="sec"><h2 class="sec-h">Kategóriák</h2><div class="card">' + catList().map(catRow).join('') + '</div></section>';
@@ -1395,13 +1455,13 @@
         }).join('') + '</div>';
     }
     var list = inSt.filter(function (t) { return !cat || catKey(t) === cat; });
-    var open = list.filter(function (t) { return t.status !== 'Kész'; }).sort(byGroupStatus);
+    var open = manualByDay(list.filter(function (t) { return t.status !== 'Kész'; }).sort(byGroupStatus));
     var done = list.filter(function (t) { return t.status === 'Kész'; }).sort(function (a, b) { return (b.closed || 0) - (a.closed || 0); });
     var doneAll = done.length, more = 0;
     if (done.length > 50) { more = done.length - 50; done = done.slice(0, 50); }
     if (!open.length && !done.length) return h + '<div class="card lempty"><p class="quiet">' + (isAll ? 'Még nincs egy szál sem.' : 'Nincs ilyen státuszú szál.') + '</p></div>';
     // nyitottak a ránézés ideje szerint csoportosítva; az elvarrtak a végére kerülnek
-    if (open.length) h += groupedCards(open);
+    if (open.length) h += groupedCards(open, canReorder() ? { dayScope: true } : undefined);
     if (done.length) {
       if (open.length) h += '<section class="ldone"><h2 class="sec-h fg' + sn('Kész') + '"><i class="dot s' + sn('Kész') + 'd"></i>' + esc(stName('Kész')) + ' · ' + doneAll + '</h2><div class="llist" style="margin-top:0">' + done.map(function (t) { return lcard(t); }).join('') + '</div></section>';
       else h += groupedCards(done);
@@ -1413,7 +1473,8 @@
   /** Szálkártya. o: { meta, warn } a lábléc saját idejéhez (pl. Áttekintés), noCat: kategóriacímke nélkül. */
   function lcard(t, o) {
     o = o || {};
-    var h = '<button class="lcard" data-act="open" data-id="' + esc(t.id) + '"><span class="lc"><span class="bt">' + esc(t.title) + '</span>';
+    var scope = o.scope || (o.dayScope && t.status !== 'Kész' ? 'd:' + (t.review || '-') : '');
+    var h = '<button class="lcard" data-act="open" data-id="' + esc(t.id) + '"' + (scope ? ' data-scope="' + esc(scope) + '"' : '') + '><span class="lc"><span class="bt">' + esc(t.title) + '</span>';
     var bl = t.status === 'Kész' ? [] : openSteps(t);
     if (t.status === 'Vár valamire' && t.waitingFor) h += '<span class="bn w">Vár: ' + esc(t.waitingFor) + '</span>';
     else if (bl.length) h += '<span class="bn">→ ' + esc(bl[0]) + moreBadge(bl.length - 1) + '</span>';
@@ -2448,6 +2509,105 @@
   document.addEventListener('pointerup', function (e) { dragEnd(e); });
   document.addEventListener('pointercancel', function (e) { dragEnd(e, true); });
 
+  /* ---------------- Kártyák húzása: hosszú nyomás, majd húzás (Áttekintés, Szálak napon belül) ---------------- */
+  var CDP = null, CD = null, cdBlockUntil = 0;
+  function cdPendingCancel() { if (CDP) { clearTimeout(CDP.timer); CDP = null; } }
+  function cdScopeCards(scope) { return Array.prototype.slice.call(app.querySelectorAll('.lcard[data-scope]')).filter(function (c) { return c.getAttribute('data-scope') === scope; }); }
+  function cdSib(el, dir, scope) {
+    var x = dir < 0 ? el.previousElementSibling : el.nextElementSibling;
+    return x && x.classList.contains('lcard') && x.getAttribute('data-scope') === scope ? x : null;
+  }
+  function cdBegin(P) {
+    CDP = null;
+    var card = P.card;
+    if (!document.body.contains(card) || isTyping()) return;
+    var scope = card.getAttribute('data-scope'), r = card.getBoundingClientRect();
+    var clone = card.cloneNode(true);
+    clone.removeAttribute('data-act'); clone.removeAttribute('data-scope'); clone.setAttribute('aria-hidden', 'true');
+    clone.classList.add('cd-lift');
+    clone.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;margin:0;z-index:60;pointer-events:none';
+    document.body.appendChild(clone);
+    card.classList.add('cd-slot');
+    app.querySelectorAll('.lcard').forEach(function (c) { if (c !== card && c.getAttribute('data-scope') !== scope) c.classList.add('cd-dim'); });
+    CD = { pid: P.pid, card: card, clone: clone, scope: scope, y0: P.y, top0: r.top, y: P.ly, start: cdScopeCards(scope).map(function (c) { return c.getAttribute('data-id'); }).join() };
+    S.cardDrag = true;
+    if (navigator.vibrate) { try { navigator.vibrate(8); } catch (x) {} }
+    cdMove(P.ly);
+    requestAnimationFrame(cdTick);
+  }
+  function cdFlip(el, before) {
+    var d = before - el.getBoundingClientRect().top;
+    if (!d) return;
+    el.style.transition = 'none'; el.style.transform = 'translateY(' + d + 'px)';
+    el.getBoundingClientRect();
+    el.style.transition = 'transform 0.16s ease'; el.style.transform = '';
+    setTimeout(function () { el.style.transition = ''; }, 200);
+  }
+  function cdMove(y) {
+    if (!CD) return;
+    CD.y = y;
+    var top = CD.top0 + (y - CD.y0);
+    CD.clone.style.top = top + 'px';
+    var mid = top + CD.card.offsetHeight / 2;
+    for (var guard = 0; guard < 80; guard++) {
+      var nx = cdSib(CD.card, 1, CD.scope), pv = cdSib(CD.card, -1, CD.scope), rr, b;
+      if (nx) { rr = nx.getBoundingClientRect(); if (mid > rr.top + rr.height / 2) { b = rr.top; CD.card.parentNode.insertBefore(nx, CD.card); cdFlip(nx, b); continue; } }
+      if (pv) { rr = pv.getBoundingClientRect(); if (mid < rr.top + rr.height / 2) { b = rr.top; CD.card.parentNode.insertBefore(CD.card, pv); cdFlip(pv, b); continue; } }
+      break;
+    }
+  }
+  /** A képernyő szélén a lista arra görget. */
+  function cdTick() {
+    if (!CD) return;
+    var y = CD.y, H = window.innerHeight, v = 0;
+    if (y < 90) v = -Math.min(14, (90 - y) / 4);
+    else if (y > H - 130) v = Math.min(14, (y - (H - 130)) / 4);
+    if (v) { var before = window.scrollY; window.scrollBy(0, v); if (window.scrollY !== before) cdMove(y); }
+    requestAnimationFrame(cdTick);
+  }
+  function cdEnd(cancel) {
+    var D = CD;
+    if (!D) return;
+    CD = null;
+    S.cardDrag = false;
+    cdBlockUntil = Date.now() + 700;   // az elengedés utáni koppintás ne nyissa meg a szálat
+    D.clone.remove();
+    D.card.classList.remove('cd-slot');
+    app.querySelectorAll('.cd-dim').forEach(function (c) { c.classList.remove('cd-dim'); });
+    var ids = cdScopeCards(D.scope).map(function (c) { return c.getAttribute('data-id'); });
+    if (cancel || ids.join() === D.start) { render(); return; }
+    var L = ids.map(byId).filter(Boolean), m = byId(D.card.getAttribute('data-id'));
+    if (!m || L.length !== ids.length) { render(); return; }
+    var ch = orderNumbers(L, m);
+    if (ch.length) mutate('setOrder', [ch]); else render();
+  }
+  document.addEventListener('pointerdown', function (e) {
+    if (CD || S.drag || !canReorder() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    var card = e.target.closest && e.target.closest('.lcard[data-scope]');
+    if (!card || !app.contains(card)) return;
+    cdPendingCancel();
+    var P = { card: card, pid: e.pointerId, x: e.clientX, y: e.clientY, ly: e.clientY };
+    P.timer = setTimeout(function () { if (CDP === P) cdBegin(P); }, 450);
+    CDP = P;
+  });
+  document.addEventListener('pointermove', function (e) {
+    if (CD) { if (e.pointerId === CD.pid) { e.preventDefault(); cdMove(e.clientY); } return; }
+    if (CDP && e.pointerId === CDP.pid) {
+      CDP.ly = e.clientY;
+      if (Math.abs(e.clientX - CDP.x) > 8 || Math.abs(e.clientY - CDP.y) > 8) cdPendingCancel();   // görgetés, nem húzás
+    }
+  }, { passive: false });
+  document.addEventListener('pointerup', function (e) { cdPendingCancel(); if (CD && e.pointerId === CD.pid) cdEnd(false); });
+  document.addEventListener('pointercancel', function () { cdPendingCancel(); if (CD) cdEnd(true); });
+  window.addEventListener('scroll', function () { if (!CD) cdPendingCancel(); }, { passive: true });
+  // húzás közben az oldal ne görgessen az ujjal (iOS)
+  document.addEventListener('touchmove', function (e) { if (CD) e.preventDefault(); }, { passive: false });
+  document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('.lcard[data-scope]')) e.preventDefault(); });
+  document.addEventListener('click', function (e) {
+    if (Date.now() < cdBlockUntil && e.target.closest && e.target.closest('.lcard')) { e.preventDefault(); e.stopPropagation(); cdBlockUntil = 0; }
+  }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && CD) cdEnd(true); });
+
   /** Új lépés a szál adatlapjáról; a mezőben maradunk, hogy jöhessen a következő. */
   function addStepFromCard() {
     var inp = $('in-step');
@@ -2491,7 +2651,7 @@
   load();
 
   // Tesztekhez
-  window.__fonal = { S: S, render: render };
+  window.__fonal = { S: S, render: render, mutate: mutate };
 })();
 </script>
 </body>
