@@ -2660,6 +2660,19 @@
   window.addEventListener('pageshow', function (e) { if (e.persisted) load(); });
   setInterval(function () { if (!document.hidden) load(); }, REFRESH_MS);
 
+  /* A widget sorai ?szal=<azonosító> linkkel nyitják meg a szálat. A paramétert rögtön kivesszük a címből,
+     hogy frissítéskor vagy főképernyőre mentéskor ne ugorjon újra oda; a Vissza az Áttekintésre visz. */
+  (function openFromLink() {
+    var search = String(window.location.search || '');
+    var m = /[?&]szal=([^&#]*)/.exec(search);
+    if (!m) return;
+    var id = '';
+    try { id = decodeURIComponent(m[1].replace(/\+/g, ' ')).trim(); } catch (e) {}
+    var rest = search.replace(/^\?/, '').split('&').filter(function (p) { return p && !/^szal=/.test(p); }).join('&');
+    try { history.replaceState({ fonal: 0 }, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash); } catch (e) {}
+    if (id && CONN.ok) go({ name: 'thread', id: id });
+  })();
+
   render();
   load();
 
