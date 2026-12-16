@@ -24,7 +24,7 @@
     --ground: #F5F3EE; --surface: #FFFFFF; --soft: #FAF9F6; --field: #FFFFFF; --field-line: #CFCAC0;
     --ink: #1D1C1A; --ink2: #3A3834; --muted: #5F5B54; --muted2: #6B675F;
     --line: #E4E0D8; --divider: #EEEBE5; --col: #EAE7E0; --seg: #E9E6DF; --seg-on: #FFFFFF;
-    --accent: #1F4E5F; --accent-fill: #1F4E5F; --on-accent: #FFFFFF; --accent-soft: #EEF4F5; --accent-sub: #D3E3E8;
+    --accent: #3446C8; --accent-fill: #3B4CDB; --on-accent: #FFFFFF; --accent-soft: #E8EBFD; --accent-sub: #ECEFFE;
     --warn: #84460C; --warn-soft: #FBF1E4; --error: #B42318; --error-soft: #FDF1EF;
     --overlay: rgba(29, 28, 26, 0.5); --shadow: 0 1px 2px rgba(29, 28, 26, 0.06);
     --s1-bg: #D3F1F5; --s1-fg: #0B5863; --s1-dot: #16B3C8;
@@ -38,7 +38,7 @@
       --ground: #151413; --surface: #232120; --soft: #1B1A18; --field: #1B1A18; --field-line: #4A4640;
       --ink: #F2EFEA; --ink2: #DDD8D0; --muted: #ABA49A; --muted2: #9C958B;
       --line: #3A3733; --divider: #2E2C29; --col: #1D1C1A; --seg: #2A2825; --seg-on: #3A3733;
-      --accent: #86C5D6; --accent-fill: #2A6A80; --on-accent: #FFFFFF; --accent-soft: #1C2A2F; --accent-sub: #CFE3E9;
+      --accent: #9AA8FF; --accent-fill: #4A5BE6; --on-accent: #FFFFFF; --accent-soft: #222A52; --accent-sub: #E3E7FF;
       --warn: #F2C08A; --warn-soft: #3A2A1C; --error: #F28B80; --error-soft: #3A1E1B;
       --overlay: rgba(0, 0, 0, 0.6); --shadow: none;
       --s1-bg: #12363C; --s1-fg: #A6E9F1; --s1-dot: #3CCFE0;
@@ -281,7 +281,7 @@
   .lcard .lc { display: grid; gap: 5px; min-width: 0; }
   /* kézi sorrend: hosszú nyomás + húzás */
   .lcard[data-scope] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-  .lcard.cd-slot { border: 1.5px dashed rgba(31, 78, 95, 0.38) !important; background: rgba(31, 78, 95, 0.06) !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .lcard.cd-slot { border: 1.5px dashed rgba(59, 76, 219, 0.38) !important; background: rgba(59, 76, 219, 0.06) !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   .lcard.cd-slot > * { visibility: hidden; }
   .lcard.cd-lift { transform: scale(1.035); background: var(--glass-strong) !important; box-shadow: 0 22px 44px rgba(35, 45, 60, 0.24), 0 4px 10px rgba(35, 45, 60, 0.10), inset 0 1px 0 var(--glass-hi) !important; transition: transform 0.12s ease; }
   .lcard.cd-dim { opacity: 0.35; transition: opacity 0.15s ease; }
@@ -327,7 +327,7 @@
   .tab { width: 72px; min-height: 52px; padding: 4px 0 6px; border: 0; background: transparent; color: var(--muted2); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 500; }
   .tab svg { width: 24px; height: 24px; }
   .tab.is-on { color: var(--accent); font-weight: 700; }
-  .fab { width: 52px; height: 52px; margin-top: -2px; border: 0; border-radius: 26px; background: var(--accent-fill); color: var(--on-accent); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(31, 78, 95, 0.3); }
+  .fab { width: 52px; height: 52px; margin-top: -2px; border: 0; border-radius: 26px; background: var(--accent-fill); color: var(--on-accent); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(59, 76, 219, 0.32); }
   .fab svg { width: 26px; height: 26px; }
 
   /* Lapok (felugró ablakok) */
@@ -436,7 +436,7 @@
     --glass: rgba(255, 255, 255, 0.58); --glass-bar: rgba(255, 255, 255, 0.72); --glass-strong: rgba(255, 255, 255, 0.88);
     --glass-line: rgba(255, 255, 255, 0.85); --glass-hi: rgba(255, 255, 255, 0.95); --glass-div: rgba(29, 28, 26, 0.07); --glass-tint: rgba(29, 28, 26, 0.05);
     --glass-shadow: 0 10px 30px rgba(35, 45, 60, 0.10), 0 1px 2px rgba(35, 45, 60, 0.05);
-    --accent-glass: rgba(31, 78, 95, 0.86); --toast-glass: rgba(42, 40, 38, 0.84);
+    --accent-glass: rgba(59, 76, 219, 0.9); --toast-glass: rgba(42, 40, 38, 0.84);
     --overlay: rgba(29, 28, 26, 0.32);
   }
   @media (prefers-color-scheme: dark) {
@@ -444,7 +444,7 @@
       --glass: rgba(48, 45, 43, 0.55); --glass-bar: rgba(40, 38, 36, 0.74); --glass-strong: rgba(36, 34, 32, 0.9);
       --glass-line: rgba(255, 255, 255, 0.12); --glass-hi: rgba(255, 255, 255, 0.10); --glass-div: rgba(255, 255, 255, 0.08); --glass-tint: rgba(255, 255, 255, 0.07);
       --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-      --accent-glass: rgba(42, 106, 128, 0.88); --toast-glass: rgba(58, 55, 51, 0.86);
+      --accent-glass: rgba(74, 91, 230, 0.9); --toast-glass: rgba(58, 55, 51, 0.86);
       --overlay: rgba(0, 0, 0, 0.5);
     }
   }
@@ -474,7 +474,7 @@
   .steplist .stx:focus { background: var(--glass-tint); }
   .stepadd input { border-radius: 22px; padding: 0 16px; }
   .stepadd button { border-radius: 22px; }
-  .banner { border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 22px; background: var(--accent-glass); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); box-shadow: 0 10px 28px rgba(31, 78, 95, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+  .banner { border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 22px; background: var(--accent-glass); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); box-shadow: 0 10px 28px rgba(59, 76, 219, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
   .topline .icon-btn { margin-right: 0; border-radius: 22px; box-shadow: 0 4px 14px rgba(35, 45, 60, 0.08), inset 0 1px 0 var(--glass-hi); }
   .ractions button { border-radius: 20px; }
   .btn-primary, .btn-secondary, .btn-danger { border-radius: 25px; }
