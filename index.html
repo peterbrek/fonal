@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fonal">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#F5F3EE" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#151413" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <!-- A táblázat felé a kapcsolat már az oldal betöltése közben felépül. -->
@@ -23,12 +23,17 @@
   /* Színek: világos alapértelmezés, sötét a telefon beállítása szerint. */
   :root {
     color-scheme: light dark;
-    --ground: #F5F3EE; --surface: #FFFFFF; --soft: #FAF9F6; --field: #FFFFFF; --field-line: #CFCAC0;
-    --ink: #1D1C1A; --ink2: #3A3834; --muted: #5F5B54; --muted2: #6B675F;
-    --line: #E4E0D8; --divider: #EEEBE5; --col: #EAE7E0; --seg: #E9E6DF; --seg-on: #FFFFFF;
+    --ground: #F2F2F7; --surface: #FFFFFF; --field: #FFFFFF; --field-line: #C7C7CC; --sheet: #F2F2F7; --sheet-card: #FFFFFF;
+    --ink: #000000; --ink2: #3C3C43; --muted: #6C6C70; --muted2: #6C6C70;
+    --divider: rgba(60, 60, 67, 0.18); --fill: rgba(120, 120, 128, 0.16); --press: rgba(60, 60, 67, 0.10); --seg-on: #FFFFFF; --green: #34C759;
     --accent: #3446C8; --accent-fill: #3B4CDB; --on-accent: #FFFFFF; --accent-soft: #E8EBFD; --accent-sub: #ECEFFE;
     --warn: #84460C; --warn-soft: #FBF1E4; --error: #B42318; --error-soft: #FDF1EF;
-    --overlay: rgba(29, 28, 26, 0.5); --shadow: 0 1px 2px rgba(29, 28, 26, 0.06);
+    --overlay: rgba(0, 0, 0, 0.3); --lift: 0 18px 40px rgba(0, 0, 0, 0.22), 0 3px 10px rgba(0, 0, 0, 0.10);
+    /* Üveg (Liquid Glass): csak a lebegő vezérlőkön; a tartalom lapos, tömör kártyákon van, domború szél (inset árnyék) nélkül. */
+    --glass: rgba(255, 255, 255, 0.62); --glass-strong: rgba(255, 255, 255, 0.82); --glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.12), 0 1px 4px rgba(0, 0, 0, 0.07);
+    --glass-edge: linear-gradient(145deg, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.35) 32%, rgba(255, 255, 255, 0.25) 62%, rgba(255, 255, 255, 0.95));
+    --lens: rgba(120, 120, 128, 0.18); --fade: rgba(242, 242, 247, 0.92); --fade-0: rgba(242, 242, 247, 0);
+    --spring: cubic-bezier(0.32, 1.28, 0.6, 1); --ease: cubic-bezier(0.32, 0.72, 0, 1);
     --s1-bg: #FCE8D2; --s1-fg: #874406; --s1-dot: #F28C28;
     --s2-bg: #D3F1F5; --s2-fg: #0B5863; --s2-dot: #16B3C8;
     --s3-bg: #E1E6FC; --s3-fg: #2A3CA0; --s3-dot: #4363EE;
@@ -38,12 +43,15 @@
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --ground: #151413; --surface: #232120; --soft: #1B1A18; --field: #1B1A18; --field-line: #4A4640;
-      --ink: #F2EFEA; --ink2: #DDD8D0; --muted: #ABA49A; --muted2: #9C958B;
-      --line: #3A3733; --divider: #2E2C29; --col: #1D1C1A; --seg: #2A2825; --seg-on: #3A3733;
+      --ground: #000000; --surface: #1C1C1E; --field: #1C1C1E; --field-line: #545458; --sheet: #1C1C1E; --sheet-card: #2C2C2E;
+      --ink: #FFFFFF; --ink2: #D1D1D6; --muted: #A1A1A8; --muted2: #A1A1A8;
+      --divider: rgba(120, 120, 128, 0.36); --fill: rgba(120, 120, 128, 0.32); --press: rgba(255, 255, 255, 0.09); --seg-on: #636366; --green: #30D158;
       --accent: #9AA8FF; --accent-fill: #4A5BE6; --on-accent: #FFFFFF; --accent-soft: #222A52; --accent-sub: #E3E7FF;
       --warn: #F2C08A; --warn-soft: #3A2A1C; --error: #F28B80; --error-soft: #3A1E1B;
-      --overlay: rgba(0, 0, 0, 0.6); --shadow: none;
+      --overlay: rgba(0, 0, 0, 0.55); --lift: 0 18px 40px rgba(0, 0, 0, 0.7);
+      --glass: rgba(44, 44, 48, 0.62); --glass-strong: rgba(50, 50, 54, 0.86); --glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+      --glass-edge: linear-gradient(145deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.08) 32%, rgba(255, 255, 255, 0.05) 62%, rgba(255, 255, 255, 0.28));
+      --lens: rgba(255, 255, 255, 0.14); --fade: rgba(0, 0, 0, 0.88); --fade-0: rgba(0, 0, 0, 0);
       --s1-bg: #3D2A15; --s1-fg: #F6C894; --s1-dot: #F5A04F;
       --s2-bg: #12363C; --s2-fg: #A6E9F1; --s2-dot: #3CCFE0;
       --s3-bg: #222A52; --s3-fg: #C6CDFF; --s3-dot: #7A8CFF;
@@ -96,7 +104,7 @@
   .sec { margin-top: 24px; }
   .sec-h { margin: 0 0 8px; padding: 0 4px; display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
   .sec-h .dot { width: 8px; height: 8px; border-radius: 4px; }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .card { background: var(--surface); border: 1px solid var(--divider); border-radius: 16px; overflow: hidden; }
   .empty { padding: 22px 20px; display: grid; gap: 6px; }
   .empty p { margin: 0; }
   .empty .big { font-size: 19px; font-weight: 700; }
@@ -148,11 +156,11 @@
   .fg1 { color: var(--s1-fg); } .fg2 { color: var(--s2-fg); } .fg3 { color: var(--s3-fg); } .fg4 { color: var(--s4-fg); } .fg5 { color: var(--s5-fg); }
 
   /* Kategória */
-  .seg { margin-top: 16px; padding: 3px; border-radius: 10px; background: var(--seg); display: flex; }
+  .seg { margin-top: 16px; padding: 3px; border-radius: 10px; background: var(--fill); display: flex; }
   .seg button { flex: 1; height: 36px; border: 0; border-radius: 8px; background: transparent; font-size: 15px; font-weight: 500; color: var(--muted); }
   .seg button[aria-selected="true"] { background: var(--seg-on); color: var(--ink); font-weight: 700; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1); }
   .tlist { display: grid; gap: 8px; }
-  .tcard { width: 100%; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); display: grid; gap: 6px; text-align: left; color: var(--ink); }
+  .tcard { width: 100%; padding: 14px 16px; border: 1px solid var(--divider); border-radius: 14px; background: var(--surface); display: grid; gap: 6px; text-align: left; color: var(--ink); }
   .waitbox { padding: 6px 10px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); font-size: 14px; line-height: 19px; overflow-wrap: anywhere; }
   .add-line { margin-top: 16px; width: 100%; min-height: 50px; border: 1.5px dashed var(--field-line); border-radius: 14px; background: transparent; color: var(--accent); font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; }
   .add-line svg { width: 18px; height: 18px; }
@@ -162,12 +170,12 @@
   .status-btn { height: 38px; padding: 0 12px 0 14px; border: 0; border-radius: 19px; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
   .status-btn i { width: 8px; height: 8px; border-radius: 4px; }
   .status-btn svg { width: 14px; height: 14px; }
-  .rchip { height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 19px; background: var(--surface); color: var(--ink2); display: inline-flex; align-items: center; gap: 6px; font-size: 15px; }
+  .rchip { height: 38px; padding: 0 12px; border: 1px solid var(--divider); border-radius: 19px; background: var(--surface); color: var(--ink2); display: inline-flex; align-items: center; gap: 6px; font-size: 15px; }
   .rchip svg { width: 16px; height: 16px; }
   .rchip.due { border-color: var(--warn-dot); color: var(--warn); font-weight: 600; }
   .waitline { margin: 12px 0 0; font-size: 15px; line-height: 21px; color: var(--ink2); overflow-wrap: anywhere; }
   .waitline b { font-weight: 700; }
-  .nextcard { margin-top: 16px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .nextcard { margin-top: 16px; padding: 16px; border: 1px solid var(--divider); border-radius: 14px; background: var(--surface); color: var(--ink); display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .nextcard h2 { margin: 0; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .nextcard p { margin: 0; font-size: 20px; line-height: 26px; font-weight: 650; white-space: pre-wrap; overflow-wrap: anywhere; }
   .nextcard p.none { font-size: 16px; font-weight: 500; color: var(--muted); }
@@ -192,21 +200,21 @@
   .steplist.ed li:first-child { border-top-color: transparent; }
   .steplist.ed .stepchk { margin: 0; flex-shrink: 0; }
   .steplist .stx { flex: 1; min-width: 0; min-height: 40px; margin: 2px 0; padding: 9px 6px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-size: 17px; line-height: 22px; resize: none; overflow: hidden; -webkit-appearance: none; appearance: none; }
-  .steplist .stx:focus { outline: none; background: var(--soft); }
+  .steplist .stx:focus { outline: none; background: var(--fill); }
   .steplist .stx::placeholder { color: var(--muted2); }
   .steplist li.done .stx { color: var(--muted2); text-decoration: line-through; text-decoration-thickness: 1.5px; }
   .sdel, .sgrip { height: 44px; padding: 0; border: 0; background: transparent; color: var(--muted2); display: grid; place-items: center; flex-shrink: 0; }
   .sdel { width: 38px; }
   .sgrip { width: 36px; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
   .sdel svg, .sgrip svg { width: 18px; height: 18px; }
-  .steplist.ed li.drag { position: relative; z-index: 2; border-radius: 12px; border-top-color: transparent; box-shadow: var(--shadow), 0 8px 22px rgba(0, 0, 0, 0.18); }
+  .steplist.ed li.drag { position: relative; z-index: 2; border-radius: 12px; border-top-color: transparent; box-shadow: var(--lift); }
   .steplist.ed.dragging { -webkit-user-select: none; user-select: none; }
   .steplist.ed.dragging .sgrip { cursor: grabbing; }
   .steplist.ro li .stepchk { margin: 0; width: 24px; height: 24px; }
   .steplist.ro li { grid-template-columns: 24px minmax(0, 1fr); gap: 12px; }
   .steplist.ro { gap: 12px; grid-template-columns: minmax(0, 1fr); }
   /* Új szál lapján: keretes lista, „+ Új lépés” sorral */
-  .steplist.boxed { margin: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .steplist.boxed { margin: 0; border: 1px solid var(--divider); border-radius: 14px; overflow: hidden; }
   .steplist.boxed li { padding: 2px 0 2px 2px; }
   .steplist.boxed .stepchk i { opacity: 0.4; }
   .addrow { margin-top: 8px; width: 100%; min-height: 44px; border: 1.5px dashed var(--field-line); border-radius: 12px; background: transparent; color: var(--accent); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; }
@@ -244,7 +252,7 @@
     --c-kek-b: #DBE7F8; --c-kek-f: #1D549F; --c-lila-b: #F0E0F4; --c-lila-f: #7C2C8C;
     --c-arany-b: #F6E7C6; --c-arany-f: #775009; --c-turkiz-b: #D0F0EE; --c-turkiz-f: #0B6669;
     --c-piros-b: #FBE0DE; --c-piros-f: #A52A22; --c-rozsa-b: #FBE1EC; --c-rozsa-f: #A3245C;
-    --c-szurke-b: #E9E7E2; --c-szurke-f: #4F4B44; --c-lime-b: #E8F0D2; --c-lime-f: #4F6512;
+    --c-szurke-b: #E5E5EA; --c-szurke-f: #48484A; --c-lime-b: #E8F0D2; --c-lime-f: #4F6512;
     --c-indigo-b: #E3E3FA; --c-indigo-f: #3B3BA3;
   }
   @media (prefers-color-scheme: dark) {
@@ -253,7 +261,7 @@
       --c-kek-b: #1C2F4D; --c-kek-f: #A9C8F3; --c-lila-b: #3C2244; --c-lila-f: #E2B6EC;
       --c-arany-b: #3E3016; --c-arany-f: #ECD08F; --c-turkiz-b: #123F3F; --c-turkiz-f: #86DCD7;
       --c-piros-b: #4A1E1B; --c-piros-f: #F4A49D; --c-rozsa-b: #48203A; --c-rozsa-f: #F3A6C9;
-      --c-szurke-b: #34322E; --c-szurke-f: #D3CEC5; --c-lime-b: #2F3A17; --c-lime-f: #C5DC8A;
+      --c-szurke-b: #3A3A3C; --c-szurke-f: #D1D1D6; --c-lime-b: #2F3A17; --c-lime-f: #C5DC8A;
       --c-indigo-b: #26264D; --c-indigo-f: #B9B9F5;
     }
   }
@@ -282,13 +290,13 @@
   .stchips { margin-top: 12px; }
   .catchips { margin-top: 8px; }
   .llist { margin-top: 16px; display: grid; gap: 8px; }
-  .lcard { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); display: block; text-align: left; color: var(--ink); }
+  .lcard { width: 100%; padding: 12px 14px; border: 1px solid var(--divider); border-radius: 14px; background: var(--surface); display: block; text-align: left; color: var(--ink); }
   .lcard .lc { display: grid; gap: 5px; min-width: 0; }
   /* kézi sorrend: hosszú nyomás + húzás */
   .lcard[data-scope] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-  .lcard.cd-slot { border: 1.5px dashed rgba(59, 76, 219, 0.38) !important; background: rgba(59, 76, 219, 0.06) !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .lcard.cd-slot { border: 1.5px dashed rgba(59, 76, 219, 0.38) !important; background: rgba(59, 76, 219, 0.06) !important; }
   .lcard.cd-slot > * { visibility: hidden; }
-  .lcard.cd-lift { transform: scale(1.035); background: var(--glass-strong) !important; box-shadow: 0 22px 44px rgba(35, 45, 60, 0.24), 0 4px 10px rgba(35, 45, 60, 0.10), inset 0 1px 0 var(--glass-hi) !important; transition: transform 0.12s ease; }
+  .lcard.cd-lift { transform: scale(1.035); background: var(--sheet-card) !important; box-shadow: var(--lift) !important; transition: transform 0.12s ease; }
   .lcard.cd-dim { opacity: 0.35; transition: opacity 0.15s ease; }
   @media (prefers-color-scheme: dark) { .lcard.cd-slot { border-color: rgba(255, 255, 255, 0.28) !important; background: rgba(255, 255, 255, 0.05) !important; } }
   .lcard .bt { font-size: 16px; line-height: 21px; font-weight: 650; overflow-wrap: anywhere; }
@@ -314,7 +322,7 @@
   .ce-prev { margin-top: 8px; display: flex; align-items: center; gap: 12px; }
   .ce-prev .inp { flex: 1; }
   .icongrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-  .icb { height: 48px; padding: 0; border: 2px solid transparent; border-radius: 12px; background: var(--soft); color: var(--muted); display: grid; place-items: center; }
+  .icb { height: 48px; padding: 0; border: 2px solid transparent; border-radius: 12px; background: var(--fill); color: var(--muted); display: grid; place-items: center; }
   .icb svg { width: 24px; height: 24px; }
   .icb[aria-pressed="true"] { background: var(--cb); color: var(--cf); border-color: var(--cf); }
 
@@ -328,7 +336,7 @@
   .erow .del { color: var(--error); }
 
   /* Alsó sáv */
-  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 6px 8px env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--line); display: flex; justify-content: space-around; align-items: flex-start; }
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 6px 8px env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--divider); display: flex; justify-content: space-around; align-items: flex-start; }
   .tab { width: 72px; min-height: 52px; padding: 4px 0 6px; border: 0; background: transparent; color: var(--muted2); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 500; }
   .tab svg { width: 24px; height: 24px; }
   .tab.is-on { color: var(--accent); font-weight: 700; }
@@ -340,14 +348,14 @@
   .overlay { position: absolute; inset: 0; background: var(--overlay); }
   .panel { position: absolute; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto; max-height: calc(100% - env(safe-area-inset-top) - 12px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 6px 20px calc(24px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: var(--surface); }
   .panel.tall { top: calc(env(safe-area-inset-top) + 12px); }
-  .grab { width: 36px; height: 5px; margin: 2px auto 0; border-radius: 3px; background: var(--line); }
+  .grab { width: 36px; height: 5px; margin: 2px auto 0; border-radius: 3px; background: var(--divider); }
   .sh-head { min-height: 48px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
   .sh-head h2 { margin: 0; font-size: 17px; font-weight: 700; text-align: center; }
   .sh-head .link-btn:last-child { justify-self: end; }
   .sh-head .link-btn:first-child { justify-self: start; }
   .sh-sub { margin: 0; text-align: center; font-size: 14px; line-height: 19px; color: var(--muted); overflow-wrap: anywhere; }
   .opts { margin: 16px 0 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 6px; }
-  .opt { min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .opt { min-height: 48px; padding: 0 14px; border: 1px solid var(--divider); border-radius: 12px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
   .opt input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent-fill); flex-shrink: 0; }
   .opt .d { font-size: 14px; color: var(--muted); }
   .opt.is-on { border: 2px solid var(--accent-fill); padding: 0 13px; background: var(--accent-soft); }
@@ -372,7 +380,7 @@
   .wide { width: 100%; }
   .btn-row { margin-top: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .ertval { font-size: 16px; color: var(--muted); white-space: nowrap; }
-  .ertrow { margin-top: 12px; min-height: 60px; padding: 0 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--soft); display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 17px; font-weight: 600; }
+  .ertrow { margin-top: 12px; min-height: 60px; padding: 0 16px; border: 1px solid var(--divider); border-radius: 18px; background: var(--fill); display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 17px; font-weight: 600; }
   .sw { position: relative; flex: none; width: 52px; height: 44px; padding: 0; border: 0; background: transparent; }
   .sw::before { content: ''; position: absolute; left: 0; right: 0; top: 6px; height: 32px; border-radius: 16px; background: var(--field-line); transition: background 0.2s; }
   .sw::after { content: ''; position: absolute; left: 2px; top: 8px; width: 28px; height: 28px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 1px 4px rgba(0,0,0,0.25); transition: transform 0.2s; }
@@ -380,7 +388,7 @@
   .sw[aria-checked="true"]::after { transform: translateX(20px); }
   .sw:disabled { opacity: 0.45; }
   .menu { margin-top: 12px; display: grid; gap: 8px; }
-  .menu button { min-height: 52px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); color: var(--ink); display: flex; align-items: center; gap: 12px; text-align: left; font-size: 17px; font-weight: 600; }
+  .menu button { min-height: 52px; padding: 0 16px; border: 1px solid var(--divider); border-radius: 14px; background: var(--fill); color: var(--ink); display: flex; align-items: center; gap: 12px; text-align: left; font-size: 17px; font-weight: 600; }
   .menu button svg { width: 20px; height: 20px; color: var(--muted); }
   .menu button.danger { color: var(--error); }
   .menu button.danger svg { color: var(--error); }
@@ -390,7 +398,7 @@
   .confirm div { display: flex; gap: 8px; }
   .confirm button { flex: 1; min-height: 46px; border-radius: 12px; font-size: 16px; font-weight: 700; }
   .confirm .yes { border: 0; background: var(--error); color: #FFFFFF; }
-  .confirm .no { border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  .confirm .no { border: 1px solid var(--divider); background: var(--surface); color: var(--ink); }
   .search-head { display: flex; align-items: center; gap: 8px; padding-top: 8px; }
   .search-head .inp { flex: 1; }
   .results { margin-top: 12px; }
@@ -399,9 +407,9 @@
   .steps { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .steps li { display: grid; gap: 6px; font-size: 12px; line-height: 16px; color: var(--muted); }
   .steps li.on { color: var(--ink); font-weight: 700; }
-  .steps .track { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+  .steps .track { height: 4px; border-radius: 2px; background: var(--divider); overflow: hidden; }
   .steps .track i { display: block; height: 4px; border-radius: 2px; background: var(--accent-fill); }
-  .rcard { margin-top: 20px; padding: 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); display: grid; gap: 12px; }
+  .rcard { margin-top: 20px; padding: 20px; border: 1px solid var(--divider); border-radius: 20px; background: var(--surface); display: grid; gap: 12px; }
   .rcard .rtop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .rcard h2 { margin: 0; font-size: 23px; line-height: 29px; font-weight: 800; overflow-wrap: anywhere; }
   .rnext { padding: 12px 14px; border-radius: 12px; background: var(--ground); display: grid; gap: 4px; }
@@ -444,66 +452,98 @@
   .center-msg p { margin: 0; font-size: 16px; line-height: 23px; color: var(--muted); }
   .center-msg .btn-primary { justify-self: start; margin-top: 8px; }
 
-  /* Üveg (Liquid Glass): áttetsző, homályosító felületek a fonatos háttér fölött. A háttér maradt: felül látszik, lefelé elhalványul. */
-  :root {
-    --glass: rgba(255, 255, 255, 0.58); --glass-bar: rgba(255, 255, 255, 0.72); --glass-strong: rgba(255, 255, 255, 0.88);
-    --glass-line: rgba(255, 255, 255, 0.85); --glass-hi: rgba(255, 255, 255, 0.95); --glass-div: rgba(29, 28, 26, 0.07); --glass-tint: rgba(29, 28, 26, 0.05);
-    --glass-shadow: 0 10px 30px rgba(35, 45, 60, 0.10), 0 1px 2px rgba(35, 45, 60, 0.05);
-    --accent-glass: rgba(59, 76, 219, 0.9); --toast-glass: rgba(42, 40, 38, 0.84);
-    --overlay: rgba(29, 28, 26, 0.32);
+  /* ---- Felületek: lapos blokkok, lebegő üveg, csúszó kijelölés (ugyanaz a stílus, mint a többi appban) ---- */
+
+  /* Csökkentett átlátszóságnál vagy nagyobb kontrasztnál tömör felületek */
+  @media (prefers-reduced-transparency: reduce) { :root { --glass: var(--surface); --glass-strong: var(--surface); } }
+  @media (prefers-contrast: more) { :root { --glass: var(--surface); --glass-strong: var(--surface); --muted: var(--ink); --muted2: var(--ink); } }
+
+  /* Üveg: homályosítás és vékony, a fényt megtörő perem. Csak a fülsáv, a kerek gombok és az üzenet ilyen. */
+  .glass, .topline .icon-btn, .toast { background: var(--glass); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: blur(18px) saturate(190%); backdrop-filter: blur(18px) saturate(190%); }
+  .topline .icon-btn { position: relative; }
+  .glass::before, .topline .icon-btn::before, .toast::before {
+    content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; padding: 1px; border-radius: inherit; background: var(--glass-edge); pointer-events: none;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --glass: rgba(48, 45, 43, 0.55); --glass-bar: rgba(40, 38, 36, 0.74); --glass-strong: rgba(36, 34, 32, 0.9);
-      --glass-line: rgba(255, 255, 255, 0.12); --glass-hi: rgba(255, 255, 255, 0.10); --glass-div: rgba(255, 255, 255, 0.08); --glass-tint: rgba(255, 255, 255, 0.07);
-      --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-      --accent-glass: rgba(74, 91, 230, 0.9); --toast-glass: rgba(58, 55, 51, 0.86);
-      --overlay: rgba(0, 0, 0, 0.5);
-    }
-  }
-  /* ha a telefonon csökkentett átlátszóság van beállítva, tömör felületek */
-  @media (prefers-reduced-transparency: reduce) {
-    :root { --glass: var(--surface); --glass-bar: var(--surface); --glass-strong: var(--surface); --accent-glass: var(--accent-fill); }
-  }
-  .card, .lcard, .tcard, .nextcard, .rcard, .rchip, .chip, .seg, .topline .icon-btn, .ractions .o, .ractions .g {
-    background: var(--glass); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-hi);
-  }
-  .card { border-radius: 22px; }
-  .lcard, .tcard { border-radius: 20px; }
-  .nextcard { border-radius: 24px; }
-  .rcard { border-radius: 26px; }
-  .chip { box-shadow: 0 2px 8px rgba(35, 45, 60, 0.06), inset 0 1px 0 var(--glass-hi); }
-  .chip.on { border-color: var(--accent-fill); background: var(--accent-fill); }
-  .chip.dashed { border: 1.5px dashed var(--field-line); }
-  .chip.dashed.on { border: 1.5px solid var(--accent-fill); }
-  .seg { border-radius: 14px; }
-  .seg button { border-radius: 11px; }
-  .seg button[aria-selected="true"] { background: var(--glass-strong); box-shadow: 0 2px 8px rgba(35, 45, 60, 0.10), inset 0 1px 0 var(--glass-hi); }
-  .row, .catrow, .erow, .steplist.ed li, .donetoday { border-top-color: var(--glass-div); }
-  .bar { background: var(--glass-div); }
+
+  /* Blokkok: tömör, keret és árnyék nélkül */
+  .card, .lcard, .tcard, .nextcard, .rcard { border: 0; background: var(--surface); }
+  .card, .nextcard, .rcard, .banner, .donecard { border-radius: 26px; }
+  .lcard, .tcard { border-radius: 22px; }
+  .lcard:active, .catrow:active, .row:active { background-image: linear-gradient(var(--press), var(--press)); }
+  .lcard.cd-slot { border: 1.5px dashed rgba(59, 76, 219, 0.38); background: rgba(59, 76, 219, 0.06); }
+  .bar, .steps .track { background: var(--fill); }
+  .more { background: var(--fill); }
+  .rnext { background: var(--fill); }
+  .chip, .rchip { border: 0; background: var(--surface); }
+  .rchip.due { background: var(--warn-soft); }
+  .chip.on { background: var(--accent-fill); }
+  .chip.dashed { border: 1.5px dashed var(--field-line); background: transparent; }
+  .chip.dashed.on { border: 0; background: var(--accent-fill); }
+
+  /* Választó: a kijelölést csúszó lencse mutatja (--i: hányadik, --n: hány van) */
+  .seg { position: relative; border-radius: 21px; background: linear-gradient(var(--fill), var(--fill)), var(--ground); }
+  .seg button { position: relative; border-radius: 18px; color: var(--ink); }
+  .seg button[aria-selected="true"] { background: transparent; font-weight: 600; box-shadow: none; }
+  .seg .lens { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n)); border-radius: 18px; background: var(--seg-on); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.06); transform: translateX(calc(var(--i) * 100%)); }
+
+  /* Mezők és gombok */
   .steplist.ed li { background: transparent; }
-  .steplist.ed li.drag { background: var(--glass-strong); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
-  .steplist .stx:focus { background: var(--glass-tint); }
-  .stepadd input { border-radius: 22px; padding: 0 16px; }
+  .steplist.ed li.drag { background: var(--surface); box-shadow: var(--lift); }
+  .steplist .stx:focus { background: var(--fill); }
+  .steplist.boxed { border: 0; border-radius: 20px; background: var(--field); }
+  .inp, .stepadd input, .qadd select { border: 2px solid transparent; }
+  .inp, .qadd select { border-radius: 16px; }
+  .inp:focus, .stepadd input:focus { border-color: var(--accent); }
+  .inp.err { border-color: var(--error); }
+  .stepadd input { border-radius: 22px; padding: 0 16px; background: var(--fill); }
   .stepadd button { border-radius: 22px; }
-  .banner { border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 22px; background: var(--accent-glass); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); box-shadow: 0 10px 28px rgba(59, 76, 219, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
-  .topline .icon-btn { margin-right: 0; border-radius: 22px; box-shadow: 0 4px 14px rgba(35, 45, 60, 0.08), inset 0 1px 0 var(--glass-hi); }
-  .ractions button { border-radius: 20px; }
+  .opt { border: 2px solid transparent; border-radius: 18px; padding: 0 13px; background: var(--field); }
+  .opt.is-on { border-color: var(--accent-fill); background: var(--accent-soft); }
+  .menu button, .ertrow { border: 0; border-radius: 20px; background: var(--field); }
+  .icb { background: var(--field); }
+  .icb[aria-pressed="true"] { background: var(--cb); }
   .btn-primary, .btn-secondary, .btn-danger { border-radius: 25px; }
-  .opt { border-radius: 16px; }
-  .inp { border-radius: 14px; }
-  .donecard { border-radius: 22px; }
-  .upnext, .add-line { border-radius: 20px; }
-  .menu button { border-radius: 18px; }
-  /* lebegő üvegkapszula a képernyő alján */
-  .tabs { left: 14px; right: 14px; bottom: calc(max(env(safe-area-inset-bottom), 20px) - 8px); max-width: 532px; margin: 0 auto; padding: 6px; border: 1px solid var(--glass-line); border-radius: 36px;
-    background: var(--glass-bar); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-hi); align-items: center; }
-  .tab { flex: 1 1 0; width: auto; max-width: 76px; min-width: 0; border-radius: 26px; }
-  .fab { margin: 0 4px; flex-shrink: 0; }
-  .toast { bottom: calc(max(env(safe-area-inset-bottom), 20px) + 70px); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 20px; background: var(--toast-glass); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); }
-  .toast.is-error { background: rgba(143, 29, 18, 0.9); }
-  /* felugró lapok: dús, csak kicsit áttetsző üveg */
+  .btn-secondary { border: 0; background: var(--accent-soft); }
+  .confirm { border-radius: 20px; }
+  .confirm button { border-radius: 23px; }
+  .confirm .no { border: 0; background: var(--field); }
+  .donecard button { border-radius: 20px; }
+  .ractions button { border-radius: 27px; }
+  .ractions .o, .ractions .g { border: 0; background: var(--surface); }
+  .upnext, .add-line { border-radius: 22px; }
+  .addrow { border-radius: 20px; }
+
+  /* Nyomásra enyhén megnő, ami gomb */
+  .btn-primary, .btn-secondary, .btn-danger, .ractions button, .topline .icon-btn, .fab, .stepadd button { transition: transform 260ms var(--spring); }
+  .btn-primary:active, .btn-secondary:active, .btn-danger:active, .ractions button:active { transform: scale(1.03); }
+  .topline .icon-btn:active, .fab:active, .stepadd button:active { transform: scale(1.07); }
+  .topline .icon-btn { margin-right: 0; border-radius: 22px; }
+
+  /* Alul lebegő üveg fülsáv: a lencse átcsúszik a választott fülre. Középen a + gombnak 60 pont hely van (--g: a lencse túl van-e rajta). */
+  .bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 30px 14px calc(max(env(safe-area-inset-bottom), 20px) - 8px); pointer-events: none; background-image: linear-gradient(to top, var(--fade), var(--fade-0)); }
+  .tabs { --i: 0; --g: 0; position: relative; left: auto; right: auto; bottom: auto; max-width: 480px; height: 66px; margin: 0 auto; padding: 5px; border: 0; border-radius: 33px; overflow: hidden; pointer-events: auto;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 60px minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; justify-items: stretch; background: var(--glass); }
+  .tabs .lens { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 70px) / 4); border-radius: 28px; background: var(--lens);
+    transform: translateX(calc(var(--i) * 100% + var(--g) * 60px)); transition: transform 420ms var(--spring); }
+  .tab { position: relative; width: auto; min-width: 0; min-height: 0; padding: 0; border-radius: 28px; justify-content: center; color: var(--ink); font-size: 11px; line-height: 13px; transition: color 200ms ease; }
+  .tab.is-on { font-weight: 600; }
+  .fab { position: relative; align-self: center; justify-self: center; margin: 0; box-shadow: none; }
+
+  /* Üzenet */
+  .toast { bottom: calc(max(env(safe-area-inset-bottom), 20px) + 72px); padding: 12px 12px 12px 18px; border-radius: 26px; background: var(--glass-strong); color: var(--ink); font-weight: 500; animation: emel 380ms var(--spring); }
+  .toast button { border: 0; color: var(--accent); }
+  .toast.is-error { background: rgba(201, 37, 28, 0.94); color: #FFFFFF; }
+  .toast.is-error::before { opacity: 0.4; }
+  .toast.is-error button { color: #FFFFFF; }
+  @keyframes emel { from { opacity: 0; transform: translateY(24px) scale(0.96); } }
+
+  /* Kapcsoló */
+  .sw::before { background: var(--fill); }
+  .sw::after { box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
+  .sw[aria-checked="true"]::before { background: var(--green); }
+
   /* Láthatatlan csík a képernyő tetején. Az iOS 26 Safari a felső szélen, középen talált rögzített elem háttérszínével
      festi az állapotsort; egy teljes képernyős, áttetsző réteg (nyitott lap, fonatos háttér) után feketén hagyhatja.
      Ez a csík mindig legfelül van, a színe a háttéré, de a background-clip: text miatt semmit nem fest ki. */
@@ -513,13 +553,19 @@
   /* A sötétítés a lap köré vetett árnyék (box-shadow), nem színes háttér: az iOS 26 Safari a képernyő tetejét érintő
      rögzített elem háttérszínével festi az állapotsort, és bezárás után is úgy hagyja (fekete csík). A lap tömör. */
   .overlay { background: transparent; }
-  .panel { border-radius: 28px 28px 0 0; background: var(--surface); box-shadow: 0 0 0 200vmax var(--overlay), inset 0 1px 0 var(--glass-hi), 0 -6px 30px rgba(0, 0, 0, 0.12); }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  /* A lapon belül a kártyák és a mezők a lap színéhez igazodnak */
+  .panel { --surface: var(--sheet-card); --field: var(--sheet-card); }
+  .panel.nyilik { animation: lap-fel 420ms var(--ease); }
+  .sheet-root.megy { pointer-events: none; }
+  @keyframes lap-fel { from { transform: translateY(100%); box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0); } }
+  .panel { border-radius: 34px 34px 0 0; background: var(--sheet); box-shadow: 0 0 0 200vmax var(--overlay); }
+  .grab { background: var(--muted); opacity: 0.45; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
 <div id="app" class="wrap"></div>
-<nav id="tabs" class="tabs" aria-label="Fő navigáció" hidden></nav>
+<div id="also" class="bottom" hidden><nav id="tabs" class="tabs glass" aria-label="Fő navigáció"></nav></div>
 <div id="sheet" class="sheet-root" hidden></div>
 <div class="status-strip" aria-hidden="true"></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
@@ -1276,22 +1322,46 @@
     if (keepGrip !== null) { var kg = app.querySelector('.sgrip[data-grip="' + keepGrip + '"]'); if (kg) kg.focus(); }
     var showTabs = CONN.ok && !!S.data && v.name !== 'review';
     app.className = 'wrap' + (v.name === 'board' ? ' is-wide' : '') + (!showTabs ? ' no-tabs' : '');
-    tabsEl.hidden = !showTabs;
+    document.getElementById('also').hidden = !showTabs;
     if (showTabs) renderTabs();
+    slideSeg(app);
     sizeSteps(app);
     drawFonat();
     updateSync();
     if (S.review && S.review.markPending) { S.review.markPending = false; mutate('markReviewed', []); }
   }
 
+  /** A gombok megmaradnak, csak a kijelölés változik: így tud a lencse átcsúszni. */
+  var TABS = ['home', 'board', 'review', 'cats'];
   function renderTabs() {
-    function tab(name, icon, label) {
-      var on = S.tab === name;
-      return '<button class="tab' + (on ? ' is-on' : '') + '" data-act="tab" data-tab="' + name + '"' + (on ? ' aria-current="page"' : '') + '>' + icon + '<span>' + label + '</span></button>';
+    function tab(name, icon, label) { return '<button class="tab" data-act="tab" data-tab="' + name + '">' + icon + '<span>' + label + '</span></button>'; }
+    if (!tabsEl.firstChild) {
+      tabsEl.innerHTML = '<span class="lens" aria-hidden="true"></span>' + tab('home', I.list, 'Áttekintés') + tab('board', I.listcheck, 'Szálak') +
+        '<button class="fab" data-act="new" aria-label="Új szál rögzítése">' + I.plus + '</button>' +
+        tab('review', I.review, 'Bogozás') + tab('cats', I.grid, 'Kategóriák');
     }
-    tabsEl.innerHTML = tab('home', I.list, 'Áttekintés') + tab('board', I.listcheck, 'Szálak') +
-      '<button class="fab" data-act="new" aria-label="Új szál rögzítése">' + I.plus + '</button>' +
-      tab('review', I.review, 'Bogozás') + tab('cats', I.grid, 'Kategóriák');
+    var i = TABS.indexOf(S.tab);
+    tabsEl.style.setProperty('--i', Math.max(0, i));
+    tabsEl.style.setProperty('--g', i > 1 ? 1 : 0);
+    Array.prototype.forEach.call(tabsEl.querySelectorAll('.tab'), function (b) {
+      var on = b.getAttribute('data-tab') === S.tab;
+      b.classList.toggle('is-on', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+  }
+
+  /* ---- Csúszó kijelölés: újrarajzolás után onnan indul, ahol az előző rajzoláskor állt ---- */
+  var SPRING = 'cubic-bezier(0.32, 1.28, 0.6, 1)', EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
+  function canMove() { return !!Element.prototype.animate && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  var segWas = {};
+  function slideSeg(root) {
+    var el = root.querySelector('.seg[data-seg]');
+    if (!el) { segWas = {}; return; }
+    var k = el.getAttribute('data-seg'), i = +el.getAttribute('data-i'), was = segWas[k];
+    segWas = {};
+    segWas[k] = i;
+    if (was === undefined || was === i || !canMove()) return;
+    el.querySelector('.lens').animate([{ transform: 'translateX(' + was * 100 + '%)' }, { transform: 'translateX(' + i * 100 + '%)' }], { duration: 420, easing: SPRING });
   }
 
   function syncHtml() {
@@ -1388,7 +1458,7 @@
     var isReal = S.data.categories.indexOf(name) >= 0;
     var h = topline(backBtn(), isReal ? '<button class="icon-btn" data-act="catmenu" data-name="' + esc(name) + '" aria-label="Kategória műveletek">' + I.more + '</button>' : '');
     h += '<h1 class="cat-h">' + catBadge(name, 'l') + '<span>' + esc(catLabel(name)) + '</span></h1><p class="sub">' + open.length + ' nyitott szál · ' + done.length + ' kész</p>';
-    h += '<div class="seg" role="tablist" aria-label="Szűrés"><button role="tab" data-act="cattab" data-v="open" aria-selected="' + (S.catTab === 'open') + '">Nyitott · ' + open.length + '</button><button role="tab" data-act="cattab" data-v="done" aria-selected="' + (S.catTab === 'done') + '">Kész · ' + done.length + '</button></div>';
+    h += '<div class="seg" role="tablist" aria-label="Szűrés" data-seg="' + esc(name) + '" data-i="' + (S.catTab === 'done' ? 1 : 0) + '" style="--n:2;--i:' + (S.catTab === 'done' ? 1 : 0) + '"><span class="lens" aria-hidden="true"></span><button role="tab" data-act="cattab" data-v="open" aria-selected="' + (S.catTab === 'open') + '">Nyitott · ' + open.length + '</button><button role="tab" data-act="cattab" data-v="done" aria-selected="' + (S.catTab === 'done') + '">Kész · ' + done.length + '</button></div>';
     // ugyanazok a kártyák és időcsoportok, mint a Szálak oldalon; a kategóriacímke itt felesleges
     if (S.catTab === 'done') {
       done.sort(function (a, b) { return (b.closed || 0) - (a.closed || 0); });
@@ -1658,17 +1728,43 @@
 
   /* ---------------- Lapok (felugró ablakok) ---------------- */
 
+  /* A lap alulról csúszik fel, bezáráskor a másolata csúszik le: az app közben már használható.
+     Ha egy lapról rögtön egy másikra váltunk, a sötétítés nem villan. */
+  var leaving = null;
   function openSheet(html, tall) {
-    sheetEl.innerHTML = '<div class="overlay" data-act="sheet-close"></div><div class="panel' + (tall ? ' tall' : '') + '" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="grab" aria-hidden="true"></div>' + html + '</div>';
+    var fresh = sheetEl.hidden, swap = !!leaving;
+    if (leaving) { leaving.remove(); leaving = null; }
+    sheetEl.innerHTML = '<div class="overlay" data-act="sheet-close"></div><div class="panel' + (tall ? ' tall' : '') + (fresh && !swap ? ' nyilik' : '') + '" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="grab" aria-hidden="true"></div>' + html + '</div>';
     sheetEl.hidden = false;
     document.body.classList.add('sheet-open');
+    if (fresh && swap && canMove()) sheetEl.querySelector('.panel').animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 420, easing: EASE });
   }
   function closeSheet() {
+    var p = sheetEl.querySelector('.panel');
+    if (p && !sheetEl.hidden && canMove()) slideAway(p);
     sheetEl.hidden = true;
     sheetEl.innerHTML = '';
     S.sheet = null;
     document.body.classList.remove('sheet-open');
     if (S.dirty) render();
+  }
+  function slideAway(p) {
+    if (leaving) leaving.remove();
+    var g = document.createElement('div'), c = p.cloneNode(true);
+    g.className = 'sheet-root megy';
+    g.setAttribute('aria-hidden', 'true');
+    g.inert = true;
+    c.classList.remove('nyilik');
+    ['role', 'aria-modal', 'aria-labelledby'].forEach(function (a) { c.removeAttribute(a); });
+    Array.prototype.forEach.call(c.querySelectorAll('[id], [name], [data-act]'), function (x) { x.removeAttribute('id'); x.removeAttribute('name'); x.removeAttribute('data-act'); });
+    g.appendChild(c);
+    document.body.appendChild(g);
+    c.scrollTop = p.scrollTop;
+    leaving = g;
+    var end = function () { g.remove(); if (leaving === g) leaving = null; };
+    var dim = getComputedStyle(p).boxShadow;
+    c.animate([{ transform: 'none', boxShadow: dim }, { transform: 'translateY(105%)', boxShadow: '0 0 0 200vmax rgba(0, 0, 0, 0)' }], { duration: 300, easing: EASE, fill: 'forwards' }).onfinish = end;
+    setTimeout(end, 500);
   }
   function $(id) { return document.getElementById(id); }
   function head(title, saveAct, saveLabel) {
@@ -1846,7 +1942,7 @@
     newChips();
     newSteps();
     buildRev();
-    $('in-title').focus();
+    $('in-title').focus({ preventScroll: true });
   }
   function newChips() {
     var sh = S.sheet;
@@ -1927,7 +2023,7 @@
     h += '<button class="btn-primary wide" style="margin-top:24px" data-act="ce-save">Mentés</button>';
     openSheet(h, true);
     ceUpdate();
-    if (isNew) $('in-cat').focus();
+    if (isNew) $('in-cat').focus({ preventScroll: true });
   }
   function ceUpdate() {
     var sh = S.sheet;
@@ -1984,7 +2080,7 @@
     var h = '<div class="search-head"><label for="in-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Keresés</label><input class="inp" id="in-q" type="search" placeholder="Keresés a szálak között" enterkeyhint="search" autocomplete="off"><button class="link-btn" data-act="sheet-close">Mégse</button></div><h2 id="sh-t" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Keresés</h2><div class="results" id="results"></div>';
     openSheet(h, true);
     searchResults();
-    $('in-q').focus();
+    $('in-q').focus({ preventScroll: true });
   }
   function searchResults() {
     var q = norm($('in-q').value.trim());
@@ -2091,11 +2187,15 @@
   function ertDraw() {
     var box = $('ert-box'), sh = S.sheet;
     if (!box || !sh || sh.type !== 'ert') return;
-    var be = ertBe(), akad = ertAkadaly();
+    var be = ertBe(), akad = ertAkadaly(), swOld = box.querySelector('.sw'), was = swOld && swOld.getAttribute('aria-checked') === 'true';
     box.innerHTML = '<div class="ertrow"><span id="ert-l">Értesítés 6:30-kor</span><button class="sw" role="switch" data-act="erttog" aria-labelledby="ert-l" aria-checked="' + (be ? 'true' : 'false') + '"' + (akad || sh.busy || !sh.info ? ' disabled' : '') + '></button></div>' +
       '<p class="hint" style="margin-top:12px">Ha aznap van felveendő szálad, reggel értesítést kapsz, és az ikonon látszik a szálak száma. Ahogy haladsz velük, a szám csökken.</p>' +
       (akad || sh.err ? '<p class="hint err" style="margin-top:12px" role="alert">' + esc(akad || sh.err) + '</p>' : sh.msg ? '<p class="hint ok" style="margin-top:12px" role="status">' + esc(sh.msg) + '</p>' : '') +
       (be && !akad ? '<button class="btn-secondary wide" style="margin-top:18px" data-act="erttest"' + (sh.busy || !sh.info ? ' disabled' : '') + '>Próbaértesítés küldése</button>' : '');
+    if (swOld && was !== be && canMove()) {
+      var x = ['translateX(0)', 'translateX(20px)'];
+      box.querySelector('.sw').animate([{ transform: x[was ? 1 : 0] }, { transform: x[be ? 1 : 0] }], { duration: 420, easing: SPRING, pseudoElement: '::after' });
+    }
   }
   function ertVege(sh, msg, err) { sh.busy = false; sh.msg = msg || ''; sh.err = err || ''; ertDraw(); render(); }
   function ertToggle() {
@@ -2486,7 +2586,7 @@
     closeSheet();
     var auto = toProgress(sh.id, sh.prev);
     showToast('Kipipálva: ' + shortTxt(sh.txt) + (auto ? ' · a szál Folyamatban lett' : ''), false, { label: 'Visszavonás', fn: function () { undoTick(sh.id, sh.prev); } });
-    if (focus) { var inp = $('in-step'); if (inp) inp.focus(); }
+    if (focus) { var inp = $('in-step'); if (inp) inp.focus({ preventScroll: true }); }
   }
 
   /* ---------------- Háttér: egymásba fonódó szálak (8g terv) ----------------
