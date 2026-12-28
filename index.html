@@ -92,8 +92,6 @@
   .sync.is-warn .dot { background: var(--warn-dot); }
   .link-btn { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--accent); font-size: 17px; font-weight: 500; display: inline-flex; align-items: center; gap: 2px; }
   .link-btn.strong { font-weight: 700; }
-  .link-btn.back { margin-left: -8px; }
-  .link-btn.back svg { width: 24px; height: 24px; }
   .icon-btn { width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--ink); display: grid; place-items: center; }
   .icon-btn svg { width: 22px; height: 22px; }
   h1 { margin: 8px 0 0; font-size: 30px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; overflow-wrap: anywhere; }
@@ -283,7 +281,7 @@
   .row.wb > .rc { display: grid; gap: 5px; min-width: 0; }
   .cat-h { display: flex; align-items: center; gap: 12px; }
   .kicker .cb { vertical-align: -6px; margin-right: 6px; }
-  .kicker.tagk { margin-top: 6px; text-transform: none; letter-spacing: normal; }
+  .kicker.tagk { margin-top: 14px; text-transform: none; letter-spacing: normal; }
   .kicker.tagk button { display: inline-flex; padding: 10px 0; margin: -10px 0; }
 
   /* Szálak (státusz szerinti lista) */
@@ -478,6 +476,7 @@
   .bar, .steps .track { background: var(--fill); }
   .steps { padding: 14px 16px 12px; border-radius: 22px; background: var(--surface); }
   h1 + .sub { max-width: 300px; }
+  h1.cat-h { margin-top: 12px; }
   .qadd .inp, .qadd select { background: var(--fill); }
   .more { background: var(--fill); }
   .rnext { background: var(--fill); }
@@ -524,11 +523,14 @@
   .btn-primary, .btn-secondary, .btn-danger, .ractions button, .topline .icon-btn, .tl-btn, .fab, .stepadd button { transition: transform 260ms var(--spring); }
   .btn-primary:active, .btn-secondary:active, .btn-danger:active, .ractions button:active { transform: scale(1.03); }
   .topline .icon-btn:active, .tl-btn:active, .fab:active, .stepadd button:active { transform: scale(1.07); }
-  .topline .icon-btn { margin-right: 0; border-radius: 22px; }
-  /* Szöveges üveggomb a fejlécben (Szerkesztés); bekapcsolt állapotban (Kész) kitöltött */
+  .topline .icon-btn { flex: none; margin-right: 0; border-radius: 22px; }
+  /* Szöveges üveggomb a fejlécben (Vissza, Szerkesztés); bekapcsolt állapotban (Kész) kitöltött */
   .tl-btn { flex: none; min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; color: var(--ink); font-size: 16px; font-weight: 600; }
   .tl-btn.on { background: var(--accent-fill); color: var(--on-accent); }
   .tl-btn.on::before { opacity: 0.35; }
+  .tl-btn.back { flex: 0 1 auto; min-width: 0; padding: 0 18px 0 10px; display: inline-flex; align-items: center; gap: 4px; }
+  .tl-btn.back svg { width: 22px; height: 22px; flex: none; }
+  .tl-btn.back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* Alul lebegő üveg fülsáv: a lencse átcsúszik a választott fülre. Középen a + gombnak 60 pont hely van (--g: a lencse túl van-e rajta). */
   .bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 30px 14px calc(max(env(safe-area-inset-bottom), 20px) - 8px); pointer-events: none; background-image: linear-gradient(to top, var(--fade), var(--fade-0)); }
@@ -1402,7 +1404,7 @@
       else if (prev.name === 'thread') { var pt = byId(prev.id); label = pt ? pt.title : 'Vissza'; }
     }
     if (label.length > 22) label = label.slice(0, 21) + '…';
-    return '<button class="link-btn back" data-act="back">' + I.back + esc(label) + '</button>';
+    return '<button class="tl-btn back" data-act="back">' + I.back + '<span>' + esc(label) + '</span></button>';
   }
 
   function viewNoConn() {
