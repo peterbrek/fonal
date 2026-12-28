@@ -16,6 +16,8 @@
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="apple-touch-icon" href="ikon.png?v=2">
 <link rel="icon" type="image/png" href="ikon.png?v=2">
+<!-- A manifestben szándékosan nincs start_url: így a kezdőképernyőre a megnyitott személyes link kerül. -->
+<link rel="manifest" href="manifest.webmanifest">
 <title>Fonal</title>
 <style>
   /* Színek: világos alapértelmezés, sötét a telefon beállítása szerint. */
@@ -75,6 +77,7 @@
   .topline { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .tl-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .logo { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; color: var(--accent); }
+  .lw1 { stroke: var(--s2-dot); } .lw2 { stroke: var(--s3-dot); } .lw3 { stroke: var(--s1-dot); }
   .sync { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
   .sync .dot { width: 7px; height: 7px; border-radius: 4px; background: var(--muted2); }
   .sync.is-warn { color: var(--warn); }
@@ -368,6 +371,14 @@
   .btn-primary svg, .btn-secondary svg { width: 18px; height: 18px; }
   .wide { width: 100%; }
   .btn-row { margin-top: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ertval { font-size: 16px; color: var(--muted); white-space: nowrap; }
+  .ertrow { margin-top: 12px; min-height: 60px; padding: 0 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--soft); display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 17px; font-weight: 600; }
+  .sw { position: relative; flex: none; width: 52px; height: 44px; padding: 0; border: 0; background: transparent; }
+  .sw::before { content: ''; position: absolute; left: 0; right: 0; top: 6px; height: 32px; border-radius: 16px; background: var(--field-line); transition: background 0.2s; }
+  .sw::after { content: ''; position: absolute; left: 2px; top: 8px; width: 28px; height: 28px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 1px 4px rgba(0,0,0,0.25); transition: transform 0.2s; }
+  .sw[aria-checked="true"]::before { background: var(--accent-fill); }
+  .sw[aria-checked="true"]::after { transform: translateX(20px); }
+  .sw:disabled { opacity: 0.45; }
   .menu { margin-top: 12px; display: grid; gap: 8px; }
   .menu button { min-height: 52px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); color: var(--ink); display: flex; align-items: center; gap: 12px; text-align: left; font-size: 17px; font-weight: 600; }
   .menu button svg { width: 20px; height: 20px; color: var(--muted); }
@@ -605,7 +616,8 @@
     return '<svg viewBox="0 0 24 24" fill="' + (fill ? 'currentColor' : 'none') + '" stroke="' + (fill ? 'none' : 'currentColor') + '" stroke-width="' + (sw || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   }
   var I = {
-    logo: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 14c2.5-7 5.5-7 7.5 0s5 7 7.5 0c1.2-3.5 3-4.5 5-3.5"/></svg>',
+    // ugyanaz a hullám, mint az ikonon: Folyamatban, Függőben és Várólista színe (sötét módban a világosabb változat)
+    logo: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path class="lw3" d="M17 14C18.2 10.5 20 9.5 22 10.5"/><path class="lw2" d="M9.5 14C11.5 21 14.5 21 17 14"/><path class="lw1" d="M2 14C4.5 7 7.5 7 9.5 14"/></svg>',
     back: svg('<path d="M15 5l-7 7 7 7"/>', 2.4),
     chev: svg('<path d="M9 5l7 7-7 7"/>', 2.2),
     down: svg('<path d="M6 9l6 6 6-6"/>', 2.6),
@@ -616,6 +628,7 @@
     check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.6),
     x: svg('<path d="M6 6l12 12M18 6L6 18"/>', 2.2),
     grip: svg('<circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/>', 0, true),
+    bell: svg('<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10z"/><path d="M10 20h4"/>', 1.9),
     clock: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
     pencil: svg('<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>'),
     list: svg('<path d="M4 6h16M4 12h16M4 18h10"/>', 1.9),
@@ -1196,6 +1209,7 @@
       S.loadError = '';
       render();
       migrateParked();
+      ertFolytat();
     }).catch(function (err) {
       var first = S.loadError !== (err.message || 'Hiba');
       S.loadError = err.message || 'Hiba';
@@ -1281,6 +1295,7 @@
   }
 
   function syncHtml() {
+    if (!CONN.ok) return '';
     if (S.pending) return '<span class="sync"><span class="dot"></span>Mentés…</span>';
     if (S.loadError && /Code\.gs/.test(S.loadError)) return '<span class="sync is-warn"><span class="dot"></span>Frissítsd a Code.gs-t</span>';
     if (S.loadError) return '<span class="sync is-warn" title="' + esc(S.loadError) + '"><span class="dot"></span>Nincs kapcsolat</span>';
@@ -1290,6 +1305,7 @@
   function updateSync() {
     var el = document.getElementById('sync');
     if (el) el.innerHTML = syncHtml();
+    syncBadge();
   }
 
   function topline(left, right) {
@@ -1312,7 +1328,9 @@
 
   function viewNoConn() {
     return topline('<span class="logo">' + I.logo + 'Fonal</span>') +
-      '<div class="center-msg"><h1>A link hiányos</h1><p>Az app a személyes linkedből tudja, melyik táblázathoz tartozik. Nyisd meg a linket a táblázat <b>Fonal › Hozzáférési link</b> menüjéből, Safariban, majd <b>Megosztás › Főképernyőhöz adás</b>.</p></div>';
+      '<div class="center-msg"><h1>A link hiányos</h1><p>Az app a személyes linkedből tudja, melyik táblázathoz tartozik. Nyisd meg a linket a táblázat <b>Fonal › Hozzáférési link</b> menüjéből, Safariban, majd <b>Megosztás › Főképernyőhöz adás</b>.</p>' +
+      '<div class="field"><label for="in-link">Vagy illeszd be ide a linket</label><input class="inp" id="in-link" type="url" autocomplete="off" autocapitalize="none" placeholder="https://…"><p class="hint err" id="link-hint" hidden>Ebben nincs benne a hozzáférés. Az egész linket másold ki.</p></div>' +
+      '<button class="btn-primary" data-act="linkset">Megnyitás</button></div>';
   }
   function viewLoading() {
     if (S.loadError) {
@@ -1507,6 +1525,7 @@
     if (!S.catsEdit) {
       h += '<section class="sec"><div class="card">' + (cats.length ? cats.map(catRow).join('') : '<p class="quiet">Még nincs kategória.</p>') + '</div></section>';
       h += '<button class="add-line" data-act="catnew">' + I.plus + 'Új kategória</button>';
+      h += '<section class="sec"><h2 class="sec-h">Értesítés</h2><div class="card"><button class="catrow" data-act="ert"><span class="cb cc-szurke" aria-hidden="true">' + I.bell + '</span><span class="name">Reggeli értesítés</span><span class="ertval">' + (ertBe() ? '6:30' : 'Ki') + '</span>' + I.chev + '</button></div></section>';
       return h + sheetLine();
     }
     var real = S.data.categories;
@@ -1997,6 +2016,124 @@
     $('tdel-box').innerHTML = show ? '<div class="confirm"><p>Végleg elvágod a(z) „' + esc(t ? t.title : '') + '” szálat? A táblázatból is törlődik, és nem lehet visszahozni.</p><div><button class="no" data-act="tdel-no">Mégse</button><button class="yes" data-act="ed-delyes">Elvágom</button></div></div>' : '';
   }
 
+  /* ---------------- Reggeli értesítés és jelvény az ikonon ----------------
+   * 6:30-kor a táblázat szkriptje küld értesítést („Ma 3 szál vár”) és jelvényszámot. Amíg az app fut, a jelvényt az app
+   * tartja frissen: annyi, ahány szál a „Ma vedd fel a fonalat” listán van. iPhone-on ehhez a kezdőképernyőről indított app
+   * és értesítési engedély kell. A P.ertesites a telefon feliratkozása: { endpoint, tz, kulcs }. */
+  var lastBadge = -1;
+  function ertTud() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function ertBe() { return !!(P.ertesites && ertTud() && Notification.permission === 'granted'); }
+  function syncBadge() {
+    if (!S.data || !ertBe() || !navigator.setAppBadge) return;
+    var n = attention().length;
+    if (n === lastBadge) return;
+    lastBadge = n;
+    try { (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(function () {}); } catch (e) {}
+  }
+  function idoZona() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } }
+  function kulcsBajt(k) {
+    var b = atob(k.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((k.length + 3) % 4)), a = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+    return a;
+  }
+  function ertReg() {
+    return navigator.serviceWorker.register('sw.js').then(function () {
+      return Promise.race([navigator.serviceWorker.ready, new Promise(function (_, no) { setTimeout(function () { no(new Error('Az értesítés nem indult el. Zárd be az appot, és próbáld újra.')); }, 15000); })]);
+    });
+  }
+  function feliratkoz(kulcs, regi) {
+    return ertReg().then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (s) { return s && s.unsubscribe(); }).then(function () {
+        return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: kulcsBajt(kulcs) });
+      });
+    }).then(function (sub) {
+      var j = sub.toJSON(), tz = idoZona();
+      return api('pushSubscribe', [{ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, tz: tz, url: window.location.origin + window.location.pathname, regi: regi || '' }]).then(function (r) {
+        P.ertesites = { endpoint: j.endpoint, tz: tz, kulcs: kulcs };
+        savePrefs();
+        return r;
+      });
+    });
+  }
+  /** Indításkor egyszer: ha a telefon feliratkozása vagy időzónája megváltozott, csendben megújítja. */
+  var ertFolytatva = false;
+  function ertFolytat() {
+    if (ertFolytatva || !P.ertesites || !S.data || (S.data.verzio || 0) < 7) return;
+    ertFolytatva = true;
+    if (!ertBe()) { P.ertesites = null; savePrefs(); return; }
+    var E = P.ertesites;
+    ertReg().then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) {
+      if (!(s && s.endpoint === E.endpoint && idoZona() === E.tz)) return feliratkoz(E.kulcs, E.endpoint);
+    }).catch(function () {});
+  }
+
+  function openErt() {
+    var sh = S.sheet = { type: 'ert', info: null, busy: false, msg: '', err: '' };
+    openSheet('<div class="sh-head"><span></span><h2 id="sh-t">Reggeli értesítés</h2><button class="link-btn strong" data-act="sheet-close">Kész</button></div><div id="ert-box"></div>', false);
+    ertDraw();
+    if (ertAkadaly()) return;
+    api('pushInfo', [P.ertesites ? P.ertesites.endpoint : '']).then(function (d) {
+      sh.info = d;
+      if (P.ertesites && !d.van) { P.ertesites = null; savePrefs(); sh.err = 'A feliratkozás megszűnt. Kapcsold be újra.'; render(); }
+      else if (P.ertesites && d.hiba) sh.err = 'A legutóbbi küldés nem sikerült: ' + d.hiba;
+      ertDraw();
+    }).catch(function (e) { sh.err = e.message; ertDraw(); });
+  }
+  /** Miért nem kapcsolható be; üres, ha nincs akadály. */
+  function ertAkadaly() {
+    if ((S.data.verzio || 0) < 7) return 'Ehhez frissíteni kell a Code.gs-t a 7-es verzióra.';
+    if (!ertTud()) return /iPhone|iPad|Macintosh/.test(navigator.userAgent) && !navigator.standalone
+      ? 'iPhone-on ez csak a kezdőképernyőről indított appban működik. Safariban: Megosztás › Főképernyőhöz adás, és onnan nyisd meg.'
+      : 'Ez a böngésző nem tud értesítést fogadni.';
+    if (Notification.permission === 'denied') return 'Az értesítés le van tiltva. Engedélyezd itt: Beállítások › Értesítések › Fonal.';
+    return '';
+  }
+  function ertDraw() {
+    var box = $('ert-box'), sh = S.sheet;
+    if (!box || !sh || sh.type !== 'ert') return;
+    var be = ertBe(), akad = ertAkadaly();
+    box.innerHTML = '<div class="ertrow"><span id="ert-l">Értesítés 6:30-kor</span><button class="sw" role="switch" data-act="erttog" aria-labelledby="ert-l" aria-checked="' + (be ? 'true' : 'false') + '"' + (akad || sh.busy || !sh.info ? ' disabled' : '') + '></button></div>' +
+      '<p class="hint" style="margin-top:12px">Ha aznap van felveendő szálad, reggel értesítést kapsz, és az ikonon látszik a szálak száma. Ahogy haladsz velük, a szám csökken.</p>' +
+      (akad || sh.err ? '<p class="hint err" style="margin-top:12px" role="alert">' + esc(akad || sh.err) + '</p>' : sh.msg ? '<p class="hint ok" style="margin-top:12px" role="status">' + esc(sh.msg) + '</p>' : '') +
+      (be && !akad ? '<button class="btn-secondary wide" style="margin-top:18px" data-act="erttest"' + (sh.busy || !sh.info ? ' disabled' : '') + '>Próbaértesítés küldése</button>' : '');
+  }
+  function ertVege(sh, msg, err) { sh.busy = false; sh.msg = msg || ''; sh.err = err || ''; ertDraw(); render(); }
+  function ertToggle() {
+    var sh = S.sheet;
+    if (!sh || sh.busy || !sh.info) return;
+    sh.msg = sh.err = '';
+    if (ertBe()) {
+      var ep = P.ertesites.endpoint;
+      P.ertesites = null;
+      savePrefs();
+      lastBadge = -1;
+      if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {});
+      ertReg().then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) { return s && s.unsubscribe(); }).catch(function () {});
+      api('pushUnsubscribe', [ep]).catch(function () {});
+      ertVege(sh, 'Kikapcsolva.');
+      return;
+    }
+    // az engedélykérésnek közvetlenül a koppintásból kell indulnia, különben az iOS nem mutatja
+    var ker = Notification.requestPermission();
+    sh.busy = true;
+    ertDraw();
+    Promise.resolve(ker).then(function (v) {
+      if (v !== 'granted') throw new Error(v === 'denied' ? 'Nem engedélyezted az értesítést.' : 'Az engedélykérés bezárult. Próbáld újra.');
+      return feliratkoz(sh.info.kulcs);
+    }).then(function (r) {
+      var d = new Date(), ma = d.getHours() * 60 + d.getMinutes() < 390;
+      if (r.idozito) ertVege(sh, 'Bekapcsolva. Az első ' + (ma ? 'ma' : 'holnap') + ' reggel 6:30-kor jön.');
+      else ertVege(sh, '', 'Az időzítő nem indult el. A táblázatban futtasd: Fonal › Lapok előkészítése (setup).');
+    }).catch(function (e) { ertVege(sh, '', e.message || 'Nem sikerült bekapcsolni.'); });
+  }
+  function ertTest() {
+    var sh = S.sheet;
+    if (!sh || sh.busy || !ertBe()) return;
+    sh.busy = true; sh.msg = sh.err = '';
+    ertDraw();
+    api('pushTest', [P.ertesites.endpoint]).then(function () { ertVege(sh, 'Elküldve, pár másodpercen belül megjön.'); }, function (e) { ertVege(sh, '', e.message); });
+  }
+
   /* ---------------- Navigáció ---------------- */
 
   /* Minden továbblépés (szál, kategória megnyitása) bekerül a böngésző előzményei közé, így az iPhone-on
@@ -2067,6 +2204,15 @@
   var ACTS = {
     'tab': function (el) { tabTo(el.getAttribute('data-tab')); },
     'back': back,
+    'linkset': function () {
+      var v = $('in-link').value, a = /[?&]api=([A-Za-z0-9_-]{20,})/.exec(v), k = /[?&]kulcs=([A-Za-z0-9_-]{16,})/.exec(v);
+      if (!a || !k) { $('link-hint').hidden = false; return; }
+      try { localStorage.setItem(CONN_STORE, JSON.stringify({ key: k[1], api: a[1] })); } catch (e) {}
+      window.location.reload();
+    },
+    'ert': openErt,
+    'erttog': ertToggle,
+    'erttest': ertTest,
     'retry': function () { S.loadError = ''; render(); load(true); },
     'search': openSearch,
     'open': function (el) {
@@ -2658,7 +2804,11 @@
     toastTimer = setTimeout(function () { toastEl.hidden = true; }, isError ? 6000 : action ? 5000 : 3000);
   }
 
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+  document.addEventListener('visibilitychange', function () {
+    lastBadge = -1;   // közben a reggeli értesítés átírhatta
+    syncBadge();
+    if (!document.hidden) load();
+  });
   window.addEventListener('pageshow', function (e) { if (e.persisted) load(); });
   setInterval(function () { if (!document.hidden) load(); }, REFRESH_MS);
 
